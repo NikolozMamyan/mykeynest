@@ -1,0 +1,5 @@
+{# Something not to miss. Params: text, warm (a deadline) #}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-spacing:0;">
+  <tr><td height="14" style="height:14px;font-size:1px;line-height:14px;">&nbsp;</td></tr>
+  <tr><td align="center" bgcolor="{{ warm|default(false) ? '#fdf2d6' : '#e2f3ea' }}" style="padding:13px 18px;background-color:{{ warm|default(false) ? '#fdf2d6' : '#e2f3ea' }};border-radius:14px;color:{{ warm|default(false) ? '#6b4a00' : '#0a5a40' }};font-size:15px;line-height:22px;font-weight:700;text-align:center;word-wrap:break-word;">{{ text }}</td></tr>
+</table>

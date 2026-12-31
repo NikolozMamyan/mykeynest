@@ -1,0 +1,183 @@
+/* ===== The pages reached from an e-mail: what is lent passes from one person to the other ===== */
+.handoff {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  width: 340px;
+  height: 142px;
+  margin: 0 auto 20px;
+}
+
+.handoff__way {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 340px;
+  height: 104px;
+  fill: none;
+  stroke: rgba(143, 240, 196, .5);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: .1 10;
+  overflow: visible;
+}
+
+.handoff__who {
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  width: 100px;
+  padding-top: 8px;
+  text-align: center;
+}
+
+.handoff__who > i,
+.handoff__gift--mail > i {
+  display: grid;
+  place-items: center;
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+.handoff__who > i { width: 78px; height: 90px; background: #fff; color: #087f5b; font-style: normal; }
+.handoff__who b { font-size: 34px; font-weight: 800; letter-spacing: -.04em; }
+.handoff__who--you > i { background: linear-gradient(160deg, #46c792, #087f5b 62%); }
+.handoff__who .mkn-dotmark { --mark: #fff; width: auto; height: 42px; }
+
+.handoff__who small {
+  max-width: 132px;
+  margin-top: 8px;
+  overflow: hidden;
+  color: #e3f3eb;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* At rest they wait along the way; the animation carries them. */
+.handoff__gift {
+  --cell: 44px;
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 51px;
+  offset-path: path('M50 52C110-6 230-6 290 52');
+  offset-rotate: 0deg;
+  offset-distance: calc(30% + var(--i) * 20%);
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .4));
+}
+
+.handoff__gift--mail > i { width: 44px; height: 51px; background: linear-gradient(160deg, #ffd980, #e9ab2c 62%); color: #3a2600; }
+.handoff__gift--mail .mk-i { width: 24px; height: 24px; }
+.handoff.is-done .handoff__gift { offset-distance: 88%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .handoff:not(.is-done) .handoff__gift { animation: handoff-goes 5.4s calc(var(--i) * .42s + .5s) infinite backwards; }
+  .handoff:not(.is-done) .handoff__who:last-of-type > i,
+  .handoff:not(.handoff--ask) .handoff__who--you > i { animation: handoff-gets 5.4s .5s infinite; }
+  .handoff.is-done .handoff__gift { animation: handoff-lands 1s cubic-bezier(.5, 0, .2, 1) backwards; }
+}
+
+@keyframes handoff-goes {
+  0% { offset-distance: 0%; transform: scale(.3); opacity: 0; animation-timing-function: var(--mk-spring); }
+  12% { offset-distance: 6%; transform: none; opacity: 1; animation-timing-function: cubic-bezier(.55, 0, .25, 1); }
+  42% { offset-distance: 94%; transform: none; opacity: 1; animation-timing-function: ease-in; }
+  48%, 100% { offset-distance: 100%; transform: scale(.3); opacity: 0; }
+}
+
+@keyframes handoff-gets {
+  0%, 44%, 74%, 100% { transform: none; }
+  49%, 57%, 65% { transform: scale(1.09); }
+  53%, 61% { transform: scale(1.02); }
+}
+
+@keyframes handoff-lands { from { offset-distance: 0%; } }
+
+/* ----- Two sides on a wide screen: the story, and the card ----- */
+.door__above :is(h1, h2) {
+  max-width: 24ch;
+  margin: 0 auto 10px;
+  color: #fff;
+  font-size: clamp(27px, 4.4vw, 40px);
+  font-weight: 750;
+  letter-spacing: -.034em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.door__beside { position: relative; z-index: 2; width: min(440px, 100%); margin-top: 34px; }
+
+.door__glass {
+  padding: 8px;
+  border: 1px solid rgba(178, 240, 212, .17);
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(190, 245, 220, .14), rgba(190, 245, 220, .05));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #c9e0d4;
+  text-align: left;
+  list-style: none;
+}
+
+.door__glass li { display: flex; align-items: center; gap: 15px; min-width: 0; padding: 11px 14px; border-radius: 19px; }
+.door__glass li > div { min-width: 0; }
+.door__glass strong { display: block; color: #fff; font-size: 16px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.door__glass small { display: block; font-size: 14.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.door__glass .mk-cell { --cell: 42px; flex-shrink: 0; }
+.door__glass .door__glass-more { justify-content: center; padding: 8px 14px 9px; font-size: 14.5px; font-weight: 600; }
+.door__above > .door__glass { margin-top: 24px; }
+
+.door__glass li > i {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 51px;
+  background: rgba(190, 245, 220, .16);
+  color: #8ff0c4;
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+.door__glass li > i .mk-i { width: 24px; height: 24px; }
+
+/* The light goes from one step to the next. */
+@media (prefers-reduced-motion: no-preference) {
+  .door__steps li { animation: step-lit 7.5s calc(var(--i) * 2.5s) infinite; }
+  .door__steps li > i { animation: step-cell 7.5s calc(var(--i) * 2.5s) infinite; }
+}
+
+@keyframes step-lit { 0%, 38%, 100% { background: transparent; } 5%, 32% { background: rgba(190, 245, 220, .13); } }
+@keyframes step-cell { 0%, 38%, 100% { background: rgba(190, 245, 220, .16); color: #8ff0c4; } 5%, 32% { background: #46c792; color: #06281c; } }
+
+@media (min-width: 1020px) {
+  .door--duo {
+    grid-template: "above frame" auto "beside frame" auto / minmax(0, 440px) minmax(0, 480px);
+    justify-content: center;
+    column-gap: clamp(56px, 9vw, 130px);
+    padding-block: 110px 60px !important;
+  }
+
+  .door--duo > .door__above { grid-area: above; align-self: end; margin-bottom: 0; }
+  .door--duo > .door__beside { grid-area: beside; align-self: start; margin-top: 30px; }
+  .door--duo > .door__frame { grid-area: frame; align-self: center; width: 100%; margin-top: 60px; }
+  /* The story is on this side: no cell is hidden behind it. */
+  .door--duo .door__wall > .is-left { display: none; }
+}
+
+@media (max-width: 1019px) {
+  /* The form comes first on a phone: only the logos stay above it. */
+  .door--duo .door__gifts-row { display: flex; justify-content: center; gap: 2px; width: fit-content; margin: 16px auto 0; padding: 6px 10px; }
+  .door--duo .door__gifts-row li { padding: 5px; }
+  .door--duo .door__gifts-row li > div { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .door--duo .door__gifts-row .door__glass-more { align-self: center; padding: 0 6px; }
+}
+
+@media (max-width: 620px) {
+  .handoff { zoom: .84; margin-bottom: 14px; }
+}

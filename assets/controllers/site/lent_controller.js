@@ -22,10 +22,14 @@ export default class extends Controller {
   show(to, way = Math.sign(to - this.at)) {
     const count = this.panelTargets.length;
     const known = this.at !== undefined;
+    const before = this.at;
     this.at = (to + count) % count;
-    this.element.style.setProperty("--at", this.at);
     this.element.style.setProperty("--lit", this.panelTargets[this.at].dataset.lit);
     this.cellTargets.forEach((cell, i) => {
+      const place = this.place(i, this.at, count);
+      cell.style.setProperty("--o", place);
+      cell.classList.toggle("is-away", count > 2 && Math.abs(place) > Math.min(2, Math.floor((count - 1) / 2)));
+      cell.classList.toggle("is-round", !known || this.place(i, before, count) - place !== this.place(this.at, before, count));
       cell.setAttribute("aria-selected", i === this.at);
       cell.tabIndex = i === this.at ? 0 : -1;
     });
@@ -35,6 +39,12 @@ export default class extends Controller {
     });
     this.lookTargets.forEach((button) => this.reveal(button, false));
     if (this.hasPickTarget) this.pickTarget.value = this.at;
+  }
+
+  // Where a cell stands from the dial, as many on each side.
+  place(i, at, count) {
+    const after = (i - at + count) % count;
+    return after * 2 > count ? after - count : after;
   }
 
   look({ currentTarget }) { this.reveal(currentTarget, !currentTarget.classList.contains("is-shown")); }

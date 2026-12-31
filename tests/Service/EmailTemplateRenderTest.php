@@ -54,7 +54,7 @@ final class EmailTemplateRenderTest extends KernelTestCase
             'expiresAt' => $date,
         ];
         $urls = [
-            'settingsUrl' => 'https://key-nest.com/app/settings',
+            'openUrl' => 'https://key-nest.com/app/credential',
             'adminUrl' => 'https://key-nest.com/admin',
             'guest_register' => 'https://key-nest.com/guest/register?token=preview-token',
             'guest_preview' => 'https://key-nest.com/guest/shared-preview?token=preview-token',
@@ -68,6 +68,15 @@ final class EmailTemplateRenderTest extends KernelTestCase
         yield 'welcome FR' => ['emails/welcome.html.twig', $base + $urls];
         yield 'welcome EN' => ['emails/welcome.html.twig', array_replace($base + $urls, ['locale' => 'en'])];
         yield 'guest registration' => ['emails/register_guest.html.twig', $base + $urls];
+        foreach (['fr', 'en'] as $locale) {
+            yield 'guest invitation '.$locale => ['emails/register_guest.html.twig', array_replace($base + $urls, ['locale' => $locale,
+                'owner' => ['email' => 'alex@example.invalid', 'company' => 'Atelier Nova'],
+                'credentials' => [
+                    ['name' => 'Instagram', 'domain' => 'https://www.instagram.com'], ['name' => 'Shopify', 'domain' => 'shopify.com'],
+                    ['name' => 'Portail client', 'domain' => 'portal.example.invalid'], ['name' => 'Espace projet', 'domain' => 'project.example.invalid'],
+                ],
+            ])];
+        }
         yield 'team invitation' => ['emails/team_invitation.html.twig', $base + $urls + ['team' => ['name' => 'Équipe produit']]];
         foreach ([true, false] as $registration) {
             yield 'organization '.($registration ? 'guest' : 'member') => ['emails/organization_invitation.html.twig', $base + $urls + [
@@ -150,6 +159,24 @@ final class EmailTemplateRenderTest extends KernelTestCase
         self::assertStringNotContainsString('<style', $captured->getTextBody());
     }
 
+    public function testGuestInvitationSaysWhoLendsWhatInTheLanguageOfTheReader(): void
+    {
+        self::bootKernel();
+        $cases = iterator_to_array(self::emailTemplates());
+        $sent = [];
+        $transport = $this->createMock(MailerInterface::class);
+        $transport->method('send')->willReturnCallback(static function (Email $email) use (&$sent): void { $sent[] = $email; });
+        $mailer = new MailerService($transport, self::getContainer()->get(Environment::class));
+        foreach (['fr' => 'alex@example.invalid vous prête 4 accès', 'en' => 'alex@example.invalid is lending you 4 accounts'] as $locale => $subject) {
+            $mailer->send('preview@example.invalid', null, ...$cases['guest invitation '.$locale]);
+            $email = array_pop($sent);
+            self::assertSame($subject, $email->getSubject());
+            self::assertStringContainsString('images/email/brands/instagram.png', $email->getHtmlBody());
+            self::assertStringContainsString('Portail client', $email->getTextBody());
+            self::assertStringNotContainsString('Espace projet', $email->getTextBody());
+        }
+    }
+
     public function testInvitationLinkIsPreservedInTheTextAlternative(): void
     {
         self::bootKernel();
@@ -184,7 +211,7 @@ final class EmailTemplateRenderTest extends KernelTestCase
         self::bootKernel();
         $html = self::getContainer()->get(Environment::class)->render('emails/welcome.html.twig', [
             'user' => ['email' => '<img src=x onerror=alert(1)>'],
-            'settingsUrl' => 'https://key-nest.com/app/settings',
+            'openUrl' => 'https://key-nest.com/app/credential',
         ]);
 
         self::assertStringNotContainsString('<img src=x', $html);

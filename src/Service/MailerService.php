@@ -20,9 +20,10 @@ class MailerService
     ) {
     }
 
+    /** @param ?string $subject null: the title of the template, which is already in the language of the reader */
     public function send(
         string $to,
-        string $subject,
+        ?string $subject,
         string $template,
         array $context = [],
         ?string $replyTo = null,
@@ -30,6 +31,7 @@ class MailerService
         ?string $pdfFilename = null
     ): void {
         $html = $this->twig->render($template, $context);
+        $subject ??= $this->titleOf($html);
         $text = $this->buildTextBody($html);
 
         $email = (new Email())
@@ -91,13 +93,26 @@ class MailerService
 
     private function buildTextBody(string $html): string
     {
-        $text = preg_replace('/<(br|\/p|\/div|\/h[1-6]|\/li|\/tr)>/i', "\n", $html);
-        $text = preg_replace('/<li>/i', '- ', $text ?? $html);
-        $text = strip_tags($text ?? $html);
-        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $text = preg_replace("/\r\n|\r/", "\n", $text);
-        $text = preg_replace("/\n{3,}/", "\n\n", $text);
+        // What is not read: the head, the comments for Outlook, the hidden summary, the line breaks of the source.
+        $text = preg_replace(['~<head\b.*?</head>~is', '~<style\b.*?</style>~is', '~<!--.*?-->~s', '~<div\b[^>]*display:\s*none.*?</div>~is', '~<span\b[^>]*aria-hidden="true".*?</span>~is', '~\s+~u'], ['', '', '', '', '', ' '], $html) ?? $html;
+        $text = preg_replace_callback('~<a\b[^>]*\bhref="([^"]*)"[^>]*>(.*?)</a>~is', static function (array $link): string {
+            $label = trim(strip_tags($link[2]));
+            $url = preg_replace('~^mailto:~i', '', $link[1]);
 
-        return trim((string) $text);
+            return $label === $url ? $label . ' ' : $label . ' : ' . $url . ' ';
+        }, $text) ?? $text;
+        $text = preg_replace(['~<(br|/p|/div|/h[1-6]|/li|/tr)\b[^>]*>~i', '~<(span|strong)\b[^>]*display:\s*block[^>]*>(.*?)</\1>~i', '~</td>~i', '~<li\b[^>]*>~i'], ["\n", "\n$2\n", ' ', '- '], $text) ?? $text;
+        $text = str_replace("\u{a0}", ' ', html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $text = preg_replace(['~[ \t]+~', '~ ?\n ?~', '~\n{3,}~'], [' ', "\n", "\n\n"], $text) ?? $text;
+
+        return trim($text);
+    }
+
+    private function titleOf(string $html): string
+    {
+        preg_match('~<title>(.*?)</title>~is', $html, $title);
+        $subject = html_entity_decode($title[1] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim((string) preg_replace('~\s+~u', ' ', $subject)) ?: self::DEFAULT_FROM_NAME;
     }
 }

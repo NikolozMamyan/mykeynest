@@ -3,7 +3,7 @@
 {% set secret = true %}
 {% block title %}{{ 'door.lent.meta'|trans }}{% endblock %}
 {% block theme_color %}#0b1f17{% endblock %}
-{% block page_styles %}{% include 'components/site/_door_styles.html.twig' only %}<link rel="stylesheet" href="{{ asset('styles/site/lent.css') }}">{% endblock %}
+{% block page_styles %}{% include 'components/site/_door_styles.html.twig' only %}<link rel="stylesheet" href="{{ asset('styles/site/handoff.css') }}"><link rel="stylesheet" href="{{ asset('styles/site/lent.css') }}">{% endblock %}
 
 {# What was lent to someone who has no account yet. The dial shows the time left. #}
 {% block body %}
@@ -12,11 +12,12 @@
 {% set owners = [] %}
 {% set copyButton %}<button class="mk-btn mk-btn--s mk-btn--quiet lent__copy" type="button" data-action="lent#copy"><span>{% include 'components/mk/_icon.html.twig' with {name: 'copy'} only %}{{ 'door.lent.copy'|trans }}</span><b>{% include 'components/mk/_icon.html.twig' with {name: 'check'} only %}{{ 'door.lent.copied'|trans }}</b></button>{% endset %}
 {% for item in items %}{% set who = item.owner.company ?: item.owner.email %}{% if who not in owners %}{% set owners = owners|merge([who]) %}{% endif %}{% endfor %}
-{% embed 'components/site/_door.html.twig' with {dial: items ? 'none' : 'mark', wide: true, hold: items ? 'data-controller="lent"'} %}
+{% embed 'components/site/_door.html.twig' with {dial: items ? 'none' : 'mark', duo: items|length > 0, hold: items ? 'data-controller="lent"'} %}
   {% trans_default_domain 'site' %}
   {% block above %}
     {% if items %}
       <header class="door__above">
+        {% include 'components/site/_handoff.html.twig' with {owner: owners|first, credentials: items|map(item => item.credential)} only %}
         <h1 id="page-title">{{ (owners|length > 1 ? 'door.lent.all' : many ? 'door.lent.many' : 'door.lent.one')|trans({'%owner%': owners|first, '%count%': items|length}) }}</h1>
         {% if items|filter(item => not item.expired|default(item.sharedAccess.expired)) %}<p>{{ (many ? 'door.lent.leads' : 'door.lent.lead')|trans }}</p>{% endif %}
       </header>
@@ -25,11 +26,11 @@
   {% block wheel %}
     {% if many %}
       <div class="wheel" role="tablist" aria-label="{{ 'door.lent.list'|trans }}">
-        {% for item in items %}<button class="wheel__cell{{ item.expired|default(item.sharedAccess.expired) ? ' is-over' }}" type="button" role="tab" id="lent-{{ loop.index }}" style="--i:{{ loop.index0 }}" aria-controls="guest-credential-{{ loop.index }}" aria-selected="{{ loop.first ? 'true' : 'false' }}" aria-label="{{ item.credential.name }}" title="{{ item.credential.name }}" tabindex="{{ loop.first ? '0' : '-1' }}" data-at="{{ loop.index0 }}" data-lent-target="cell" data-action="lent#choose keydown->lent#walk">{% include 'components/mk/_cell.html.twig' with {name: item.credential.name, domain: item.credential.domain} only %}</button>{% endfor %}
+        {% for item in items %}<button class="wheel__cell{{ item.expired|default(item.sharedAccess.expired) ? ' is-over' }}" type="button" role="tab" id="lent-{{ loop.index }}" style="--o:{{ loop.index0 * 2 > items|length ? loop.index0 - items|length : loop.index0 }}" aria-controls="guest-credential-{{ loop.index }}" aria-selected="{{ loop.first ? 'true' : 'false' }}" aria-label="{{ item.credential.name }}" title="{{ item.credential.name }}" tabindex="{{ loop.first ? '0' : '-1' }}" data-at="{{ loop.index0 }}" data-lent-target="cell" data-action="lent#choose keydown->lent#walk">{% include 'components/mk/_cell.html.twig' with {name: item.credential.name, domain: item.credential.domain} only %}</button>{% endfor %}
       </div>
     {% elseif items %}
       {% set item = items|first %}
-      <div class="wheel"><i class="wheel__cell{{ item.expired|default(item.sharedAccess.expired) ? ' is-over' }}" style="--i:0">{% include 'components/mk/_cell.html.twig' with {name: item.credential.name, domain: item.credential.domain} only %}</i></div>
+      <div class="wheel"><i class="wheel__cell{{ item.expired|default(item.sharedAccess.expired) ? ' is-over' }}" style="--o:0">{% include 'components/mk/_cell.html.twig' with {name: item.credential.name, domain: item.credential.domain} only %}</i></div>
     {% endif %}
   {% endblock %}
   {% block card %}
@@ -80,6 +81,13 @@
       <div class="lent__pick"><label for="lent-pick">{{ 'door.lent.pick'|trans }}</label><select class="mk-input" id="lent-pick" data-lent-target="pick" data-action="lent#choose">{% for item in items %}<option value="{{ loop.index0 }}">{{ item.credential.name }}</option>{% endfor %}</select></div>
     {% endif %}
     {% if items %}<p class="mk-sr" role="status" data-lent-target="said"></p><noscript><style>.lent[hidden] { display: block !important; }</style></noscript>{% endif %}
+  {% endblock %}
+  {% block beside %}
+    {% if items|filter(item => not item.expired|default(item.sharedAccess.expired)) %}
+      <ol class="door__beside door__glass door__steps">
+        {% for icon, step in {key: 'account', puzzle: 'extension', check: 'sign'} %}<li style="--i:{{ loop.index0 }}"><i aria-hidden="true">{% include 'components/mk/_icon.html.twig' with {name: icon} only %}</i><div><strong>{{ ('door.lent.steps.' ~ step ~ '.title')|trans }}</strong><small>{{ ('door.lent.steps.' ~ step ~ '.text')|trans }}</small></div></li>{% endfor %}
+      </ol>
+    {% endif %}
   {% endblock %}
   {% block under %}<p class="door__under">{{ 'door.lent.private'|trans }}</p>{% endblock %}
 {% endembed %}

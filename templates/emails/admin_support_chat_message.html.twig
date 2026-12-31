@@ -1,14 +1,11 @@
 {% extends 'emails/layout.html.twig' %}
-
-{% block title %}Nouveau message d’assistance{% endblock %}
-{% block preheader %}Un visiteur attend une réponse dans le chat MYKEYNEST.{% endblock %}
-{% block eyebrow %}Support MYKEYNEST{% endblock %}
+{% block title %}Nouveau message dans le chat{% endblock %}
+{% block preheader %}{{ conversation.email }} attend une réponse.{% endblock %}
 {% block heading %}Nouveau message dans le chat{% endblock %}
+{% block introduction %}{{ conversation.email }} attend une réponse.{% endblock %}
 {% block content %}
-  <p style="margin:0 0 20px;"><strong style="color:#132c25;">{{ conversation.email }}</strong> a envoyé un nouveau message le {{ receivedAt|date('d/m/Y à H:i') }}.</p>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;background:#f4f7f5;border:1px solid #e0e8e3;border-radius:12px;"><tr><td style="word-wrap:break-word;padding:18px;color:#435e53;font-size:14px;line-height:24px;word-wrap:break-word;">{{ message|nl2br }}</td></tr></table>
-  <p style="margin:12px 0 0;color:#576d65;font-size:11px;">Conversation #{{ conversation.id ?: '—' }}</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eff6f2" style="width:100%;table-layout:fixed;background-color:#eff6f2;border-radius:18px;border-spacing:0;"><tr><td style="padding:20px;color:#10291f;font-size:16px;line-height:26px;word-wrap:break-word;overflow-wrap:break-word;">{{ message|nl2br }}</td></tr></table>
+  <div style="height:14px;font-size:1px;line-height:14px;">&nbsp;</div>
+  {% include 'emails/_facts.html.twig' with {facts: {'Reçu le': receivedAt|date('d/m/Y H:i', 'Europe/Paris'), 'Conversation': '#' ~ (conversation.id ?: '—')}} only %}
 {% endblock %}
-{% block action %}
-  {% include 'emails/_action.html.twig' with {actionUrl: adminUrl, label: 'Répondre au message'} %}
-{% endblock %}
+{% block action %}{% include 'emails/_action.html.twig' with {actionUrl: adminUrl, label: 'Répondre au message'} %}{% endblock %}

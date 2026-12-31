@@ -1,16 +1,17 @@
 {% extends 'emails/sharing_layout.html.twig' %}
+{% set scene = 'share' %}
 {% set actionUrl = guest_register %}
 {% block action_label %}{{ 'sharing.activate'|trans({}, 'emails', emailLocale) }}{% endblock %}
-{% block title %}{{ 'sharing.guest_title'|trans({}, 'emails', emailLocale) }}{% endblock %}
-{% block preheader %}{{ 'sharing.guest_intro'|trans({}, 'emails', emailLocale) }}{% endblock %}
-{% block eyebrow %}{{ 'sharing.share_eyebrow'|trans({}, 'emails', emailLocale) }}{% endblock %}
-{% block heading %}{{ 'sharing.guest_title'|trans({}, 'emails', emailLocale) }}{% endblock %}
+{% block title %}{{ block('heading') }}{% endblock %}
+{% block preheader %}{{ 'sharing.guest_preheader'|trans({}, 'emails', emailLocale) }}{% endblock %}
+{% block heading %}
+  {%- set lent = credentials|default([]) -%}
+  {%- if owner|default(null) -%}{{ (lent|length > 1 ? 'sharing.lends_many' : lent|length == 1 ? 'sharing.lends_one' : 'sharing.lends_some')|trans({'%owner%': owner.email, '%count%': lent|length}, 'emails', emailLocale) }}{%- else -%}{{ 'sharing.guest_title'|trans({}, 'emails', emailLocale) }}{%- endif -%}
+{% endblock %}
 {% block introduction %}{{ 'sharing.guest_intro'|trans({}, 'emails', emailLocale) }}{% endblock %}
 {% block content %}
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f0fdf4" style="width:100%;table-layout:fixed;background-color:#f0fdf4;border-left:3px solid #059669;"><tr><td style="padding:13px 16px;word-wrap:break-word;">
-    <p style="margin:0;color:#334155;font-size:14px;line-height:21px;">{{ 'sharing.invited_email'|trans({}, 'emails', emailLocale) }}</p>
-    <p style="margin:4px 0 0;color:#1e293b;font-size:16px;line-height:24px;font-weight:700;">{{ user.email }}</p>
-  </td></tr></table>
-  <p style="margin:14px 0 0;color:#475569;font-size:14px;line-height:21px;">{{ 'sharing.expiry'|trans({'%date%': expiresAt|date('d/m/Y H:i', 'Europe/Paris')}, 'emails', emailLocale) }}</p>
+  {% if credentials|default([])|length %}{% include 'emails/_sites.html.twig' %}{% endif %}
+  {% include 'emails/_note.html.twig' with {warm: true, text: 'sharing.expiry'|trans({'%date%': expiresAt|date(emailLocale == 'en' ? 'm/d/Y H:i' : 'd/m/Y H:i', 'Europe/Paris')}, 'emails', emailLocale)} only %}
 {% endblock %}
-{% block after_action %}<p style="margin:15px 0 0;text-align:center;font-size:15px;line-height:23px;"><a href="{{ guest_preview }}" style="color:#047857;font-weight:700;text-decoration:underline;">{{ 'sharing.preview'|trans({}, 'emails', emailLocale) }}</a></p>{% endblock %}
+{% block more %}<p style="margin:20px 0 0;font-size:16px;"><a href="{{ guest_preview }}" style="color:#0a6b4c;font-weight:700;text-decoration:underline;">{{ 'sharing.preview'|trans({}, 'emails', emailLocale) }}</a></p>{% endblock %}
+{% block footer %}<p style="margin:0;">{% if owner|default(null) %}{{ 'sharing.guest_footer'|trans({'%owner%': owner.email, '%email%': user.email}, 'emails', emailLocale) }}{% else %}{{ 'sharing.invitation_footer'|trans({}, 'emails', emailLocale) }}{% endif %}</p>{% endblock %}

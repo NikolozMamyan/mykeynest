@@ -1449,7 +1449,7 @@ final class AdminController extends AbstractController
 
         $mailer->send(
             $guest->getEmail(),
-            'Vous avez été invité dans une équipe MYKEYNEST',
+            null,
             'emails/team_invitation.html.twig',
             [
                 'user' => $guest,

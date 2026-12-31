@@ -68,8 +68,8 @@ final readonly class UserRegistrationService
             $this->logger->error('Failed to create registration notification', ['userId' => $user->getId(), 'error' => $exception->getMessage()]);
         }
         try {
-            $this->mailer->send($user->getEmail(), 'Bienvenue sur MYKEYNEST', 'emails/welcome.html.twig', [
-                'user' => $user, 'settingsUrl' => $this->urls->generate('app_user_profile', [], UrlGeneratorInterface::ABSOLUTE_URL),
+            $this->mailer->send($user->getEmail(), null, 'emails/welcome.html.twig', [
+                'user' => $user, 'openUrl' => $this->urls->generate('app_credential', [], UrlGeneratorInterface::ABSOLUTE_URL),
             ]);
         } catch (\Exception $exception) {
             $this->logger->error('Failed to send registration emails', ['userId' => $user->getId(), 'error' => $exception->getMessage()]);

@@ -1,25 +1,9 @@
 {% extends 'emails/layout.html.twig' %}
-
-{% set endDate = subscription.currentPeriodEnd ? subscription.currentPeriodEnd|date('d/m/Y') : '—' %}
-{% block title %}{{ cancelAtPeriodEnd ? 'email.subscription.cancelled_title'|trans({'%date%': endDate}, null, locale|default('fr')) : 'email.subscription.resumed_title'|trans({}, null, locale|default('fr')) }}{% endblock %}
-{% block eyebrow %}{{ (cancelAtPeriodEnd ? 'email.subscription.cancelled_badge' : 'email.subscription.resumed_badge')|trans({}, null, locale|default('fr')) }}{% endblock %}
-{% block heading %}{{ cancelAtPeriodEnd ? 'email.subscription.cancelled_title'|trans({'%date%': endDate}, null, locale|default('fr')) : 'email.subscription.resumed_title'|trans({}, null, locale|default('fr')) }}{% endblock %}
-
-{% block content %}
-  <p style="margin:0;">{{ (cancelAtPeriodEnd ? 'email.subscription.cancelled_intro' : 'email.subscription.resumed_intro')|trans({}, null, locale|default('fr')) }}</p>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;margin:24px 0 0;background:#f4f7f5;border:1px solid #e0e8e3;border-radius:12px;">
-    <tr>
-      <td style="word-wrap:break-word;padding:15px;color:#576d65;font-size:12px;">{{ 'email.subscription.plan_label'|trans({}, null, locale|default('fr')) }}</td>
-      <td align="right" style="word-wrap:break-word;padding:15px;color:#132c25;font-size:13px;font-weight:700;">MYKEYNEST {{ subscription.planCode|upper }}</td>
-    </tr>
-  </table>
-{% endblock %}
-
-{% block action %}
-  {% include 'emails/_action.html.twig' with {actionUrl: subscription_url, label: 'email.subscription.manage'|trans({}, null, emailLocale)} %}
-{% endblock %}
-
-{% block footer %}
-  <p style="margin:0;">{{ 'email.subscription.security_footer'|trans({}, null, locale|default('fr')) }}</p>
-
-{% endblock %}
+{% set scene = cancelAtPeriodEnd ? 'stop' : 'billing' %}
+{% block title %}{{ block('heading') }}{% endblock %}
+{% block preheader %}{{ block('introduction') }}{% endblock %}
+{% block heading %}{{ cancelAtPeriodEnd ? 'email.subscription.cancelled_title'|trans({'%date%': subscription.currentPeriodEnd ? subscription.currentPeriodEnd|date('d/m/Y') : '—'}, null, emailLocale) : 'email.subscription.resumed_title'|trans({}, null, emailLocale) }}{% endblock %}
+{% block introduction %}{{ (cancelAtPeriodEnd ? 'email.subscription.cancelled_intro' : 'email.subscription.resumed_intro')|trans({}, null, emailLocale) }}{% endblock %}
+{% block content %}{% include 'emails/_facts.html.twig' with {facts: {('email.subscription.plan_label'|trans({}, null, emailLocale)): 'MYKEYNEST ' ~ subscription.planCode|upper}} only %}{% endblock %}
+{% block action %}{% include 'emails/_action.html.twig' with {actionUrl: subscription_url, label: 'email.subscription.manage'|trans({}, null, emailLocale)} %}{% endblock %}
+{% block footer %}<p style="margin:0;">{{ 'email.subscription.security_footer'|trans({}, null, emailLocale) }}</p>{% endblock %}

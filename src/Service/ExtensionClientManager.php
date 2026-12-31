@@ -401,7 +401,7 @@ final class ExtensionClientManager
     {
         $this->mailerService->send(
             (string) $user->getEmail(),
-            'Autorisez cette installation de l’extension',
+            null,
             'emails/security/extension_installation_challenge.html.twig',
             [
                 'user' => $user,

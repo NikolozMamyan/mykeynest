@@ -1,24 +1,15 @@
 {% extends 'emails/layout.html.twig' %}
-
-{% block title %}{{ 'email.subscription.activation_title'|trans({'%plan%': planName|default('PRO')}, null, locale|default('fr')) }}{% endblock %}
-{% block preheader %}{{ 'email.subscription.activation_intro'|trans({}, null, locale|default('fr')) }}{% endblock %}
-{% block eyebrow %}{{ 'email.subscription.payment_confirmed'|trans({}, null, locale|default('fr')) }}{% endblock %}
-{% block heading %}{{ 'email.subscription.activation_title'|trans({'%plan%': planName|default('PRO')}, null, locale|default('fr')) }}{% endblock %}
-
+{% set scene = 'billing' %}
+{% block title %}{{ 'email.subscription.activation_title'|trans({'%plan%': planName|default('PRO')}, null, emailLocale) }}{% endblock %}
+{% block preheader %}{{ 'email.subscription.activation_intro'|trans({}, null, emailLocale) }}{% endblock %}
+{% block heading %}{{ 'email.subscription.activation_title'|trans({'%plan%': planName|default('PRO')}, null, emailLocale) }}{% endblock %}
+{% block introduction %}{{ 'email.subscription.activation_intro'|trans({}, null, emailLocale) }}{% endblock %}
 {% block content %}
-  <p style="margin:0;">{{ 'email.subscription.activation_intro'|trans({}, null, locale|default('fr')) }}</p>
   {% include 'emails/_subscription_summary.html.twig' %}
+  {% include 'emails/_note.html.twig' with {text: 'email.subscription.payment_confirmed'|trans({}, null, emailLocale)} only %}
 {% endblock %}
-
-{% block action %}
-  {% include 'emails/_action.html.twig' with {actionUrl: setup_url, label: 'email.subscription.create_account'|trans({}, null, emailLocale)} %}
-{% endblock %}
-
+{% block action %}{% include 'emails/_action.html.twig' with {actionUrl: setup_url, label: 'email.subscription.create_account'|trans({}, null, emailLocale)} %}{% endblock %}
 {% block after_action %}
-  <p style="margin:20px 0 0;padding:12px 14px;background:#fff8e7;border-left:3px solid #f59e0b;border-radius:4px;color:#80601f;font-size:12px;line-height:1.6;">Ce lien personnel expire le <strong>{{ expiresAt|date('d/m/Y à H:i') }}</strong>.</p>
+  <p style="margin:20px 0 0;">{{ 'sharing.expiry'|trans({'%date%': expiresAt|date(emailLocale == 'en' ? 'm/d/Y H:i' : 'd/m/Y H:i', 'Europe/Paris')}, 'emails', emailLocale) }}</p>
 {% endblock %}
-
-{% block footer %}
-  <p style="margin:0;">{{ 'email.subscription.security_footer'|trans({}, null, locale|default('fr')) }}</p>
-
-{% endblock %}
+{% block footer %}<p style="margin:0;">{{ 'email.subscription.security_footer'|trans({}, null, emailLocale) }}</p>{% endblock %}

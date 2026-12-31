@@ -1,0 +1,16 @@
+{# What passes from one person to another, as in the e-mail that led here (public/images/email/share.gif).
+   Params: owner (the name of the one who lends), credentials (their logos travel), ask (a request goes from the guest to the owner), done #}
+{% trans_default_domain 'site' %}
+{% set ask = ask|default(false) %}
+<div class="handoff{{ ask ? ' handoff--ask' }}{{ done|default(false) ? ' is-done' }}" aria-hidden="true">
+  <svg class="handoff__way" viewBox="0 0 340 104" focusable="false"><path d="M50 52C110-6 230-6 290 52"/></svg>
+  {% for who in ask ? ['you', 'owner'] : ['owner', 'you'] %}
+    <span class="handoff__who handoff__who--{{ who }}"><i>{% if who == 'you' %}{% include 'components/parts/_dot_mark.html.twig' only %}{% else %}<b>{{ owner|first|upper }}</b>{% endif %}</i><small>{{ who == 'you' ? 'door.handoff.you'|trans : owner }}</small></span>
+  {% endfor %}
+  {% if ask %}
+    <span class="handoff__gift handoff__gift--mail" style="--i:1"><i>{% include 'components/mk/_icon.html.twig' with {name: done|default(false) ? 'check' : 'mail'} only %}</i></span>
+  {% else %}
+    {% set gifts = credentials|slice(0, 3) %}
+    {% for credential in gifts %}<span class="handoff__gift" style="--i:{{ gifts|length == 1 ? 1 : gifts|length == 2 ? loop.index0 * 2 : loop.index0 }}">{% include 'components/mk/_cell.html.twig' with {name: credential.name, domain: credential.domain} only %}</span>{% endfor %}
+  {% endif %}
+</div>

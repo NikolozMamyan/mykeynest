@@ -1,0 +1,12 @@
+{# Short facts, one per line. Params: facts (label => value), title #}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eff6f2" style="width:100%;table-layout:fixed;background-color:#eff6f2;border-radius:18px;border-spacing:0;">
+  {% if title|default('') %}<tr><td colspan="2" style="padding:18px 20px 0;color:#10291f;font-size:15px;line-height:22px;font-weight:700;">{{ title }}</td></tr>{% endif %}
+  {% for label, value in facts %}
+    {% set edge = 'padding:' ~ (loop.first ? 16 : 11) ~ 'px 20px ' ~ (loop.last ? 16 : 11) ~ 'px;' ~ (loop.last ? '' : 'border-bottom:1px solid #dbe8e1;') %}
+    {% if value|length > 26 %}
+      <tr><td colspan="2" style="{{ edge }}word-wrap:break-word;overflow-wrap:break-word;color:#10291f;font-size:14px;line-height:21px;"><span style="display:block;color:#557064;">{{ label }}</span>{{ value }}</td></tr>
+    {% else %}
+      <tr><td width="34%" style="{{ edge }}padding-right:6px;color:#557064;font-size:14px;line-height:21px;">{{ label }}</td><td align="right" style="{{ edge }}padding-left:6px;word-wrap:break-word;overflow-wrap:break-word;color:#10291f;font-size:15px;line-height:21px;font-weight:700;text-align:right;">{{ value }}</td></tr>
+    {% endif %}
+  {% endfor %}
+</table>

@@ -1,4 +1,6 @@
-{% set emailLocale = locale|default('locale'|trans({}, 'emails')) %}
+{# Every e-mail of MYKEYNEST. Blocks: title, preheader, heading, introduction, content, action, after_action, footer.
+   Params: scene (public/images/email/<scene>.gif, drawn whole on its first frame for the readers that do not play it) #}
+{% set emailLocale = locale|default(user.locale|default(guest.locale|default('locale'|trans({}, 'emails')))) %}
 <!doctype html>
 <html lang="{{ emailLocale }}" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
@@ -9,51 +11,45 @@
   <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
   <meta name="x-apple-disable-message-reformatting">
   <title>{% block title %}MYKEYNEST{% endblock %}</title>
-  <!--[if mso]>
-  <noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
-  <![endif]-->
+  <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+  <style>
+    @media (max-width: 480px) {
+      .px { padding-left: 22px !important; padding-right: 22px !important; }
+      .h1 { font-size: 26px !important; line-height: 32px !important; }
+    }
+    a.go:hover { background-color: #06694b !important; }
+  </style>
 </head>
-<body bgcolor="#f2f6f3" style="margin:0;padding:0;width:100%;background-color:#f2f6f3;font-family:Arial,Helvetica,sans-serif;color:#132c25;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2f6f3" style="width:100%;background-color:#f2f6f3;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;">
-    <tr>
-      <td align="center" style="padding:32px 12px;">
-        <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td><![endif]-->
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;table-layout:fixed;mso-table-lspace:0pt;mso-table-rspace:0pt;">
-          <tr><td align="left" style="padding:0 8px 22px;">{% include 'emails/_brand_header.html.twig' %}</td></tr>
-          {% set summary %}{% block preheader %}{% endblock %}{% endset %}
-          {% if summary|trim is not empty %}
-            <tr><td style="padding:0 8px 20px;font-family:Arial,Helvetica,sans-serif;color:#576d65;font-size:13px;line-height:21px;word-wrap:break-word;">{{ summary }}</td></tr>
-          {% endif %}
-          <tr>
-            <td bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #dfe8e2;border-radius:16px;box-shadow:0 12px 36px rgba(20,53,39,.05);">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;mso-table-lspace:0pt;mso-table-rspace:0pt;">
-                <tr><td height="5" bgcolor="#087f5b" style="height:5px;background-color:#087f5b;border-radius:16px 16px 0 0;font-size:1px;line-height:5px;mso-line-height-rule:exactly;">&nbsp;</td></tr>
-                <tr>
-                  <td style="padding:32px 28px 30px;font-family:Arial,Helvetica,sans-serif;word-wrap:break-word;overflow-wrap:break-word;">
-                    <p style="margin:0 0 15px;font-family:Arial,Helvetica,sans-serif;color:#087f5b;font-size:11px;font-weight:700;line-height:18px;letter-spacing:1px;text-transform:uppercase;">{% block eyebrow %}MYKEYNEST{% endblock %}</p>
-                    <h1 style="margin:0;font-family:Arial,Helvetica,sans-serif;color:#132c25;font-size:27px;font-weight:700;line-height:35px;letter-spacing:-.5px;word-wrap:break-word;">{% block heading %}{% endblock %}</h1>
-                  </td>
-                </tr>
-                <tr><td style="padding:0 28px;font-family:Arial,Helvetica,sans-serif;color:#435e53;font-size:15px;line-height:26px;word-wrap:break-word;overflow-wrap:break-word;">{% block content %}{% endblock %}</td></tr>
-                <tr><td style="padding:0 28px;font-family:Arial,Helvetica,sans-serif;word-wrap:break-word;">{% block action %}{% endblock %}</td></tr>
-                <tr><td style="padding:0 28px 30px;font-family:Arial,Helvetica,sans-serif;color:#576d65;font-size:13px;line-height:22px;word-wrap:break-word;">{% block after_action %}{% endblock %}</td></tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td align="left" style="padding:23px 8px 0;font-family:Arial,Helvetica,sans-serif;color:#576d65;font-size:12px;line-height:20px;word-wrap:break-word;">
-              {% block footer %}
-                <p style="margin:0;">{{ 'service_message'|trans({}, 'emails', emailLocale) }}</p>
-              {% endblock %}
-              <p style="margin:13px 0 0;color:#435e53;">MYKEYNEST · OptiWebSolutions</p>
-              <p style="margin:5px 0 0;"><a href="mailto:contact@key-nest.com" style="color:#435e53;text-decoration:underline;">contact@key-nest.com</a> &nbsp;·&nbsp; <a href="https://key-nest.com/mentions-legales" style="color:#435e53;text-decoration:underline;">{{ 'legal_notice'|trans({}, 'emails', emailLocale) }}</a></p>
-              <p style="margin:8px 0 0;color:#576d65;font-size:11px;">© {{ 'now'|date('Y') }} MYKEYNEST</p>
-            </td>
-          </tr>
-        </table>
-        <!--[if mso]></td></tr></table><![endif]-->
-      </td>
-    </tr>
+<body bgcolor="#e8f1ec" style="margin:0;padding:0;width:100%;background-color:#e8f1ec;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;color:#10291f;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+  <div aria-hidden="true" style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;mso-hide:all;">{% block preheader %}{% endblock %}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#e8f1ec" style="width:100%;background-color:#e8f1ec;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+    <tr><td align="center" style="padding:28px 10px 36px;">
+      <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:600px;table-layout:fixed;background-color:#ffffff;border-radius:26px;border-spacing:0;overflow:hidden;box-shadow:0 24px 50px -26px rgba(11,31,23,.45);">
+        <tr><td align="center" bgcolor="#0b1f17" style="padding:28px 24px {{ scene|default('') ? 6 : 0 }}px;background-color:#0b1f17;border-radius:26px 26px 0 0;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>
+            <td width="31" valign="middle" style="width:31px;"><img src="https://key-nest.com/images/email/mark.png" width="21" height="28" alt="" style="display:block;width:21px;height:28px;border:0;"></td>
+            <td valign="middle" style="font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;color:#ffffff;font-size:19px;line-height:26px;font-weight:800;letter-spacing:-.5px;">MY<span style="color:#4fd3a0;">KEY</span>NEST</td>
+          </tr></table>
+        </td></tr>
+        {% if scene|default('') %}
+          <tr><td bgcolor="#0b1f17" style="background-color:#0b1f17;font-size:0;line-height:0;"><img src="https://key-nest.com/images/email/{{ scene }}.gif" width="600" height="210" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
+        {% endif %}
+        <tr><td class="px" align="center" bgcolor="#0b1f17" style="padding:{{ scene|default('') ? 12 : 22 }}px 44px 36px;background-color:#0b1f17;text-align:center;word-wrap:break-word;overflow-wrap:break-word;">
+          <h1 class="h1" style="margin:0;color:#ffffff;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:30px;line-height:37px;font-weight:800;letter-spacing:-.8px;">{% block heading %}{% endblock %}</h1>
+          {% set said = block('introduction') is defined ? block('introduction') : '' %}
+          {% if said|trim %}<p style="margin:12px 0 0;color:#c3dccf;font-size:17px;line-height:26px;">{{ said|raw }}</p>{% endif %}
+        </td></tr>
+        <tr><td class="px" style="padding:30px 44px 0;color:#3c564a;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;font-size:16px;line-height:26px;word-wrap:break-word;overflow-wrap:break-word;">{% block content %}{% endblock %}</td></tr>
+        <tr><td class="px" style="padding:0 44px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;">{% block action %}{% endblock %}</td></tr>
+        <tr><td class="px" align="center" style="padding:0 44px 34px;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;color:#557064;font-size:14px;line-height:22px;text-align:center;word-wrap:break-word;overflow-wrap:break-word;">{% block after_action %}{% endblock %}</td></tr>
+      </table>
+      <!--[if mso]></td></tr></table><![endif]-->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:520px;"><tr><td align="center" style="padding:24px 16px 0;font-family:'Plus Jakarta Sans',Arial,Helvetica,sans-serif;color:#557064;font-size:13px;line-height:21px;text-align:center;word-wrap:break-word;">
+        {% block footer %}<p style="margin:0;">{{ 'service_message'|trans({}, 'emails', emailLocale) }}</p>{% endblock %}
+        <p style="margin:12px 0 0;"><a href="https://key-nest.com" style="color:#2f4d40;font-weight:700;text-decoration:none;">MYKEYNEST</a>, OptiWebSolutions<br><a href="mailto:contact@key-nest.com" style="color:#2f4d40;text-decoration:underline;">contact@key-nest.com</a> &nbsp; <a href="https://key-nest.com/mentions-legales" style="color:#2f4d40;text-decoration:underline;">{{ 'legal_notice'|trans({}, 'emails', emailLocale) }}</a></p>
+      </td></tr></table>
+    </td></tr>
   </table>
 </body>
 </html>

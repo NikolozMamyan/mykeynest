@@ -3,24 +3,31 @@
 {% set secret = true %}
 {% block title %}{{ 'door.guest.meta'|trans }}{% endblock %}
 {% block theme_color %}#0b1f17{% endblock %}
-{% block page_styles %}{% include 'components/site/_door_styles.html.twig' only %}{% endblock %}
+{% block page_styles %}{% include 'components/site/_door_styles.html.twig' only %}<link rel="stylesheet" href="{{ asset('styles/site/handoff.css') }}">{% endblock %}
 
 {% block body %}
 {% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
-{% embed 'components/site/_door.html.twig' with {dial: 'mark', cells: 'empty', hold: 'data-controller="door" data-door-language-value="' ~ app.request.locale ~ '"'} %}
+{% set shares = shares|default([]) %}
+{% set owners = [] %}
+{% for share in shares %}{% set who = share.owner.company ?: share.owner.email %}{% if who not in owners %}{% set owners = owners|merge([who]) %}{% endif %}{% endfor %}
+{% embed 'components/site/_door.html.twig' with {dial: 'mark', cells: 'empty', duo: shares|length > 0, hold: 'data-controller="door" data-door-language-value="' ~ app.request.locale ~ '"'} %}
   {% trans_default_domain 'site' %}
+  {% block above %}
+    {% if shares %}
+      <div class="door__above">
+        {% include 'components/site/_handoff.html.twig' with {owner: owners|first, credentials: shares|map(share => share.credential)} only %}
+        <h2>{{ (owners|length > 1 ? 'door.lent.all' : shares|length > 1 ? 'door.lent.many' : 'door.lent.one')|trans({'%owner%': owners|first, '%count%': shares|length}) }}</h2>
+        <ul class="door__glass door__gifts-row">
+          {% for share in shares|slice(0, 3) %}<li>{% include 'components/mk/_cell.html.twig' with {name: share.credential.name, domain: share.credential.domain} only %}<div><strong>{{ share.credential.name }}</strong><small>{{ owners|length > 1 ? 'door.guest.from'|trans({'%owner%': share.owner.company ?: share.owner.email}) : share.credential.domain }}</small></div></li>{% endfor %}
+          {% if shares|length > 3 %}<li class="door__glass-more">{{ 'door.guest.more'|trans({'%count%': shares|length - 3}) }}</li>{% endif %}
+        </ul>
+      </div>
+    {% endif %}
+  {% endblock %}
   {% block card %}
-    {% set shares = shares|default([]) %}
     <h1 class="door__title" id="page-title">{{ 'door.guest.title'|trans }}</h1>
     <p class="door__lead">{{ 'door.guest.lead'|trans({'%email%': user.email|e})|raw }}</p>
     {% include 'components/auth/feedback.html.twig' %}
-    {% if shares %}
-      <h2 class="mk-sr">{{ 'door.guest.waits'|trans }}</h2>
-      <ul class="door__gifts">
-        {% for share in shares|slice(0, 3) %}<li>{% include 'components/mk/_cell.html.twig' with {name: share.credential.name, domain: share.credential.domain} only %}<div><strong>{{ share.credential.name }}</strong><small>{{ 'door.guest.from'|trans({'%owner%': share.owner.company ?: share.owner.email}) }}</small></div></li>{% endfor %}
-      </ul>
-      {% if shares|length > 3 %}<p class="door__small">{{ 'door.guest.more'|trans({'%count%': shares|length - 3}) }}</p>{% endif %}
-    {% endif %}
     <form class="door__form" method="post" data-action="submit->door#leave">
       <input type="hidden" name="token" value="{{ token }}">
       <div class="mk-field"><label for="company">{{ 'door.register.company'|trans }}</label><input class="mk-input" type="text" id="company" name="company" value="{{ user.company }}" autocomplete="organization" placeholder="{{ 'door.register.company_example'|trans }}" required></div>

@@ -2,6 +2,7 @@
 
 namespace App\Controller\Front;
 
+use App\Entity\Credential;
 use App\Entity\SharedAccess;
 use App\Entity\User;
 use App\Repository\CredentialRepository;
@@ -36,10 +37,13 @@ class SharedAccessController extends AbstractController
     ) {
     }
 
+    /** @param list<Credential> $credentials what the owner lends */
     private function sendGuestInvitationEmail(
         MailerService $mailer,
         UrlGeneratorInterface $urlGenerator,
         User $guest,
+        User $owner,
+        array $credentials,
         \DateTimeImmutable $expiresAt
     ): void {
         $guestRegisterUrl = $urlGenerator->generate(
@@ -56,10 +60,12 @@ class SharedAccessController extends AbstractController
 
         $mailer->send(
             $guest->getEmail(),
-            'Vous avez été invité sur MYKEYNEST',
+            null,
             'emails/register_guest.html.twig',
             [
                 'user' => $guest,
+                'owner' => $owner,
+                'credentials' => $credentials,
                 'guest_register' => $guestRegisterUrl,
                 'guest_preview' => $guestPreviewUrl,
                 'expiresAt' => $expiresAt,
@@ -315,6 +321,7 @@ class SharedAccessController extends AbstractController
             $guest->setCompany('');
             $guest->setPassword('');
             $guest->setRoles(['ROLE_GUEST']);
+            $guest->setLocale($owner->getLocale());
             $guest->regenerateApiExtensionToken();
 
         }
@@ -359,6 +366,7 @@ class SharedAccessController extends AbstractController
         $createdCount = 0;
         $updatedCount = 0;
         $sharedCredentials = [];
+        $lentCredentials = [];
 
         foreach ($credentialIds as $credentialId) {
             $credential = $credentialRepository->find($credentialId);
@@ -366,6 +374,7 @@ class SharedAccessController extends AbstractController
             if (!$credential || $credential->getUser() !== $owner) {
                 continue;
             }
+            $lentCredentials[] = $credential;
 
             $existingAccess = $guest->getId() === null ? null : $entityManager->getRepository(SharedAccess::class)->findOneBy([
                 'owner' => $owner,
@@ -403,7 +412,7 @@ class SharedAccessController extends AbstractController
         $invited = false;
         if ($invitationNeeded) {
             try {
-                $this->sendGuestInvitationEmail($mailer, $urlGenerator, $guest, $expiresAt ?? new \DateTimeImmutable('+7 days'));
+                $this->sendGuestInvitationEmail($mailer, $urlGenerator, $guest, $owner, $lentCredentials, $expiresAt ?? new \DateTimeImmutable('+7 days'));
                 $invited = true;
             } catch (\Throwable $exception) {
                 $logger->warning('Unable to send guest sharing invitation.', ['guest_id' => $guest->getId(), 'exception' => $exception]);
@@ -434,7 +443,7 @@ class SharedAccessController extends AbstractController
             try {
                 $mailer->send(
                     $guest->getEmail(),
-                    $owner->getEmail() . ' a partagé des identifiants avec vous',
+                    null,
                     'emails/share_notification.html.twig',
                     [
                         'owner' => $owner,

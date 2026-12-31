@@ -510,7 +510,6 @@
       "meta": "Créer votre compte | MYKEYNEST",
       "title": "Choisissez votre mot de passe",
       "lead": "Il ouvrira votre nid, avec l’adresse <strong>%email%</strong>.",
-      "waits": "Ce qui vous attend",
       "from": "prêté par %owner%",
       "more": "et %count% de plus",
       "again": "Le même, encore une fois",
@@ -556,6 +555,20 @@
       "none": {
         "title": "Votre nid vous attend",
         "text": "Rien ne vous est encore prêté. Vous pouvez déjà activer votre compte."
+      },
+      "steps": {
+        "account": {
+          "title": "Activez votre compte",
+          "text": "Il est gratuit et rattaché à votre adresse."
+        },
+        "extension": {
+          "title": "Ajoutez l’extension",
+          "text": "Elle reconnaît le site et remplit tout pour vous."
+        },
+        "sign": {
+          "title": "Connectez-vous en un clic",
+          "text": "Rien à recopier, rien à retenir."
+        }
       }
     },
     "paid": {
@@ -570,6 +583,9 @@
       "retry": "Reprendre le paiement",
       "other": "Pas encore décidé ?",
       "plans": "Comparer les formules"
+    },
+    "handoff": {
+      "you": "Vous"
     }
   },
   "extension": {

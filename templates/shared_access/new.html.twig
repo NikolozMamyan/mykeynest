@@ -33,7 +33,11 @@
             reveal: 'share.summary.reveal'|trans,
             until: 'share.summary.until'|trans,
             no_end: 'share.summary.no_end'|trans,
-            start: 'share.summary.start'|trans
+            start: 'share.summary.start'|trans,
+            to: 'share.mail.to'|trans,
+            lends_one: 'sharing.lends_one'|trans({'%owner%': app.user.email}, 'emails'),
+            lends_many: 'sharing.lends_many'|trans({'%owner%': app.user.email}, 'emails'),
+            more: 'sharing.more_access'|trans({}, 'emails')
           }|json_encode|e('html_attr') }}">
       <input type="hidden" name="_token" value="{{ csrf_token('share_access') }}">
 
@@ -74,7 +78,20 @@
       </div>
 
       <aside class="mk-forest share-summary" aria-label="{{ 'share.summary.title'|trans }}">
-        <div class="share-summary__cells" data-share-form-target="cells" aria-hidden="true"></div>
+        <figure class="share-mail">
+          <figcaption>{{ 'share.mail.title'|trans }}</figcaption>
+          <div class="share-mail__sheet" aria-hidden="true">
+            <p class="share-mail__head"><i>{% include 'components/parts/_dot_mark.html.twig' only %}</i><span><b>MYKEYNEST</b><small data-share-form-target="to"></small></span></p>
+            <div class="share-mail__body">
+              <div class="share-mail__scene">
+                <picture><source media="(prefers-reduced-motion: reduce)" srcset="{{ asset('images/email/share.png') }}"><img src="{{ asset('images/email/share.gif') }}" width="600" height="210" alt="" loading="lazy"></picture>
+                <strong data-share-form-target="subject"></strong>
+              </div>
+              <ul data-share-form-target="gifts"></ul>
+              <span class="share-mail__go"></span>
+            </div>
+          </div>
+        </figure>
         <div aria-live="polite">
           <p class="share-summary__text" data-share-form-target="sentence">{{ 'share.summary.start'|trans }}</p>
           <p class="share-summary__end" data-share-form-target="end"></p>

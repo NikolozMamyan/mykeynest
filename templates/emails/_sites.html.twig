@@ -1,0 +1,21 @@
+{# The accounts that are lent: their logo and their name, never what opens them. Params: credentials, note (what is written under the name instead of the address) #}
+{% set tones = ['#1a6b50', '#13707d', '#2563a3', '#5053a8', '#8a4286', '#a94a33', '#836009', '#557026'] %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eff6f2" style="width:100%;table-layout:fixed;background-color:#eff6f2;border-radius:18px;border-spacing:0;">
+  {% for credential in credentials|slice(0, 3) %}
+    {% set mark = site_mark(credential.name|default(''), credential.domain|default('')) %}
+    {% set edge = loop.last ? '' : 'border-bottom:1px solid #dbe8e1;' %}
+    <tr>
+      <td width="62" valign="middle" style="width:62px;padding:14px 0 14px 18px;{{ edge }}">
+        {%- if mark.icon -%}
+          <img src="https://key-nest.com/images/email/brands/{{ mark.icon }}.png" width="44" height="44" alt="" style="display:block;border:0;border-radius:13px;">
+        {%- elseif mark.logo and mark.logo.path ends with '.png' -%}
+          <img src="https://key-nest.com/{{ mark.logo.path }}" width="{{ mark.logo.plain ? 28 : 44 }}" height="{{ mark.logo.plain ? 28 : 44 }}" alt="" style="display:block;border:{{ mark.logo.plain ? 8 : 0 }}px solid #ffffff;border-radius:13px;background-color:#ffffff;">
+        {%- else -%}
+          <span aria-hidden="true" style="display:block;width:44px;height:44px;border-radius:13px;background-color:{{ tones[mark.tone] }};color:#ffffff;font-size:19px;font-weight:800;line-height:44px;text-align:center;">{{ mark.letter }}</span>
+        {%- endif -%}
+      </td>
+      <td valign="middle" style="padding:14px 18px 14px 0;{{ edge }}word-wrap:break-word;overflow-wrap:break-word;"><strong style="display:block;color:#10291f;font-size:17px;line-height:23px;font-weight:700;">{{ credential.name }}</strong><span style="display:block;color:#557064;font-size:14px;line-height:20px;">{{ note|default('') ?: credential.domain|default('')|replace({'https://': '', 'http://': ''})|trim('/', 'right') }}</span></td>
+    </tr>
+  {% endfor %}
+  {% if credentials|length > 3 %}<tr><td colspan="2" align="center" style="padding:12px 18px 14px;border-top:1px solid #dbe8e1;color:#0a6b4c;font-size:15px;line-height:21px;font-weight:700;text-align:center;">{{ 'sharing.more_access'|trans({'%count%': credentials|length - 3}, 'emails', emailLocale) }}</td></tr>{% endif %}
+</table>

@@ -1,25 +1,16 @@
 {% extends 'emails/layout.html.twig' %}
-
-{% block title %}{{ 'email.subscription.activated_title'|trans({'%plan%': planName|default('PRO')}, null, locale|default('fr')) }}{% endblock %}
-{% block preheader %}{{ 'email.subscription.activated_intro'|trans({}, null, locale|default('fr')) }}{% endblock %}
-{% block eyebrow %}{{ 'email.subscription.payment_confirmed'|trans({}, null, locale|default('fr')) }}{% endblock %}
-{% block heading %}{{ 'email.subscription.activated_title'|trans({'%plan%': planName|default('PRO')}, null, locale|default('fr')) }}{% endblock %}
-
+{% set scene = 'billing' %}
+{% block title %}{{ 'email.subscription.activated_title'|trans({'%plan%': planName|default('PRO')}, null, emailLocale) }}{% endblock %}
+{% block preheader %}{{ 'email.subscription.activated_intro'|trans({}, null, emailLocale) }}{% endblock %}
+{% block heading %}{{ 'email.subscription.activated_title'|trans({'%plan%': planName|default('PRO')}, null, emailLocale) }}{% endblock %}
+{% block introduction %}{{ 'email.subscription.activated_intro'|trans({}, null, emailLocale) }}{% endblock %}
 {% block content %}
-  <p style="margin:0;">{{ 'email.subscription.activated_intro'|trans({}, null, locale|default('fr')) }}</p>
   {% include 'emails/_subscription_summary.html.twig' %}
-  <p style="margin:0;padding:13px 15px;background:#eefaf5;border-left:3px solid #10b981;border-radius:4px;color:#436058;font-size:13px;line-height:1.6;">{{ 'email.subscription.billing_note'|trans({}, null, locale|default('fr')) }}</p>
+  {% include 'emails/_note.html.twig' with {text: 'email.subscription.payment_confirmed'|trans({}, null, emailLocale)} only %}
 {% endblock %}
-
-{% block action %}
-  {% include 'emails/_action.html.twig' with {actionUrl: login_url, label: 'email.subscription.open_app'|trans({}, null, emailLocale)} %}
-{% endblock %}
-
+{% block action %}{% include 'emails/_action.html.twig' with {actionUrl: login_url, label: 'email.subscription.open_app'|trans({}, null, emailLocale)} %}{% endblock %}
 {% block after_action %}
-  <p style="margin:18px 0 0;font-size:12px;color:#576d65;"><a href="{{ forgot_password_url }}" style="color:#435e53;text-decoration:underline;">Mot de passe oublié ?</a></p>
+  <p style="margin:20px 0 0;">{{ 'email.subscription.billing_note'|trans({}, null, emailLocale) }}</p>
+  <p style="margin:12px 0 0;"><a href="{{ forgot_password_url }}" style="color:#0a6b4c;text-decoration:underline;">{{ 'security.forgot'|trans({}, 'emails', emailLocale) }}</a></p>
 {% endblock %}
-
-{% block footer %}
-  <p style="margin:0;">{{ 'email.subscription.security_footer'|trans({}, null, locale|default('fr')) }}</p>
-
-{% endblock %}
+{% block footer %}<p style="margin:0;">{{ 'email.subscription.security_footer'|trans({}, null, emailLocale) }}</p>{% endblock %}

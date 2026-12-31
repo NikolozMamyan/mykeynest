@@ -510,7 +510,6 @@
       "meta": "Create your account | MYKEYNEST",
       "title": "Choose your password",
       "lead": "It will open your nest, with the address <strong>%email%</strong>.",
-      "waits": "What is waiting for you",
       "from": "lent by %owner%",
       "more": "and %count% more",
       "again": "The same one, once more",
@@ -531,9 +530,9 @@
     },
     "lent": {
       "meta": "Access lent to you | MYKEYNEST",
-      "one": "%owner% lent you an access",
-      "many": "%owner% lent you %count% accesses",
-      "all": "You were lent %count% accesses",
+      "one": "%owner% lent you an account",
+      "many": "%owner% lent you %count% accounts",
+      "all": "You were lent %count% accounts",
       "lead": "Activate your account to use it in one click.",
       "leads": "Activate your account to use them in one click.",
       "list": "Access lent to you",
@@ -556,6 +555,20 @@
       "none": {
         "title": "Your nest is waiting",
         "text": "Nothing has been lent to you yet. You can already activate your account."
+      },
+      "steps": {
+        "account": {
+          "title": "Activate your account",
+          "text": "It is free and tied to your address."
+        },
+        "extension": {
+          "title": "Add the extension",
+          "text": "It recognises the site and fills everything in."
+        },
+        "sign": {
+          "title": "Sign in with one click",
+          "text": "Nothing to copy, nothing to remember."
+        }
       }
     },
     "paid": {
@@ -570,6 +583,9 @@
       "retry": "Go back to the payment",
       "other": "Not decided yet?",
       "plans": "Compare the plans"
+    },
+    "handoff": {
+      "you": "You"
     }
   },
   "extension": {

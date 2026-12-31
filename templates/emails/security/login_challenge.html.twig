@@ -1,22 +1,18 @@
 {% extends 'emails/layout.html.twig' %}
-
-{% block title %}Validez cette connexion{% endblock %}
-{% block preheader %}Une connexion depuis un nouvel appareil attend votre confirmation.{% endblock %}
-{% block eyebrow %}Alerte de sécurité{% endblock %}
-{% block heading %}Est-ce bien vous ?{% endblock %}
-
+{% set scene = 'login' %}
+{% block title %}{{ 'security.login.subject'|trans({}, 'emails', emailLocale) }}{% endblock %}
+{% block preheader %}{{ 'security.login.intro'|trans({}, 'emails', emailLocale) }}{% endblock %}
+{% block heading %}{{ 'security.login.heading'|trans({}, 'emails', emailLocale) }}{% endblock %}
+{% block introduction %}{{ 'security.login.intro'|trans({}, 'emails', emailLocale) }}{% endblock %}
 {% block content %}
-  <p style="margin:0;">Bonjour <strong style="color:#132c25;">{{ user.email }}</strong>, une connexion depuis un appareil non reconnu attend votre confirmation.</p>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;margin:23px 0;background:#f4f7f5;border:1px solid #e0e8e3;border-radius:12px;">
-    <tr><td style="word-wrap:break-word;padding:9px 15px;color:#576d65;font-size:12px;">Adresse IP</td><td align="right" style="word-wrap:break-word;padding:9px 15px;color:#132c25;font-size:12px;">{{ ip ?: 'Inconnue' }}</td></tr>
-    <tr><td colspan="2" style="padding:9px 15px;color:#132c25;font-size:12px;line-height:21px;word-wrap:break-word;"><span style="display:block;color:#576d65;">Appareil</span>{{ userAgent ?: 'Inconnu' }}</td></tr>
-    <tr><td style="word-wrap:break-word;padding:9px 15px 14px;color:#576d65;font-size:12px;">Date</td><td align="right" style="word-wrap:break-word;padding:9px 15px 14px;color:#132c25;font-size:12px;">{{ requestedAt|date('d/m/Y à H:i') }}</td></tr>
-  </table>
+  {% set unknown = 'security.unknown'|trans({}, 'emails', emailLocale) %}
+  {% include 'emails/_facts.html.twig' with {facts: {
+    ('security.account'|trans({}, 'emails', emailLocale)): user.email,
+    ('security.device'|trans({}, 'emails', emailLocale)): userAgent ?: unknown,
+    ('security.ip'|trans({}, 'emails', emailLocale)): ip ?: unknown,
+    ('security.date'|trans({}, 'emails', emailLocale)): requestedAt|date(emailLocale == 'en' ? 'm/d/Y H:i' : 'd/m/Y H:i', 'Europe/Paris')
+  }} only %}
 {% endblock %}
-
-{% block action %}
-  {% include 'emails/_action.html.twig' with {actionUrl: approveUrl, label: 'Oui, c’est moi', secondaryUrl: rejectUrl, secondaryLabel: 'Bloquer la connexion'} %}
-{% endblock %}
-
-{% block after_action %}<p style="margin:21px 0 0;color:#576d65;font-size:12px;line-height:1.6;">Les liens expirent dans 15 minutes. Sans validation, aucune nouvelle session ne sera ouverte.</p>{% endblock %}
-{% block footer %}<p style="margin:0;">Ne transférez jamais cet e-mail. MYKEYNEST ne vous demandera jamais votre mot de passe.</p>{% endblock %}
+{% block action %}{% include 'emails/_action.html.twig' with {actionUrl: approveUrl, label: 'security.login.approve'|trans({}, 'emails', emailLocale), secondaryUrl: rejectUrl, secondaryLabel: 'security.login.reject'|trans({}, 'emails', emailLocale), danger: true} %}{% endblock %}
+{% block after_action %}<p style="margin:20px 0 0;">{{ 'security.login.expiry'|trans({}, 'emails', emailLocale) }}</p>{% endblock %}
+{% block footer %}<p style="margin:0;">{{ 'security.login.footer'|trans({}, 'emails', emailLocale) }}</p>{% endblock %}

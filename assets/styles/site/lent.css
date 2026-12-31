@@ -15,10 +15,20 @@
   padding: 0;
   border: 0;
   background: none;
-  translate: calc(-50% + (var(--i) - var(--at, 0)) * var(--pitch)) -50%;
+  translate: calc(-50% + var(--o) * var(--pitch)) -50%;
   cursor: pointer;
-  transition: translate .6s cubic-bezier(.3, 1.24, .5, 1), transform .3s var(--mk-spring);
+  transition: translate .6s cubic-bezier(.3, 1.24, .5, 1), transform .3s var(--mk-spring), opacity .3s ease;
 }
+
+/* They turn: the one that leaves on one side comes back on the other. */
+.wheel__cell.is-round { transition: none; }
+.wheel__cell.is-away { visibility: hidden; opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wheel__cell.is-round:not(.is-away) { animation: wheel-back .45s .12s ease backwards; }
+}
+
+@keyframes wheel-back { from { opacity: 0; transform: scale(.6); } }
 
 i.wheel__cell { cursor: auto; }
 .wheel__cell .mk-cell { --cell: inherit; width: 100%; height: 100%; font-size: calc(var(--pitch) * .3); }

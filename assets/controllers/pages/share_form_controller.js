@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus";
 // "Share access" page: says in one sentence what the person will be able to do,
 // before anything is sent.
 export default class extends Controller {
-  static targets = ["email", "item", "error", "cells", "sentence", "end"];
+  static targets = ["email", "item", "error", "sentence", "end", "to", "subject", "gifts"];
   static values = { texts: Object };
 
   connect() {
@@ -20,7 +20,7 @@ export default class extends Controller {
     const texts = this.textsValue;
     if (items.length) this.errorTarget.hidden = true;
 
-    this.cellsTarget.replaceChildren(...items.slice(0, 8).map((item) => item.querySelector(".mk-cell").cloneNode(true)));
+    this.draw(items);
 
     if (!items.length) {
       this.sentenceTarget.textContent = texts.start;
@@ -34,6 +34,29 @@ export default class extends Controller {
       .replace("%person%", () => this.emailTarget.value.trim().replace("@", "@\u200b") || texts.someone)
       .replace("%items%", () => names);
     this.endTarget.textContent = this.endText(this.element.elements.expires_at?.value);
+  }
+
+  // The e-mail as the person will see it.
+  draw(items) {
+    const texts = this.textsValue;
+    this.toTarget.textContent = texts.to.replace("%email%", () => this.emailTarget.value.trim() || this.emailTarget.placeholder);
+    this.subjectTarget.textContent = (items.length > 1 ? texts.lends_many : texts.lends_one).replace("%count%", items.length).replace("@", "@\u200b");
+    const rows = items.slice(0, 3).map((item) => {
+      const known = [...this.giftsTarget.children].find((old) => old.item === item);
+      if (known) return known;
+      const row = document.createElement("li");
+      row.item = item;
+      row.append(item.querySelector(".mk-cell").cloneNode(true), item.dataset.name);
+      return row;
+    });
+    if (items.length > 3) {
+      const more = document.createElement("li");
+      more.className = "share-mail__more";
+      more.textContent = texts.more.replace("%count%", items.length - 3);
+      rows.push(more);
+    }
+    if (!rows.length) rows.push(Object.assign(document.createElement("li"), { className: "share-mail__blank" }));
+    this.giftsTarget.replaceChildren(...rows);
   }
 
   // The field holds a Paris date and time without a zone, so it is read and shown as is.

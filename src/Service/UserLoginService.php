@@ -52,7 +52,7 @@ final readonly class UserLoginService
 
         [$challenge, $token] = $this->challenges->createChallenge($user, $deviceId);
         try {
-            $this->mailer->send($user->getEmail(), 'Validez cette connexion', 'emails/security/login_challenge.html.twig', [
+            $this->mailer->send($user->getEmail(), null, 'emails/security/login_challenge.html.twig', [
                 'user' => $user,
                 'approveUrl' => $this->urls->generate('api_login_challenge_approve', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL),
                 'rejectUrl' => $this->urls->generate('api_login_challenge_reject', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL),
