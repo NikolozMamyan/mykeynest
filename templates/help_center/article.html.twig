@@ -44,7 +44,7 @@
 
     <div class="guide__parts">
       {% for i in 1..guide.parts %}
-        <section data-seen aria-labelledby="part-{{ i }}"><h2 class="site-h3" id="part-{{ i }}">{{ (key ~ '.' ~ i ~ '.t')|trans(facts) }}</h2>{{ (key ~ '.' ~ i ~ '.c')|trans(facts)|raw }}</section>
+        <section data-seen aria-labelledby="part-{{ i }}"><h2 class="site-h3" id="part-{{ i }}">{{ (key ~ '.' ~ i ~ '.t')|trans(facts) }}</h2>{% set text = key ~ '.' ~ i ~ '.c' %}{% if facts['%credentials%'] is null and (text ~ '_open')|trans != text ~ '_open' %}{% set text = text ~ '_open' %}{% endif %}{{ text|trans(facts)|raw }}</section>
       {% endfor %}
     </div>
 

@@ -328,7 +328,8 @@
   },
   "cta": {
     "start": "Créer mon nid gratuitement",
-    "free": "Gratuit jusqu’à %count% mots de passe, sans carte bancaire."
+    "free": "Gratuit jusqu’à %count% mots de passe, sans carte bancaire.",
+    "free_open": "Gratuit, sans limite de mots de passe et sans carte bancaire."
   },
   "crumbs": {
     "home": "Accueil",
@@ -775,7 +776,7 @@
         },
         "2": {
           "t": "Donnez-le à MYKEYNEST",
-          "c": "<p>Dans <strong>Mots de passe</strong>, cliquez sur <strong>Importer</strong> et choisissez le fichier. Vous vérifiez la liste avant de confirmer. Un compte déjà présent est laissé de côté : pas de doublon.</p><p>L’import fait partie des formules Pro et Team.</p>"
+          "c": "<p>Dans <strong>Mots de passe</strong>, cliquez sur <strong>Importer</strong> et choisissez le fichier. Vous vérifiez la liste avant de confirmer. Un compte déjà présent est laissé de côté : pas de doublon.</p>"
         },
         "3": {
           "t": "Quels fichiers sont acceptés ?",
@@ -1107,11 +1108,12 @@
         "d": "Gratuit pour commencer, Pro pour une personne sans limite, Team pour une entreprise.",
         "1": {
           "t": "La formule gratuite",
-          "c": "<p>%credentials% mots de passe, %shares% partages, le générateur et l’extension sur un navigateur. Sans carte bancaire et sans date de fin.</p>"
+          "c": "<p>%credentials% mots de passe, %shares% partages, le générateur et l’extension sur un navigateur. Sans carte bancaire et sans date de fin.</p>",
+          "c_open": "<p>Mots de passe illimités, %shares% partages, le générateur et l’extension sur un navigateur. Sans carte bancaire et sans date de fin.</p>"
         },
         "2": {
           "t": "Pro, %pro% € par mois",
-          "c": "<p>Mots de passe et partages illimités, groupes, notes, bilan de sécurité, import et vérification par e-mail.</p>"
+          "c": "<p>Mots de passe et partages illimités, groupes, notes, bilan de sécurité et vérification par e-mail.</p>"
         },
         "3": {
           "t": "Team, %team% € par personne et par mois",
@@ -1145,7 +1147,8 @@
         },
         "2": {
           "t": "Que deviennent mes mots de passe ?",
-          "c": "<p>Rien n’est effacé. Vous revenez à la formule gratuite et gardez tous vos mots de passe. Au-delà de %credentials%, vous ne pouvez simplement plus en ajouter.</p>"
+          "c": "<p>Rien n’est effacé. Vous revenez à la formule gratuite et gardez tous vos mots de passe. Au-delà de %credentials%, vous ne pouvez simplement plus en ajouter.</p>",
+          "c_open": "<p>Rien n’est effacé. Vous revenez à la formule gratuite et gardez tous vos mots de passe.</p>"
         },
         "k": "annuler résilier arrêter stopper remboursement désabonner"
       }
@@ -1239,7 +1242,8 @@
       },
       "5": {
         "q": "Que deviennent mes mots de passe si j’arrête de payer ?",
-        "a": "Vous passez à la formule gratuite à la fin du mois payé et rien n’est effacé. Au-delà de %count% mots de passe, vous gardez les vôtres mais vous ne pouvez plus en ajouter."
+        "a": "Vous passez à la formule gratuite à la fin du mois payé et rien n’est effacé. Au-delà de %count% mots de passe, vous gardez les vôtres mais vous ne pouvez plus en ajouter.",
+        "a_open": "Vous passez à la formule gratuite à la fin du mois payé et rien n’est effacé. Vous gardez tous vos mots de passe et vous pouvez toujours en ajouter."
       },
       "6": {
         "q": "Où sont mes données ?",
@@ -1513,7 +1517,8 @@
   "pricing": {
     "meta": {
       "title": "Tarifs : gratuit, Pro %pro% €, Team %team% € par personne | MYKEYNEST",
-      "description": "Gratuit jusqu’à %count% mots de passe. Pro à %pro% € par mois pour une personne, Team à %team% € par personne à partir de %people% licences. Sans engagement."
+      "description": "Gratuit jusqu’à %count% mots de passe. Pro à %pro% € par mois pour une personne, Team à %team% € par personne à partir de %people% licences. Sans engagement.",
+      "description_open": "Gratuit, sans limite de mots de passe. Pro à %pro% € par mois pour une personne, Team à %team% € par personne à partir de %people% licences. Sans engagement."
     },
     "title": "Tarifs : combien êtes-vous ?",
     "lead": "Faites glisser la cellule. Le prix et la formule qui vous convient suivent.",
@@ -1527,6 +1532,7 @@
       "month": "par mois",
       "each": "Soit %amount% € par personne",
       "alone": "Pour %limit% mots de passe ou moins, la formule gratuite suffit.",
+      "alone_open": "Pour ranger seulement vos mots de passe, la formule gratuite suffit.",
       "few": "Une seule personne prête des accès ? Un compte Pro suffit : les autres les reçoivent avec un compte gratuit.",
       "spare": "Team commence à %min% licences. À ce nombre, c’est déjà moins cher que des comptes Pro, et il vous en reste une.",
       "team": "Vous indiquez le nombre de licences au moment de payer, et vous en ajoutez quand l’équipe grandit.",
@@ -1551,7 +1557,8 @@
     "faq": {
       "1": {
         "q": "La formule gratuite s’arrête-t-elle un jour ?",
-        "a": "Non. Vous la gardez aussi longtemps que vous voulez, et nous ne demandons pas de carte bancaire. Elle comprend %count% mots de passe et %shares% partages."
+        "a": "Non. Vous la gardez aussi longtemps que vous voulez, et nous ne demandons pas de carte bancaire. Elle comprend %count% mots de passe et %shares% partages.",
+        "a_open": "Non. Vous la gardez aussi longtemps que vous voulez, et nous ne demandons pas de carte bancaire. Elle comprend autant de mots de passe que vous voulez et %shares% partages."
       },
       "2": {
         "q": "Les personnes à qui je prête un accès doivent-elles payer ?",
@@ -1792,6 +1799,7 @@
       "2": "Supprimez le fichier et videz la corbeille : n’importe qui pourrait le lire."
     },
     "plans": "L’import fait partie des formules Pro et Team.",
+    "plans_free": "L’import est compris dans toutes les formules.",
     "compare": "Voir les formules",
     "file": "mots-de-passe.csv",
     "weeks": {
@@ -1839,7 +1847,10 @@
       },
       "3": {
         "q": "Puis-je importer avec la formule gratuite ?",
-        "a": "L’import est réservé à Pro et Team. Avec la formule gratuite, vous ajoutez jusqu’à %count% comptes vous-même, ou l’extension les mémorise au fil de vos connexions."
+        "a": "L’import est réservé à Pro et Team. Avec la formule gratuite, vous ajoutez jusqu’à %count% comptes vous-même, ou l’extension les mémorise au fil de vos connexions.",
+        "a_open": "L’import est réservé à Pro et Team. Avec la formule gratuite, vous ajoutez vos comptes vous-même, sans limite, ou l’extension les mémorise au fil de vos connexions.",
+        "a_free": "Oui. L’import est compris dans toutes les formules. La formule gratuite accepte %count% mots de passe.",
+        "a_free_open": "Oui. L’import est compris dans toutes les formules, et la formule gratuite n’a pas de limite de mots de passe."
       },
       "4": {
         "q": "Combien de comptes en une fois ?",

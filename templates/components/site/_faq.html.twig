@@ -1,9 +1,16 @@
 {# Questions and answers, with their description for search engines.
-   Params: prefix (translation keys: <prefix>.1.q, <prefix>.1.a), count, parameters (optional), title (optional) #}
+   Params: prefix (translation keys: <prefix>.1.q, <prefix>.1.a), count, parameters (optional), title (optional),
+   versions (optional: {3: 'free'} reads the answer <prefix>.3.a_free) #}
 {% trans_default_domain 'site' %}
 {% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
 {% set items = [] %}
-{% for i in 1..count %}{% set items = items|merge([{q: (prefix ~ '.' ~ i ~ '.q')|trans(parameters|default({})), a: (prefix ~ '.' ~ i ~ '.a')|trans(parameters|default({}))}]) %}{% endfor %}
+{# A plan without a limit has no number to quote: the answers that quote it have a second version, "a_open" #}
+{% set open = parameters['%count%'] is defined and parameters['%count%'] is null %}
+{% for i in 1..count %}
+  {% set answer = prefix ~ '.' ~ i ~ '.a' ~ (versions[i] is defined ? '_' ~ versions[i]) %}
+  {% if open and (answer ~ '_open')|trans != answer ~ '_open' %}{% set answer = answer ~ '_open' %}{% endif %}
+  {% set items = items|merge([{q: (prefix ~ '.' ~ i ~ '.q')|trans(parameters|default({})), a: answer|trans(parameters|default({}))}]) %}
+{% endfor %}
 <section class="wrap band" id="faq" aria-labelledby="faq-title">
   <header class="site-head"><h2 class="site-h2" id="faq-title">{{ title|default('faq.title'|trans) }}</h2></header>
   <div class="faq">

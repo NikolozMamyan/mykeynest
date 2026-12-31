@@ -2,7 +2,7 @@
 {% trans_default_domain 'site' %}
 
 {% block title %}{{ 'pricing.meta.title'|trans({'%pro%': plan_price('pro'), '%team%': plan_price('team')}) }}{% endblock %}
-{% block description %}{{ 'pricing.meta.description'|trans({'%count%': subscription_plan('free').limits.credentials, '%pro%': plan_price('pro'), '%team%': plan_price('team'), '%people%': plan_minimum_people()}) }}{% endblock %}
+{% block description %}{{ ('pricing.meta.description' ~ (subscription_plan('free').limits.credentials is null ? '_open'))|trans({'%count%': subscription_plan('free').limits.credentials, '%pro%': plan_price('pro'), '%team%': plan_price('team'), '%people%': plan_minimum_people()}) }}{% endblock %}
 
 {% block page_styles %}
   <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
@@ -27,7 +27,7 @@
 
     <div class="count" data-controller="count" data-plan="team"
          data-count-pro-value="{{ plan_price('pro')|replace({',': '.'}) }}" data-count-team-value="{{ plan_price('team')|replace({',': '.'}) }}" data-count-minimum-value="{{ plan_minimum_people() }}" data-count-locale-value="{{ app.request.locale }}"
-         data-count-texts-value="{{ {one: 'pricing.count.one'|trans, many: 'pricing.count.many'|trans, each: 'pricing.count.each'|trans, choose: 'pricing.count.choose'|trans, alone: 'pricing.count.alone'|trans({'%limit%': free.credentials}), few: 'pricing.count.few'|trans, spare: 'pricing.count.spare'|trans({'%min%': plan_minimum_people()}), team: 'pricing.count.team'|trans, names: {pro: 'plans.name.pro'|trans({}, 'messages'), team: 'plans.name.team'|trans({}, 'messages')}}|json_encode }}"
+         data-count-texts-value="{{ {one: 'pricing.count.one'|trans, many: 'pricing.count.many'|trans, each: 'pricing.count.each'|trans, choose: 'pricing.count.choose'|trans, alone: ('pricing.count.alone' ~ (free.credentials is null ? '_open'))|trans({'%limit%': free.credentials}), few: 'pricing.count.few'|trans, spare: 'pricing.count.spare'|trans({'%min%': plan_minimum_people()}), team: 'pricing.count.team'|trans, names: {pro: 'plans.name.pro'|trans({}, 'messages'), team: 'plans.name.team'|trans({}, 'messages')}}|json_encode }}"
          data-count-links-value="{{ {pro: path('app_public_subscription_checkout_pro'), team: path('app_public_subscription_checkout_team')}|json_encode }}">
       <div class="count__people">
         <svg hidden aria-hidden="true"><symbol id="someone" viewBox="0 0 60 70"><circle cx="30" cy="30" r="11.5"/><path d="M8 72c1-18 10-26 22-26s21 8 22 26z"/></symbol></svg>

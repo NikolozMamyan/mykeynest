@@ -16,6 +16,6 @@
     <h2 class="site-h2" id="final-title">{{ title|default('final.title'|trans) }}</h2>
     <p class="site-lead">{{ text|default('final.text'|trans) }}</p>
     <div class="site-actions"><a class="mk-btn mk-btn--l mk-btn--mint" href="{{ (action.href)|default(path('show_register', l)) }}">{{ (action.label)|default('cta.start'|trans) }}</a></div>
-    <p class="site-small">{{ 'cta.free'|trans({'%count%': plan_free_passwords|default(subscription_plan('free').limits.credentials)}) }}</p>
+    <p class="site-small">{% set limit = subscription_plan('free').limits.credentials %}{{ ('cta.free' ~ (limit is null ? '_open'))|trans({'%count%': limit}) }}</p>
   </div>
 </section>

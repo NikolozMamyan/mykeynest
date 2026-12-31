@@ -1965,6 +1965,7 @@
       "stop": "Stop the subscription",
       "stop_title": "Stop the %plan% subscription?",
       "stop_pro": "You keep everything until %date%, it is already paid for. After that you move to the free plan: nothing is deleted, but beyond %limit% passwords you can’t add more.",
+      "stop_pro_open": "You keep everything until %date%, it is already paid for. After that you move to the free plan and nothing is deleted.",
       "stop_team": "Your company keeps everything until %date%, it is already paid for. After that everyone moves to the free plan and you can’t invite anyone. Nothing is deleted.",
       "period_end": "the end of the paid month",
       "keep": "Keep my subscription",

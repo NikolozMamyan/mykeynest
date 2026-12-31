@@ -328,7 +328,8 @@
   },
   "cta": {
     "start": "Create my free nest",
-    "free": "Free up to %count% passwords, no card needed."
+    "free": "Free up to %count% passwords, no card needed.",
+    "free_open": "Free, with no limit on passwords and no card needed."
   },
   "crumbs": {
     "home": "Home",
@@ -775,7 +776,7 @@
         },
         "2": {
           "t": "Give it to MYKEYNEST",
-          "c": "<p>In <strong>Passwords</strong>, click <strong>Import</strong> and choose the file. You check the list before confirming. An account you already have is left out: no duplicates.</p><p>Import is part of the Pro and Team plans.</p>"
+          "c": "<p>In <strong>Passwords</strong>, click <strong>Import</strong> and choose the file. You check the list before confirming. An account you already have is left out: no duplicates.</p>"
         },
         "3": {
           "t": "Which files are accepted?",
@@ -1107,11 +1108,12 @@
         "d": "Free to start, Pro for one person without limits, Team for a company.",
         "1": {
           "t": "The free plan",
-          "c": "<p>%credentials% passwords, %shares% shares, the generator and the extension on one browser. No card and no end date.</p>"
+          "c": "<p>%credentials% passwords, %shares% shares, the generator and the extension on one browser. No card and no end date.</p>",
+          "c_open": "<p>Unlimited passwords, %shares% shares, the generator and the extension on one browser. No card and no end date.</p>"
         },
         "2": {
           "t": "Pro, €%pro% a month",
-          "c": "<p>Unlimited passwords and shares, groups, notes, security check, import and email verification.</p>"
+          "c": "<p>Unlimited passwords and shares, groups, notes, security check and email verification.</p>"
         },
         "3": {
           "t": "Team, €%team% per person per month",
@@ -1145,7 +1147,8 @@
         },
         "2": {
           "t": "What happens to my passwords?",
-          "c": "<p>Nothing is deleted. You go back to the free plan and keep all your passwords. Above %credentials%, you simply can’t add more.</p>"
+          "c": "<p>Nothing is deleted. You go back to the free plan and keep all your passwords. Above %credentials%, you simply can’t add more.</p>",
+          "c_open": "<p>Nothing is deleted. You go back to the free plan and keep all your passwords.</p>"
         },
         "k": "cancel stop end refund unsubscribe"
       }
@@ -1239,7 +1242,8 @@
       },
       "5": {
         "q": "What happens to my passwords if I stop paying?",
-        "a": "You move to the free plan at the end of the month you paid for and nothing is deleted. Beyond %count% passwords, you keep yours but can’t add more."
+        "a": "You move to the free plan at the end of the month you paid for and nothing is deleted. Beyond %count% passwords, you keep yours but can’t add more.",
+        "a_open": "You move to the free plan at the end of the month you paid for and nothing is deleted. You keep all your passwords and can still add more."
       },
       "6": {
         "q": "Where is my data?",
@@ -1513,7 +1517,8 @@
   "pricing": {
     "meta": {
       "title": "Pricing: free, Pro €%pro%, Team €%team% per person | MYKEYNEST",
-      "description": "Free up to %count% passwords. Pro at €%pro% a month for one person, Team at €%team% per person from %people% licences. No commitment, no card needed to start."
+      "description": "Free up to %count% passwords. Pro at €%pro% a month for one person, Team at €%team% per person from %people% licences. No commitment, no card needed to start.",
+      "description_open": "Free, with no limit on passwords. Pro at €%pro% a month for one person, Team at €%team% per person from %people% licences. No commitment, no card needed to start."
     },
     "title": "Pricing: how many are you?",
     "lead": "Slide the cell. The price and the plan that suits you follow.",
@@ -1527,6 +1532,7 @@
       "month": "a month",
       "each": "That is €%amount% per person",
       "alone": "For %limit% passwords or fewer, the free plan is enough.",
+      "alone_open": "Just to store your passwords, the free plan is enough.",
       "few": "Only one person lends accesses? One Pro account is enough: the others receive them with a free account.",
       "spare": "Team starts at %min% licences. At this size it already costs less than separate Pro accounts, and you have one to spare.",
       "team": "You set the number of licences when you pay, and add more as the team grows.",
@@ -1551,7 +1557,8 @@
     "faq": {
       "1": {
         "q": "Does the free plan ever end?",
-        "a": "No. You keep it as long as you want, and we don’t ask for a card. It includes %count% passwords and %shares% shares."
+        "a": "No. You keep it as long as you want, and we don’t ask for a card. It includes %count% passwords and %shares% shares.",
+        "a_open": "No. You keep it as long as you want, and we don’t ask for a card. It includes as many passwords as you want and %shares% shares."
       },
       "2": {
         "q": "Do the people I lend an access to have to pay?",
@@ -1792,6 +1799,7 @@
       "2": "Delete the file and empty the bin: anyone could read it."
     },
     "plans": "Import is part of the Pro and Team plans.",
+    "plans_free": "Import comes with every plan.",
     "compare": "See the plans",
     "file": "passwords.csv",
     "weeks": {
@@ -1839,7 +1847,10 @@
       },
       "3": {
         "q": "Can I import with the free plan?",
-        "a": "Import comes with Pro and Team. With the free plan you add up to %count% accounts yourself, or the extension remembers them as you sign in."
+        "a": "Import comes with Pro and Team. With the free plan you add up to %count% accounts yourself, or the extension remembers them as you sign in.",
+        "a_open": "Import comes with Pro and Team. With the free plan you add your accounts yourself, without limit, or the extension remembers them as you sign in.",
+        "a_free": "Yes. Import comes with every plan. The free plan holds %count% passwords.",
+        "a_free_open": "Yes. Import comes with every plan, and the free plan has no limit on passwords."
       },
       "4": {
         "q": "How many accounts at once?",

@@ -76,7 +76,7 @@
         {% if not ending %}
           <form method="post" action="{{ path('app_subscription_cancel_period_end') }}"
                 data-confirm="{{ 'plans.action.stop_title'|trans({'%plan%': ('plans.name.' ~ ownedPlan)|trans}) }}"
-                data-confirm-text="{{ ('plans.action.stop_' ~ ownedPlan)|trans({'%date%': periodEnd ?? 'plans.action.period_end'|trans, '%limit%': freeLimit}) }}"
+                data-confirm-text="{{ ('plans.action.stop_' ~ ownedPlan ~ (ownedPlan == 'pro' and freeLimit is null ? '_open'))|trans({'%date%': periodEnd ?? 'plans.action.period_end'|trans, '%limit%': freeLimit}) }}"
                 data-confirm-action="{{ 'plans.action.stop'|trans }}">
             <input type="hidden" name="_token" value="{{ csrf_token('subscription_cancel_period_end') }}">
             <button class="mk-btn mk-btn--light-line" type="submit">{{ 'plans.action.stop'|trans }}</button>

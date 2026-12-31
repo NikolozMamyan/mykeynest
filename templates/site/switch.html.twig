@@ -43,7 +43,7 @@
         {% endfor %}
         <ol>{% for i in 1..2 %}<li data-move-target="step">{{ ('switch.then.' ~ i)|trans }}</li>{% endfor %}</ol>
         <div class="site-actions"><a class="mk-btn mk-btn--l" href="{{ path('show_register', l) }}">{{ 'cta.start'|trans }}</a></div>
-        <p class="site-small">{{ 'switch.plans'|trans }} <a href="{{ path('site_pricing', l) }}">{{ 'switch.compare'|trans }}</a></p>
+        <p class="site-small">{{ ('switch.plans' ~ (subscription_plan('free').features.credential_import ? '_free'))|trans }} <a href="{{ path('site_pricing', l) }}">{{ 'switch.compare'|trans }}</a></p>
       </div>
 
       {% include 'components/site/_move.html.twig' with {from: 'chrome', accounts: accounts} only %}
@@ -64,7 +64,7 @@
     </ul>
   </section>
 
-  {% include 'components/site/_faq.html.twig' with {prefix: 'switch.faq', count: 5, parameters: {
+  {% include 'components/site/_faq.html.twig' with {prefix: 'switch.faq', count: 5, versions: subscription_plan('free').features.credential_import ? {3: 'free'} : {}, parameters: {
     '%count%': subscription_plan('free').limits.credentials,
     '%rows%': constant('App\\Service\\CredentialCsvImporter::MAX_ROWS')|number_format(0, '', app.request.locale == 'en' ? ',' : ' '),
     '%size%': constant('App\\Service\\CredentialCsvImporter::MAX_FILE_SIZE') / 1048576

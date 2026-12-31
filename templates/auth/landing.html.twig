@@ -35,7 +35,7 @@
         <a class="mk-btn mk-btn--l mk-btn--mint" href="{{ path('show_register', l) }}">{{ 'cta.start'|trans }}</a>
         <a class="mk-btn mk-btn--l mk-btn--light-line" href="#comment">{{ 'home.how'|trans }}</a>
       </div>
-      <p class="site-small">{{ 'cta.free'|trans({'%count%': limit}) }}</p>
+      <p class="site-small">{{ ('cta.free' ~ (limit is null ? '_open'))|trans({'%count%': limit}) }}</p>
     </div>
     <div class="wrap hero__scene">{% include 'components/site/_lend.html.twig' only %}</div>
   </section>

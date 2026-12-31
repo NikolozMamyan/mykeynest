@@ -1965,6 +1965,7 @@
       "stop": "Arrêter l’abonnement",
       "stop_title": "Arrêter l’abonnement %plan% ?",
       "stop_pro": "Vous gardez tout jusqu’au %date%, c’est déjà payé. Ensuite vous passez à la formule gratuite : rien n’est effacé, mais au-delà de %limit% mots de passe vous ne pourrez plus en ajouter.",
+      "stop_pro_open": "Vous gardez tout jusqu’au %date%, c’est déjà payé. Ensuite vous passez à la formule gratuite et rien n’est effacé.",
       "stop_team": "Votre entreprise garde tout jusqu’au %date%, c’est déjà payé. Ensuite chacun passe à la formule gratuite et vous ne pourrez plus inviter personne. Rien n’est effacé.",
       "period_end": "la fin du mois payé",
       "keep": "Garder mon abonnement",
