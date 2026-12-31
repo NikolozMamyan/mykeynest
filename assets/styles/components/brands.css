@@ -1,0 +1,74 @@
+/* A cell with the logo of a site: <i class="hex" data-brand="shopify"><svg><use href="#b-shopify"/></svg></i>
+   The drawings come from components/site/_brands.html.twig, the colours from here. */
+.hex {
+  --hex: 64px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--hex);
+  height: calc(var(--hex) * 1.1547);
+  flex-shrink: 0;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone, #1a6b50) 86%, #fff), var(--tone, #1a6b50) 46%);
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+.hex > svg {
+  width: 44%;
+  aspect-ratio: 1;
+  fill: var(--glyph, #fff);
+}
+
+[data-brand="shopify"] { --tone: #5e8e3e; }
+[data-brand="wordpress"] { --tone: #21759b; }
+[data-brand="gmail"] { --tone: #ea4335; }
+[data-brand="ads"] { --tone: #3d74dd; }
+[data-brand="drive"] { --tone: #1a9c5b; }
+[data-brand="instagram"] { --tone: #d6336c; }
+[data-brand="facebook"] { --tone: #1668e3; }
+[data-brand="github"] { --tone: #24292f; }
+[data-brand="stripe"] { --tone: #635bff; }
+[data-brand="figma"] { --tone: #e8471a; }
+[data-brand="notion"] { --tone: #ffffff; --glyph: #111111; }
+[data-brand="mailchimp"] { --tone: #ffe01b; --glyph: #241c15; }
+[data-brand="canva"] { --tone: #12b5bd; }
+[data-brand="trello"] { --tone: #0052cc; }
+[data-brand="dropbox"] { --tone: #0061ff; }
+[data-brand="ovh"] { --tone: #123f6d; }
+[data-brand="paypal"] { --tone: #003f8a; }
+[data-brand="spotify"] { --tone: #1ab354; }
+[data-brand="netflix"] { --tone: #141414; --glyph: #e50914; }
+[data-brand="sncf"] { --tone: #ca0939; }
+[data-brand="hubspot"] { --tone: #f2643f; }
+[data-brand="zoom"] { --tone: #0b5cff; }
+[data-brand="x"] { --tone: #0f1419; }
+[data-brand="youtube"] { --tone: #e60f0f; }
+[data-brand="tiktok"] { --tone: #161823; }
+[data-brand="brevo"] { --tone: #0b996e; }
+[data-brand="slack"] { --tone: #4a154b; }
+[data-brand="linkedin"] { --tone: #0a66c2; }
+[data-brand="microsoft"] { --tone: #d83b01; }
+[data-brand="google"] { --tone: #4285f4; }
+[data-brand="amazon"] { --tone: #232f3e; --glyph: #ff9900; }
+[data-brand="asana"] { --tone: #e8615f; }
+[data-brand="chrome"] { --tone: #4285f4; }
+[data-brand="edge"] { --tone: #0c7bbd; }
+[data-brand="firefox"] { --tone: #e8590c; }
+[data-brand="apple"] { --tone: #1d1d1f; }
+[data-brand="lastpass"] { --tone: #d32d27; }
+[data-brand="dashlane"] { --tone: #0e353d; }
+[data-brand="bitwarden"] { --tone: #175ddc; }
+[data-brand="onepassword"] { --tone: #1a5fd0; }
+[data-brand="keepass"] { --tone: #4d8a35; }
+[data-brand="sheets"] { --tone: #1f9b4e; }
+[data-brand="excel"] { --tone: #1f7244; }
+
+/* A white cell needs an outline on a white page. */
+.hex[data-brand="notion"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 41, 31, .16);
+  -webkit-mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+}

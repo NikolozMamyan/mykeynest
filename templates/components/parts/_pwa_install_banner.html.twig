@@ -1,33 +1,10 @@
-<div
-  class="pwa-install-banner"
-  data-pwa-install-target="banner"
-  data-ios-text="{{ 'install_app.banner.ios_text'|trans }}"
-  data-android-text="{{ 'install_app.banner.android_text'|trans }}"
-  hidden
->
-  <div class="pwa-install-banner__content">
-    <div class="pwa-install-banner__icon">
-      <i class="fas fa-mobile-alt"></i>
-    </div>
-    <p class="pwa-install-banner__text" data-pwa-install-target="text"></p>
+{# Offers to install the app: the browser's own button when there is one, the gestures to make on an iPhone. #}
+<aside class="pwa-install-banner" data-pwa-install-target="banner" aria-label="{{ 'install_app.banner.install'|trans }}" hidden>
+  <i class="mk-chip">{% include 'components/mk/_icon.html.twig' with {name: 'phone'} only %}</i>
+  <p>{{ 'install_app.banner.text'|trans }}</p>
+  <div>
+    <button type="button" class="mk-btn mk-btn--mint mk-btn--s" data-pwa-install-target="bannerInstallButton" data-action="click->pwa-install#install" hidden>{{ 'install_app.banner.install'|trans }}</button>
+    <a class="mk-btn mk-btn--mint mk-btn--s" href="{{ path('app_install_app', app.request.locale == 'en' ? {lang: 'en'} : {}) }}" data-turbo="false" data-pwa-install-target="how" hidden>{{ 'install_app.banner.how'|trans }}</a>
+    <button type="button" class="mk-btn mk-btn--light-line mk-btn--s" data-action="click->pwa-install#dismiss">{{ 'install_app.banner.later'|trans }}</button>
   </div>
-
-  <div class="pwa-install-banner__actions">
-    <button
-      type="button"
-      class="pwa-install-banner__button pwa-install-banner__button--primary"
-      data-pwa-install-target="bannerInstallButton"
-      data-action="click->pwa-install#install"
-      hidden
-    >
-      {{ 'install_app.banner.install'|trans }}
-    </button>
-    <button
-      type="button"
-      class="pwa-install-banner__button"
-      data-action="click->pwa-install#dismiss"
-    >
-      {{ 'install_app.banner.later'|trans }}
-    </button>
-  </div>
-</div>
+</aside>

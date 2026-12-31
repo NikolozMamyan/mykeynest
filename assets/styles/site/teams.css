@@ -1,0 +1,146 @@
+/* ===== A company: its groups, its people, and the threads between them ===== */
+.crew {
+  padding: clamp(24px, 4vw, 54px) clamp(12px, 4vw, 60px) clamp(22px, 3vw, 38px);
+  border-radius: 38px;
+}
+
+.crew__threads {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #f2b63d;
+  stroke-width: 2.4;
+  pointer-events: none;
+}
+
+.crew__threads path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset .9s var(--mk-ease) calc(var(--i) * 80ms), stroke .15s ease, opacity .2s ease;
+}
+
+.is-seen .crew__threads path { stroke-dashoffset: 0; }
+.crew__threads .is-new { animation: crew-link .9s var(--mk-ease) calc(var(--i) * 110ms) backwards; }
+
+/* A thread that is cut goes back to its group. */
+.is-seen .crew__threads .is-cut {
+  stroke: #f0775b;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset .6s cubic-bezier(.6, 0, .3, 1), stroke .1s ease;
+}
+
+@keyframes crew-link { from { stroke-dashoffset: 1; } }
+
+.crew__groups,
+.crew__people {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  gap: 10px;
+}
+
+.crew__people { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(96px, 11vw, 150px); }
+
+.crew__group {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.crew__group b { color: #eaf4ef; font-size: clamp(14px, 1.6vw, 18px); font-weight: 700; letter-spacing: -.015em; }
+
+.crew__group span {
+  --hex: clamp(38px, 6.4vw, 74px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--hex) * .08);
+  width: calc(var(--hex) * 2.2);
+}
+
+.crew__group .hex { --hex: inherit; width: clamp(38px, 6.4vw, 74px); height: calc(clamp(38px, 6.4vw, 74px) * 1.1547); }
+.crew__group .hex:first-child { margin-inline: 25%; margin-bottom: calc(var(--hex) * -.25); }
+
+/* ----- People ----- */
+.crew__place {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  max-width: 170px;
+  text-align: center;
+}
+
+.crew__face {
+  --hex: clamp(56px, 8vw, 92px);
+  position: relative;
+  width: var(--hex);
+  height: calc(var(--hex) * 1.1547);
+}
+
+.crew__face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(169, 205, 188, .5);
+  opacity: 0;
+  transition: opacity .2s ease;
+  -webkit-mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+}
+
+.crew__place:not(.is-here) .crew__face::before { opacity: 1; }
+.crew__face .hex { width: 100%; height: 100%; animation: crew-come .6s var(--mk-spring); }
+
+@keyframes crew-come { from { opacity: 0; transform: translateY(46px) scale(.5); } }
+
+.crew__place.is-leaving .hex {
+  opacity: 0;
+  filter: grayscale(1);
+  transform: translateY(50px) rotate(9deg) scale(.86);
+  transition: transform .7s cubic-bezier(.5, 0, .8, .4), opacity .5s ease .16s, filter .12s ease;
+}
+
+.crew__place strong { margin-top: 12px; color: #fff; font-size: clamp(15px, 1.7vw, 19px); font-weight: 750; letter-spacing: -.02em; line-height: 1.3; }
+.crew__place small { color: #a9c3b6; font-size: 14px; }
+
+.crew__place button {
+  min-height: 42px;
+  margin-top: 12px;
+  padding: 0 clamp(10px, 1.6vw, 20px);
+  border: 0;
+  border-radius: 13px;
+  background: rgba(240, 119, 91, .2);
+  color: #ffc3b3;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.crew__place.is-here button:hover { background: #f0775b; color: #34100a; }
+.crew__place:not(.is-here) button { background: #8ff0c4; color: #06281b; }
+.crew__place:not(.is-here) button:hover { background: #b0f7d6; }
+
+.crew__status {
+  max-width: 62ch;
+  min-height: 3.2em;
+  margin: 30px auto 0;
+  color: #d7e8df;
+  font-size: 17px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (max-width: 620px) {
+  .crew__group b { line-height: 1.25; }
+  .crew__place strong { display: grid; align-items: center; min-height: 2.6em; margin-top: 8px; font-size: 14.5px; }
+  .crew__place button { font-size: 14px; }
+}
+
+.deal { margin-bottom: 0; }
+.deal .site-actions { justify-content: center; }

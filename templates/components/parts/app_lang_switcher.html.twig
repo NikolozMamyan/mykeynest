@@ -1,0 +1,8 @@
+{% set currentLocale = app.request.locale|default('fr') %}
+<div class="lang-switch" role="group" aria-label="{{ 'landing.nav.language'|trans }}" data-controller="locale-switcher">
+  {% for code, label in {fr: 'Français', en: 'English'} %}
+    <button type="button" class="lang-switch__btn{{ currentLocale == code ? ' is-active' }}" lang="{{ code }}" data-lang="{{ code }}"
+            data-action="click->locale-switcher#switch" aria-pressed="{{ currentLocale == code ? 'true' : 'false' }}"
+            aria-label="{{ label }}" title="{{ label }}">{{ code|upper }}</button>
+  {% endfor %}
+</div>

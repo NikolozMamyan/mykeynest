@@ -1,0 +1,75 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'switch.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'switch.meta.description'|trans }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/switch.css') }}">
+{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{# The steps are the ones of the app's import page: credential.import.export.* #}
+{% set sources = {chrome: 'chrome', edge: 'edge', firefox: 'firefox', apple: 'apple', lastpass: 'lastpass', dashlane: 'dashlane', bitwarden: 'bitwarden', onepassword: 'onepassword', keepass: 'keepass', other: 'sheets'} %}
+{% set accounts = ['shopify', 'gmail', 'instagram', 'stripe', 'wordpress', 'netflix', 'sncf'] %}
+{% include 'components/site/_brands.html.twig' with {names: sources|merge(accounts)} only %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% macro logo(name) %}<i class="hex" data-brand="{{ name }}"><svg aria-hidden="true"><use href="#b-{{ name }}"/></svg></i>{% endmacro %}
+{% import _self as draw %}
+<main id="main-content">
+  <section class="wrap band opener" aria-labelledby="page-title">
+    <header class="site-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.switch.title'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'switch.title'|trans }}</h1>
+      <p class="site-lead">{{ 'switch.lead'|trans }}</p>
+    </header>
+
+    <div class="move" data-controller="move">
+      <fieldset class="move__sources">
+        <legend class="mk-sr">{{ 'switch.where'|trans }}</legend>
+        {% for source, brand in sources %}
+          <label><input type="radio" name="source" value="{{ source }}"{{ loop.first ? ' checked' }} data-action="click->move#choose">{{ draw.logo(brand) }}<span>{{ source == 'other' ? 'switch.sheet'|trans : ('credential.import.export.names.' ~ source)|trans({}, 'messages') }}</span></label>
+        {% endfor %}
+      </fieldset>
+
+      <div class="move__words">
+        {% for source, brand in sources %}
+          <section id="{{ source }}" data-move-target="guide"{{ loop.first ? '' : ' hidden' }}>
+            <h2 class="site-h3">{{ source == 'other' ? 'switch.from_other'|trans : 'switch.from'|trans({'%name%': ('credential.import.export.names.' ~ source)|trans({}, 'messages')}) }}</h2>
+            <ol>{% for line in ['first', 'second'] %}<li data-move-target="step">{{ ('credential.import.export.' ~ source ~ '.' ~ line)|trans({}, 'messages') }}</li>{% endfor %}</ol>
+          </section>
+        {% endfor %}
+        <ol>{% for i in 1..2 %}<li data-move-target="step">{{ ('switch.then.' ~ i)|trans }}</li>{% endfor %}</ol>
+        <div class="site-actions"><a class="mk-btn mk-btn--l" href="{{ path('show_register', l) }}">{{ 'cta.start'|trans }}</a></div>
+        <p class="site-small">{{ 'switch.plans'|trans }} <a href="{{ path('site_pricing', l) }}">{{ 'switch.compare'|trans }}</a></p>
+      </div>
+
+      {% include 'components/site/_move.html.twig' with {from: 'chrome', accounts: accounts} only %}
+    </div>
+  </section>
+
+  <section class="night band" aria-labelledby="weeks-title">
+    <div class="wrap">
+      <header class="site-head"><h2 class="site-h2" id="weeks-title">{{ 'switch.weeks.title'|trans }}</h2></header>
+      {% include 'components/site/_path.html.twig' with {prefix: 'switch.weeks', count: 4, icons: ['import', 'puzzle', 'clock', 'check']} only %}
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="gains-title">
+    <header class="site-head"><h2 class="site-h2" id="gains-title">{{ 'switch.gains.title'|trans }}</h2></header>
+    <ul class="facts facts--row">
+      {% for icon in ['gauge', 'share', 'team'] %}<li><i class="mk-chip">{{ draw.icon(icon) }}</i><strong>{{ ('switch.gains.' ~ loop.index ~ '.t')|trans }}</strong><p>{{ ('switch.gains.' ~ loop.index ~ '.d')|trans }}</p></li>{% endfor %}
+    </ul>
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'switch.faq', count: 5, parameters: {
+    '%count%': subscription_plan('free').limits.credentials,
+    '%rows%': constant('App\\Service\\CredentialCsvImporter::MAX_ROWS')|number_format(0, '', app.request.locale == 'en' ? ',' : ' '),
+    '%size%': constant('App\\Service\\CredentialCsvImporter::MAX_FILE_SIZE') / 1048576
+  }} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['extension', 'security', 'share']} only %}
+  {% include 'components/site/_final.html.twig' with {printed: accounts, title: 'switch.final.title'|trans} only %}
+</main>
+{% endblock %}

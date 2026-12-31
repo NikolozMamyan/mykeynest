@@ -34,7 +34,7 @@ final class SubscriptionPlanType extends AbstractType
             ->add('extensionInstallationLimit', IntegerType::class, $limitOptions('Installations extension'))
             ->add('extensionInstallationsUnlimited', CheckboxType::class, ['label' => 'Installations illimitées', 'required' => false])
             ->add('passwordGenerator', CheckboxType::class, ['label' => 'Générateur de mots de passe', 'required' => false])
-            ->add('secureNotes', CheckboxType::class, ['label' => 'Notes sécurisées', 'required' => false])
+            ->add('secureNotes', CheckboxType::class, ['label' => 'Notes', 'required' => false])
             ->add('securityChecker', CheckboxType::class, ['label' => 'Audit de sécurité', 'required' => false])
             ->add('credentialImport', CheckboxType::class, ['label' => 'Import CSV', 'required' => false]);
     }

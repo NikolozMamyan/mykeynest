@@ -1,0 +1,107 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'check.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'check.meta.description'|trans }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/check.css') }}">
+{% endblock %}
+
+{% block seo_jsonld %}
+  {% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+  <script type="application/ld+json">{{ {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {'@type': 'WebPage', name: 'check.title'|trans, description: 'check.meta.description'|trans, url: url('business_audit', l), inLanguage: app.request.locale},
+      {'@type': 'Service', name: 'check.service'|trans, description: 'check.pro.lead'|trans, serviceType: ['check.pro.audit.t'|trans, 'check.pro.training.t'|trans], url: url('business_audit', l), provider: {'@type': 'Organization', name: 'MYKEYNEST', url: url('app_landing')}}
+    ]
+  }|json_encode(15)|raw }}</script>
+{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% import _self as draw %}
+{# What each question is about, and where its place is in the comb (three cells, four, three) #}
+{% set icons = ['key', 'lock', 'shield', 'team', 'logout', 'copy', 'refresh', 'card', 'mail', 'phone'] %}
+{% set places = [[-1, -1], [0, -1], [1, -1], [-1.5, 0], [-0.5, 0], [0.5, 0], [1.5, 0], [-1, 1], [0, 1], [1, 1]] %}
+{# The most useful things first, when several doors are open #}
+{% set order = [3, 6, 5, 1, 8, 7, 2, 10, 9, 4] %}
+{% set links = {
+  1: [path('app_public_generator', l), 'check.link.generator'|trans], 2: [path('site_switch', l), 'check.link.switch'|trans],
+  4: [path('business_password_manager', l), 'check.link.teams'|trans], 5: [path('site_share', l), 'check.link.share'|trans]
+} %}
+<main id="main-content">
+  <section class="wrap band opener" aria-labelledby="page-title">
+    <header class="site-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.check.title'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'check.title'|trans }}</h1>
+      <p class="site-lead">{{ 'check.lead'|trans }}</p>
+    </header>
+
+    <div class="check mk-forest" data-theme="dark" data-controller="check" data-check-order-value="{{ order|json_encode }}" data-check-locale-value="{{ app.request.locale }}"
+         data-check-titles-value="{{ {high: 'check.result.high'|trans, middle: 'check.result.middle'|trans, low: 'check.result.low'|trans}|json_encode }}">
+      <div class="check__comb" aria-hidden="true">
+        {% for place in places %}
+          <i data-check-target="cell"{% if loop.first %} class="is-now"{% endif %} style="--a:{{ place[0] }};--b:{{ place[1] }};--i:{{ loop.index0 }}">{{ draw.icon(icons[loop.index0]) }}</i>
+        {% endfor %}
+        <p><strong data-check-target="score">0</strong>{{ 'check.result.score'|trans }}</p>
+      </div>
+
+      <div class="check__talk">
+        <ol class="check__questions" data-check-target="questions">
+          {% for i in 1..10 %}
+            <li data-check-target="question"{% if loop.first %} class="is-now"{% endif %}>
+              <p class="check__of">{{ 'check.of'|trans({'%now%': i, '%count%': 10}) }}</p>
+              <h2 class="site-h3" id="check-{{ i }}" tabindex="-1">{{ ('check.' ~ i ~ '.q')|trans }}</h2>
+              <p>{{ ('check.' ~ i ~ '.why')|trans }}</p>
+              <div class="check__answers" role="group" aria-labelledby="check-{{ i }}">
+                {% for answer in ['yes', 'partly', 'no'] %}<button type="button" value="{{ answer }}" aria-pressed="false" data-action="check#answer"><i></i>{{ ('check.answer.' ~ answer)|trans }}</button>{% endfor %}
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+        <button class="mk-btn mk-btn--plain check__back" type="button" data-check-target="back" data-action="check#back" hidden>{{ draw.icon('arrow') }}{{ 'check.back'|trans }}</button>
+
+        <div class="check__result" data-check-target="result" hidden>
+          <h2 class="site-h2" tabindex="-1"><span class="mk-sr"><span data-check-target="said"></span> {{ 'check.result.score'|trans }}. </span><span data-check-target="verdict"></span></h2>
+          <p class="check__first" data-check-target="first">{{ 'check.result.first'|trans }}</p>
+          <ol data-check-target="todo">
+            {% for i in 1..10 %}
+              <li data-check-target="advice" data-number="{{ i }}" hidden><i class="mk-chip" aria-hidden="true">{{ draw.icon(icons[loop.index0]) }}</i><p>{{ ('check.' ~ i ~ '.do')|trans }}{% if links[i] is defined %} <a href="{{ links[i][0] }}">{{ links[i][1] }}</a>{% endif %}</p></li>
+            {% endfor %}
+          </ol>
+          <p data-check-target="nothing" hidden>{{ 'check.result.nothing'|trans }}</p>
+          <div class="site-actions">
+            <a class="mk-btn mk-btn--l mk-btn--mint" href="{{ path('business_solution', l) }}">{{ 'check.result.plan'|trans }}</a>
+            <button class="mk-btn mk-btn--l mk-btn--light-line" type="button" data-action="check#again">{{ 'check.result.again'|trans }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="pro-title">
+    <header class="site-head">
+      <h2 class="site-h2" id="pro-title">{{ 'check.pro.title'|trans }}</h2>
+      <p class="site-lead">{{ 'check.pro.lead'|trans }}</p>
+    </header>
+    <div class="visit">
+      {% for service, name in {audit: 'search', training: 'team'} %}
+        <div>
+          <i class="mk-chip" aria-hidden="true">{{ draw.icon(name) }}</i>
+          <h3 class="site-h3">{{ ('check.pro.' ~ service ~ '.t')|trans }}</h3>
+          <ul>{% for i in 1..4 %}<li>{{ draw.icon('check') }}{{ ('check.pro.' ~ service ~ '.' ~ i)|trans }}</li>{% endfor %}</ul>
+        </div>
+      {% endfor %}
+      <p class="visit__ask"><a class="mk-btn mk-btn--l" href="{{ path('site_contact', l|merge({reason: 'quote'})) }}">{{ 'check.pro.action'|trans }}</a></p>
+    </div>
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'check.faq', count: 5} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['plan', 'teams', 'tester']} only %}
+  {% include 'components/site/_final.html.twig' with {title: 'check.final.title'|trans} only %}
+</main>
+{% endblock %}

@@ -11,9 +11,15 @@ use App\Repository\ExtensionClientRepository;
 use App\Repository\SharedAccessRepository;
 use App\Repository\TeamRepository;
 use App\Repository\UserRepository;
+use App\Service\CredentialUrlPolicy;
 use App\Service\EncryptionService;
+use App\Service\SiteIconImage;
+use App\Service\SiteIcons;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpFoundation\Request;
 
 final class CredentialLaunchControllerTest extends KernelTestCase
@@ -101,13 +107,39 @@ final class CredentialLaunchControllerTest extends KernelTestCase
         );
     }
 
-    private function controller(bool $shared, bool $canRevealPassword = false, bool $ownerAccess = false): array
+    public function testListTellsWhereTheLogoOfASiteIs(): void
+    {
+        $public = sys_get_temp_dir().'/mykeynest-logos-'.bin2hex(random_bytes(6));
+        $path = 'uploads/site-icons/'.substr(hash_hmac('sha256', 'example.com', 'test'), 0, 32).'.png';
+        $icons = new SiteIcons(new MockHttpClient(), new ArrayAdapter(), new CredentialUrlPolicy(), new SiteIconImage(), new Filesystem(), $public, 'test');
+        [$controller, $repository, $credential] = $this->controller(false, true, true, $icons);
+        $repository->method('findCredentialsByUser')->willReturn([$credential]);
+        $list = fn (): array => json_decode((string) $controller->apiCredentials(
+            $this->request([]),
+            $repository,
+            self::getContainer()->get(SharedAccessRepository::class),
+            self::getContainer()->get(TeamRepository::class),
+        )->getContent(), true)['credentials'];
+
+        try {
+            self::assertNull($list()[0]['logo']);
+            (new Filesystem())->dumpFile($public.'/'.$path, 'logo');
+            self::assertSame(['path' => $path, 'plain' => false], $list()[0]['logo']);
+        } finally {
+            (new Filesystem())->remove($public);
+        }
+    }
+
+    private function controller(bool $shared, bool $canRevealPassword = false, bool $ownerAccess = false, ?SiteIcons $icons = null): array
     {
         self::ensureKernelShutdown();
         self::bootKernel();
         $container = self::getContainer();
         $em = $this->createMock(EntityManagerInterface::class);
         $container->set(EntityManagerInterface::class, $em);
+        if ($icons !== null) {
+            $container->set(SiteIcons::class, $icons);
+        }
         $user = (new User())->setEmail('viewer@example.test');
         (new \ReflectionProperty(User::class, 'id'))->setValue($user, 1);
         $owner = $ownerAccess

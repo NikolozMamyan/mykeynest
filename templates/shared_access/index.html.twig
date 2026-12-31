@@ -1,275 +1,117 @@
-﻿{% extends 'base.html.twig' %}
+{% extends 'base.html.twig' %}
 
-{% block title %}Identifiants partag&eacute;s{% endblock %}
+{% block title %}{{ 'share.page.title'|trans }} | MYKEYNEST{% endblock %}
 
-{% block stylesheets %}
-    <link rel="stylesheet" href="{{ asset('styles/pages/shared-access-index.css') }}">
-    <link rel="stylesheet" href="{{ asset('styles/pages/share-validity.css') }}">
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/pages/shares.css') }}">
 {% endblock %}
 
 {% block body %}
-<div data-controller="shared-access-index">
-
-  <!-- Hero Section -->
-  <div class="hero-section">
-    <div class="hero-content">
-      <div class="hero-text">
-        <h1 class="hero-title">{{ 'shared_access.index.hero.title'|trans }}</h1>
-        <p class="hero-subtitle">{{ 'shared_access.index.hero.subtitle'|trans }}</p>
-      </div>
-
-{% if canCreateShare %}
-  <a href="{{ path('shared_access_new') }}" class="btn-primary" data-guide="share-create">
-    <i class="fas fa-share-alt"></i>
-    <span>{{ 'shared_access.index.hero.new'|trans }}</span>
-  </a>
-{% else %}
-  <div class="btn-primary btn-disabled" title="Passez &agrave; PRO pour partager plus d&apos;acc&egrave;s">
-    <i class="fas fa-lock"></i>
-    <span>{{ 'shared_access.index.hero.new'|trans }}</span>
-  </div>
-{% endif %}
+<div class="mk-page shares">
+  <header class="mk-head">
+    <div>
+      <h1 class="mk-title">{{ 'share.page.title'|trans }}</h1>
+      <p class="mk-lead">{{ 'share.page.lead'|trans }}</p>
     </div>
-  </div>
-{# Upgrade banner when the active plan limit is reached. #}
-{% if shareLimit is not null and sharedByMe|length >= shareLimit %}
-  <div class="pro-upgrade-banner">
-    <div class="pro-banner-content">
-      <div class="pro-banner-icon">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
-        </svg>
+    {% if canCreateShare and (received or people is not empty) %}
+      <div class="mk-actions">
+        <a class="mk-btn" href="{{ path('shared_access_new') }}">{{ 'share.page.new'|trans }}</a>
       </div>
-      <div class="pro-banner-text">
-        <h3>{{ 'shared_access.pro_banner.title'|trans|default('Limite de partage atteinte !') }}</h3>
-        <p>{{ 'shared_access.pro_banner.description'|trans({'%limit%': shareLimit}) }}</p>
-        <div class="limit-info">
-          <i class="fas fa-users"></i>
-          <span>{{ 'shared_access.pro_banner.usage'|trans({'%used%': sharedByMe|length, '%limit%': shareLimit}) }}</span>
-        </div>
+    {% endif %}
+  </header>
+
+  {% if not canCreateShare %}
+    <div class="mk-note mk-note--warn">
+      <i class="fas fa-circle-info" aria-hidden="true"></i>
+      <p class="mk-note__text"><strong>{{ 'share.page.full_title'|trans({'%limit%': shareLimit}) }}</strong><br>{{ 'share.page.full_text'|trans }}</p>
+      <a class="mk-btn mk-btn--s" href="{{ path('app_subscription') }}">{{ 'share.page.upgrade'|trans }}</a>
+    </div>
+  {% endif %}
+
+  <nav class="mk-tabs" aria-label="{{ 'share.page.title'|trans }}">
+    <a class="mk-tab" href="{{ path('shared_access_index', {view: 'given'}) }}" {{ received ? '' : 'aria-current="page"' }}>{{ 'share.page.given'|trans }} <span class="mk-tab__count">{{ givenCount }}</span></a>
+    <a class="mk-tab" href="{{ path('shared_access_index', {view: 'received'}) }}" {{ received ? 'aria-current="page"' }}>{{ 'share.page.received'|trans }} <span class="mk-tab__count">{{ sharedWithMe|length }}</span></a>
+  </nav>
+
+  {% if received %}
+    {% if sharedWithMe is empty %}
+      <div class="mk-panel mk-empty">
+        {% include 'components/mk/_empty_scene.html.twig' with {name: 'received'} only %}
+        <h2>{{ 'share.empty.received.title'|trans }}</h2>
+        <p>{{ 'share.empty.received.text'|trans }}</p>
       </div>
-    </div>
-    <a href="{{ path('app_subscription') }}" class="btn-upgrade-pro">
-      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
-      </svg>
-      {{ 'shared_access.pro_banner.action'|trans|default('Passer &agrave; PRO')|raw }}
-    </a>
-  </div>
-{% endif %}
-  <!-- Tabs -->
-  <div class="tabs-wrapper">
-    <div class="tabs-header">
-      <button class="tab-btn active" data-tab="shared-by-me" data-action="click->shared-access-index#switchTab">
-        <i class="fas fa-share-alt"></i>
-        <span>{{ 'shared_access.index.tabs.shared_by_me'|trans }}</span>
-        <span class="tab-badge">{{ sharedByMe|length }}</span>
-      </button>
-
-      <button class="tab-btn" data-tab="shared-with-me" data-action="click->shared-access-index#switchTab">
-        <i class="fas fa-inbox"></i>
-        <span>{{ 'shared_access.index.tabs.shared_with_me'|trans }}</span>
-        <span class="tab-badge">{{ sharedWithMe|length }}</span>
-      </button>
-    </div>
-
-    <!-- Tab Content: Shared by me -->
-    <div id="shared-by-me" class="tab-panel active">
-      {% if sharedByMe is empty %}
-        <div class="empty-state">
-          <div class="empty-illustration">
-            <div class="empty-icon-wrapper">
-              <i class="fas fa-share-alt"></i>
+    {% else %}
+      <ul class="mk-list">
+        {% for share in sharedWithMe %}
+          <li class="mk-row share-row{{ share.expired ? ' is-ended' }}" data-key="share-{{ share.id }}" data-cell-of="{{ share.credential.id }}">
+            {% include 'components/mk/_cell.html.twig' with {name: share.credential.name, domain: share.credential.domain} only %}
+            <div class="mk-row__main">
+              <p class="mk-row__title">{{ share.credential.name }}</p>
+              <p class="mk-row__meta">{{ 'share.received.from'|trans({'%email%': share.owner.email}) }}, {% include 'shared_access/_end.html.twig' with {share: share} only %}</p>
             </div>
+            {% include 'shared_access/_state.html.twig' with {share: share} only %}
+            <div class="mk-row__actions">
+              {% if share.expiresAt and share.expiresAt < date('+7 days') %}
+                {% if share.extensionRequestedAt %}
+                  <span class="mk-small">{{ 'share.received.asked'|trans }}</span>
+                {% else %}
+                  <a class="mk-btn mk-btn--quiet mk-btn--s" href="{{ extensionUrls[share.id] }}">{{ 'share.received.ask'|trans }}</a>
+                {% endif %}
+              {% endif %}
+              {% if not share.expired %}
+                <a class="mk-btn mk-btn--quiet mk-btn--s" href="{{ path('shared_access_view_credential', {id: share.id}) }}" aria-label="{{ 'share.received.view_label'|trans({'%name%': share.credential.name}) }}">{{ 'share.received.view'|trans }}</a>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% elseif people is empty %}
+    <div class="mk-panel mk-empty">
+      {% include 'components/mk/_empty_scene.html.twig' with {name: 'share'} only %}
+      <h2>{{ 'share.empty.given.title'|trans }}</h2>
+      <p>{{ 'share.empty.given.text'|trans }}</p>
+      <div class="mk-actions">
+        <a class="mk-btn" href="{{ path('shared_access_new') }}">{{ 'share.page.new'|trans }}</a>
+      </div>
+    </div>
+  {% else %}
+    {% for shares in people %}
+      {% set person = (shares|first).guest %}
+      <section class="share-person" aria-labelledby="person-{{ person.id }}">
+        <header class="share-person__head" data-key="person-{{ person.id }}">
+          {% include 'components/mk/_person.html.twig' with {user: person} only %}
+          <div class="share-person__text">
+            <h2 class="mk-h2" id="person-{{ person.id }}">{{ person.email }}</h2>
+            {% if 'ROLE_GUEST' in person.roles %}
+              <p class="mk-small">{{ 'share.person.pending'|trans }}</p>
+            {% elseif person.company %}
+              <p class="mk-small">{{ person.company }}</p>
+            {% endif %}
           </div>
-
-          <h3 class="empty-title">{{ 'shared_access.index.empty.by_me.title'|trans }}</h3>
-          <p class="empty-description">{{ 'shared_access.index.empty.by_me.text'|trans }}</p>
-
-          <a href="{{ path('shared_access_new') }}" class="btn-primary-outline">
-            <i class="fas fa-plus"></i>
-            <span>{{ 'shared_access.index.empty.by_me.cta'|trans }}</span>
-          </a>
-        </div>
-      {% else %}
-        <div class="access-grid">
-          {% for access in sharedByMe %}
-            <div class="access-card">
-              <div class="card-content">
-                <!-- Header -->
-                <div class="card-top">
-                  <div class="credential-avatar color-{{ loop.index % 5 }}">
-                    <span>{{ access.credential.name|first|upper }}</span>
-                  </div>
-                  <div class="credential-details">
-                    <h3 class="credential-title">{{ access.credential.name }}</h3>
-                    <div class="credential-meta">
-                      <i class="fas fa-globe"></i>
-                      <span>{{ access.credential.domain }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Body -->
-                <div class="card-body">
-                  <div class="info-row">
-                    <span class="info-label">{{ 'shared_access.index.labels.shared_with'|trans }}</span>
-                    <div class="user-badge">
-<img class="avatar-img"
-               src="{{ access.guest.avatar ? asset('uploads/avatars/' ~ access.guest.avatar) : asset('images/avatar-default.png') }}"
-               alt="{{ 'header.profile.avatar_alt'|trans }}">
-                      <div class="user-details">
-                        <span class="user-name">{{ access.guest.company }}</span>
-                        <span class="user-email">{{ access.guest.email }}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="info-row">
-                    <span class="info-label">{{ 'shared_access.index.labels.shared_date'|trans }}</span>
-                    <div class="date-badge">
-                      <i class="far fa-calendar-alt"></i>
-                      <span>{{ access.createdAt|date('d/m/Y') }}</span>
-                      <span class="sv-card-validity {{ access.expired ? 'is-expired' : '' }}">{{ (access.expired ? 'share_validity.expired' : access.expiresAt ? 'share_validity.until' : 'share_validity.unlimited')|trans }}{% if access.expiresAt %} {{ access.expiresAt|date('d/m/Y H:i', 'Europe/Paris') }}{% endif %}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Footer -->
-                <div class="card-footer">
-                  <a href="{{ path('shared_access_validity', {id: access.id}) }}" class="sv-manage-link">{{ 'share_validity.manage'|trans }}</a>
-                  <form method="post"
-                        action="{{ path('shared_access_revoke', {'id': access.id}) }}"
-                        class="revoke-form"
-                        data-action="submit->shared-access-index#handleFormSubmit">
-                    <input type="hidden" name="_token" value="{{ csrf_token('revoke' ~ access.id) }}">
-                    <button type="button" class="btn-danger revoke-btn" data-id="{{ access.id }}" data-action="click->shared-access-index#openRevokeModal">
-                      <i class="fas fa-user-slash"></i>
-                      <span>{{ 'shared_access.index.actions.revoke'|trans }}</span>
-                    </button>
-                  </form>
-                </div>
+        </header>
+        <ul class="mk-list">
+          {% for share in shares %}
+            {% set names = {'%email%': person.email, '%name%': share.credential.name} %}
+            <li class="mk-row share-row{{ share.expired ? ' is-ended' }}" data-key="share-{{ share.id }}" data-cell-of="{{ share.credential.id }}">
+              {% include 'components/mk/_cell.html.twig' with {name: share.credential.name, domain: share.credential.domain} only %}
+              <div class="mk-row__main">
+                <p class="mk-row__title"><a href="{{ path('credential_show', {id: share.credential.id}) }}">{{ share.credential.name }}</a></p>
+                <p class="mk-row__meta">{{ (share.canRevealPassword ? 'share.can.reveal' : 'share.can.connect')|trans }}, {% include 'shared_access/_end.html.twig' with {share: share} only %}</p>
               </div>
-            </div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    </div>
-
-    <!-- Tab Content: Shared with me -->
-    <div id="shared-with-me" class="tab-panel">
-      {% if sharedWithMe is empty %}
-        <div class="empty-state">
-          <div class="empty-illustration">
-            <div class="empty-icon-wrapper">
-              <i class="fas fa-inbox"></i>
-            </div>
-          </div>
-          <h3 class="empty-title">{{ 'shared_access.index.empty.with_me.title'|trans }}</h3>
-          <p class="empty-description">{{ 'shared_access.index.empty.with_me.text'|trans }}</p>
-        </div>
-      {% else %}
-        <div class="access-grid">
-          {% for access in sharedWithMe %}
-            <div class="access-card">
-              <div class="card-content">
-                <!-- Header -->
-                <div class="card-top">
-                  <div class="credential-avatar color-{{ loop.index % 5 }}">
-                    <span>{{ access.credential.name|first|upper }}</span>
-                  </div>
-                  <div class="credential-details">
-                    <h3 class="credential-title">{{ access.credential.name }}</h3>
-                    <div class="credential-meta">
-                      <i class="fas fa-globe"></i>
-                      <span>{{ access.credential.domain }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Body -->
-                <div class="card-body">
-                  <div class="info-row">
-                    <span class="info-label">{{ 'shared_access.index.labels.shared_by'|trans }}</span>
-                    <div class="user-badge">
-
-<img class="avatar-img"
-               src="{{ access.owner.avatar ? asset('uploads/avatars/' ~ access.owner.avatar) : asset('images/avatar-default.png') }}"
-               alt="{{ 'header.profile.avatar_alt'|trans }}">
-                      <div class="user-details">
-                        <span class="user-name">{{ access.owner.company }}</span>
-                        <span class="user-email">{{ access.owner.email }}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="info-row">
-                    <span class="info-label">{{ 'shared_access.index.labels.shared_date'|trans }}</span>
-                    <div class="date-badge">
-                      <i class="far fa-calendar-alt"></i>
-                      <span>{{ access.createdAt|date('d/m/Y') }}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Footer -->
-                <div class="card-footer">
-                  {% if access.expired %}<span class="sv-card-validity is-expired">{{ 'share_validity.expired'|trans }}</span>{% else %}
-                  <span class="sv-card-validity">{{ (access.expiresAt ? 'share_validity.until' : 'share_validity.unlimited')|trans }}{% if access.expiresAt %} {{ access.expiresAt|date('d/m/Y H:i', 'Europe/Paris') }}{% endif %}</span>
-                  <a href="{{ path('shared_access_view_credential', {'id': access.id}) }}" class="btn-view">
-                    <i class="fas fa-key"></i>
-                    <span>{{ 'shared_access.index.actions.view_credentials'|trans }}</span>
-                  </a>
-                  {% endif %}
-                </div>
+              {% include 'shared_access/_state.html.twig' with {share: share} only %}
+              <div class="mk-row__actions">
+                <a class="mk-btn mk-btn--quiet mk-btn--s" href="{{ path('shared_access_validity', {id: share.id}) }}" aria-label="{{ 'share.manage_label'|trans(names) }}">{{ 'share.manage'|trans }}</a>
+                {% include 'shared_access/_remove.html.twig' with {share: share, label: 'share.remove.short'} only %}
               </div>
-            </div>
+            </li>
           {% endfor %}
-        </div>
-      {% endif %}
-    </div>
-  </div>
-
-  <!-- Revoke Modal -->
-  <div id="revoke-modal" class="modal"
-       data-loading-text="{{ 'shared_access.index.modal.loading'|trans|e('html_attr') }}">
-    <div class="modal-overlay" data-action="click->shared-access-index#closeRevokeModal"></div>
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h3 class="modal-title">{{ 'shared_access.index.modal.title'|trans }}</h3>
-        <button class="modal-close" data-action="click->shared-access-index#closeRevokeModal">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <div class="warning-box">
-          <i class="fas fa-exclamation-triangle"></i>
-          <div>
-            <p class="warning-title">{{ 'shared_access.index.modal.warning_title'|trans }}</p>
-            <p class="warning-text">{{ 'shared_access.index.modal.warning_text'|trans }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button id="cancel-revoke" class="btn-secondary" data-action="click->shared-access-index#closeRevokeModal">
-          {{ 'shared_access.index.modal.cancel'|trans }}
-        </button>
-
-        <button id="confirm-revoke" class="btn-danger-confirm"
-                data-action="click->shared-access-index#confirmRevoke"
-                data-default-text="{{ 'shared_access.index.modal.confirm'|trans|e('html_attr') }}">
-          <i class="fas fa-user-slash"></i>
-          <span>{{ 'shared_access.index.modal.confirm'|trans }}</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-
+        </ul>
+      </section>
+    {% endfor %}
+    {% if shareLimit is not null and canCreateShare %}
+      <p class="mk-small">{{ 'share.page.used'|trans({'%count%': givenCount, '%limit%': shareLimit}) }}</p>
+    {% endif %}
+  {% endif %}
 </div>
 {% endblock %}
-

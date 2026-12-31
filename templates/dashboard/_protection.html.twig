@@ -1,0 +1,43 @@
+{# What protects the account, with its real state. Params: protection, isNew #}
+<section class="home-block" aria-labelledby="protect-title">
+  <div class="mk-section-head"><h2 class="mk-h2" id="protect-title">{{ (isNew ? 'home.protect.title_new' : 'home.protect.title')|trans }}</h2></div>
+  <ul class="mk-list protect">
+    <li class="mk-row">
+      {% include 'components/mk/_chip.html.twig' with {icon: 'lock'} only %}
+      <div class="mk-row__main">
+        <p class="mk-row__title">{{ 'home.protect.encrypted'|trans }}</p>
+        <p class="mk-row__meta">{{ 'home.protect.encrypted_text'|trans }}</p>
+      </div>
+      <a class="mk-link mk-small" href="{{ path('app_security') }}" target="_blank" rel="noopener">{{ 'home.protect.encrypted_link'|trans }}</a>
+    </li>
+    {% if protection.twoFactorAvailable or not isNew %}
+      <li class="mk-row">
+        {% include 'components/mk/_chip.html.twig' with {icon: 'mailcheck', tone: protection.twoFactor ? '' : 'off'} only %}
+        <div class="mk-row__main">
+          <p class="mk-row__title">{{ 'home.protect.two_factor'|trans }}</p>
+          <p class="mk-row__meta">{{ (protection.twoFactor ? 'home.protect.two_factor_on' : (protection.twoFactorAvailable ? 'home.protect.two_factor_off' : 'home.protect.two_factor_plan'))|trans }}</p>
+        </div>
+        {% if protection.twoFactorAvailable and not protection.twoFactor %}
+          <a class="mk-link mk-small" href="{{ path('app_user_preferences') }}">{{ 'home.todo.two_factor.action'|trans }}</a>
+        {% endif %}
+      </li>
+    {% endif %}
+    {% if isNew %}
+      <li class="mk-row">
+        {% include 'components/mk/_chip.html.twig' with {icon: 'share'} only %}
+        <div class="mk-row__main">
+          <p class="mk-row__title">{{ 'home.protect.sharing'|trans }}</p>
+          <p class="mk-row__meta">{{ 'home.protect.sharing_text'|trans }}</p>
+        </div>
+      </li>
+    {% endif %}
+    <li class="mk-row">
+      {% include 'components/mk/_chip.html.twig' with {icon: 'device'} only %}
+      <div class="mk-row__main">
+        <p class="mk-row__title">{{ 'home.protect.devices'|trans }}</p>
+        <p class="mk-row__meta">{{ isNew ? 'home.protect.devices_text'|trans : 'home.protect.devices_count'|trans({'%count%': max(1, protection.devices)}) }}</p>
+      </div>
+      <a class="mk-link mk-small" href="{{ path('app_sessions_manager') }}">{{ 'home.protect.devices_link'|trans }}</a>
+    </li>
+  </ul>
+</section>

@@ -61,15 +61,29 @@ final class BlogMediaTest extends TestCase
         }
     }
 
-    public function testContentKeepsUtf8AndAddsImageDimensionsAndLazyLoading(): void
+    public function testArticleKeepsUtf8AndAddsImageDimensionsAndLazyLoading(): void
     {
-        $html = $this->media->content('<h2>Équipe et sécurité</h2><p><img src="/uploads/blog/test.png" alt="Schéma des accès"></p>');
+        ['html' => $html, 'parts' => $parts] = $this->media->article('<h2>Équipe et sécurité</h2><p><img src="/uploads/blog/test.png" alt="Schéma des accès"></p>');
 
-        self::assertStringContainsString('Équipe et sécurité', $html);
+        self::assertSame([['id' => 'equipe-et-securite', 'title' => 'Équipe et sécurité']], $parts);
+        self::assertStringContainsString('<h2 id="equipe-et-securite">Équipe et sécurité</h2>', $html);
         self::assertStringContainsString('alt="Schéma des accès"', $html);
         self::assertStringContainsString('width="600"', $html);
         self::assertStringContainsString('height="300"', $html);
         self::assertStringContainsString('loading="lazy"', $html);
         self::assertStringNotContainsString('<html', $html);
+    }
+
+    public function testArticleTurnsPastedMarkdownIntoTitlesAndDropsTheNotesOfItsAuthor(): void
+    {
+        ['html' => $html, 'parts' => $parts] = $this->media->article(
+            '<!-- lien interne à ajouter --><p><strong>## 1. Trop petite pour être attaquée</strong><br> </p>'
+            .'<p><strong>Important</strong> : ## n’est pas un titre ici.</p><h2>Conclusion</h2><h2>Conclusion</h2>'
+        );
+
+        self::assertSame(['1-trop-petite-pour-etre-attaquee', 'conclusion', 'conclusion-2'], array_column($parts, 'id'));
+        self::assertStringContainsString('<h2 id="1-trop-petite-pour-etre-attaquee">1. Trop petite pour être attaquée</h2>', $html);
+        self::assertStringContainsString("<strong>Important</strong>\u{A0}: ## n’est pas un titre ici.", $html);
+        self::assertStringNotContainsString('lien interne', $html);
     }
 }

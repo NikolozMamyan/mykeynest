@@ -3,6 +3,7 @@
 namespace App\Controller\Front;
 
 use App\Entity\Credential;
+use App\Entity\DraftPassword;
 use App\Entity\User;
 use App\Form\CredentialType;
 use App\Repository\CredentialRepository;
@@ -12,11 +13,12 @@ use App\Service\CredentialCsvImporter;
 use App\Service\CredentialManager;
 use App\Service\CredentialAccessPolicy;
 use App\Service\CredentialUrlPolicy;
-use App\Service\ProductGuide;
+use App\Service\DraftPasswordManager;
 use App\Service\SecurityCheckerService;
 use App\Service\SubscriptionPlanService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -24,6 +26,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class CredentialPageController extends AbstractController
@@ -34,7 +37,6 @@ final class CredentialPageController extends AbstractController
         private EntityManagerInterface $entityManager,
         private CredentialRepository $credentialRepository,
         private SubscriptionPlanService $subscriptionPlans,
-        private ProductGuide $productGuide,
     ) {}
 
     private function getAuthenticatedUser(): User
@@ -82,6 +84,7 @@ final class CredentialPageController extends AbstractController
         SharedAccessRepository $sharedAccessRepository,
         CredentialRepository $credentialRepository,
         TeamRepository $teamRepository,
+        CredentialAccessPolicy $accessPolicy,
     ): Response {
         $user = $this->getAuthenticatedUser();
         $credentials = $credentialRepository->findByUser($user);
@@ -103,6 +106,7 @@ final class CredentialPageController extends AbstractController
             }
         }
 
+        $revealable = $accessPolicy->findRevealableThroughTeams($user, $teams);
         $teamSharedCredentials = [];
         foreach ($teams as $team) {
             foreach ($team->getCredentials() as $credential) {
@@ -121,6 +125,7 @@ final class CredentialPageController extends AbstractController
                         'credential' => $credential,
                         'owner' => $owner,
                         'teams' => [],
+                        'canRevealPassword' => isset($revealable[$credentialId]),
                     ];
                 }
 
@@ -161,19 +166,28 @@ final class CredentialPageController extends AbstractController
     }
 
     #[Route('/app/credential/new', name: 'credential_new', methods: ['GET', 'POST'])]
-    public function new(Request $request): Response
+    public function new(Request $request, TranslatorInterface $translator, DraftPasswordManager $drafts): Response
     {
         $user = $this->getAuthenticatedUser();
         $limit = $this->subscriptionPlans->getLimit($user, SubscriptionPlanService::LIMIT_CREDENTIALS);
         $count = $this->credentialRepository->count(['user' => $user]);
 
         if ($limit !== null && $count >= $limit) {
-            $this->addFlash('warning', sprintf('Limite atteinte : %d identifiants maximum avec votre plan.', $limit));
+            $this->addFlash('warning', $translator->trans('vault.flash.limit', ['%limit%' => $limit]));
 
             return $this->redirectToRoute('app_credential');
         }
 
+        // A password set aside in the generator: its value comes from the browser (lib/handoff.js).
+        $draftId = $request->query->getInt('draft');
+        $draft = $draftId > 0
+            ? $this->entityManager->getRepository(DraftPassword::class)->findOneBy(['id' => $draftId, 'user' => $user])
+            : null;
+
         $credential = new Credential();
+        if ($draft !== null) {
+            $credential->setName((string) $draft->getName());
+        }
         $form = $this->createForm(CredentialType::class, $credential, [
             'user' => $user,
             'is_edit' => false,
@@ -183,37 +197,66 @@ final class CredentialPageController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->credentialManager->create($credential, $user);
-            if ($this->productGuide->advanceAfter($user, 1)) {
-                $this->entityManager->flush();
+            if ($draft !== null) {
+                $drafts->delete($draft);
             }
-            $this->addFlash('success', 'Nouvel identifiant ajoute avec succes.');
+            $this->addFlash('success', $translator->trans('vault.flash.added', ['%name%' => $credential->getName()]));
             $this->checker->buildReportAndNotify($user, SecurityCheckerService::ROTATION_DAYS_DEFAULT);
 
-            return $this->redirectToRoute('app_credential');
+            return $this->redirectToRoute($count === 0 ? 'app_dashboard' : 'app_credential');
         }
 
         return $this->render('credential/new.html.twig', [
             'form' => $form,
             'heading' => 'Mes acces',
+            'isFirst' => $count === 0,
+            'usernames' => $this->knownUsernames($user),
         ]);
     }
 
     #[Route('/app/credential/{id}', name: 'credential_show', methods: ['GET'])]
-    public function show(Credential $credential, CredentialAccessPolicy $accessPolicy): Response
+    public function show(Credential $credential, CredentialAccessPolicy $accessPolicy, CredentialManager $credentials): Response
     {
         $this->denyAccessUnlessGranted('CREDENTIAL_VIEW', $credential);
-        $user = $this->getAuthenticatedUser();
-        $canRevealPassword = $accessPolicy->canRevealPassword($user, $credential);
-        $decryptedPassword = $canRevealPassword
-            ? $this->credentialManager->decryptPassword($credential)
-            : '';
 
         return $this->render('credential/show.html.twig', [
             'credential' => $credential,
-            'decryptedPassword' => $decryptedPassword,
-            'canRevealPassword' => $canRevealPassword,
+            'note' => $credentials->readNote($credential),
+            'canRevealPassword' => $accessPolicy->canRevealPassword($this->getAuthenticatedUser(), $credential),
             'heading' => 'Mes acces',
         ]);
+    }
+
+    /** The password leaves the server only here, when the person asks to see or copy it. */
+    #[Route('/app/credential/{id}/reveal', name: 'credential_reveal', methods: ['POST'])]
+    public function reveal(
+        Request $request,
+        Credential $credential,
+        CredentialAccessPolicy $accessPolicy,
+        TranslatorInterface $translator,
+    ): JsonResponse {
+        $password = '';
+        $error = null;
+
+        if (!$this->isCsrfTokenValid('credential_reveal', (string) $request->headers->get('X-CSRF-TOKEN'))) {
+            $error = 'vault.session_expired';
+        } elseif (
+            !$this->isGranted('CREDENTIAL_VIEW', $credential)
+            || !$accessPolicy->canRevealPassword($this->getAuthenticatedUser(), $credential)
+        ) {
+            $error = 'vault.reveal_denied';
+        } else {
+            $password = $this->credentialManager->decryptPassword($credential);
+        }
+
+        $response = match (true) {
+            $error !== null => $this->json(['error' => $translator->trans($error)], Response::HTTP_FORBIDDEN),
+            $password === '' => $this->json(['error' => $translator->trans('vault.unreadable')], Response::HTTP_UNPROCESSABLE_ENTITY),
+            default => $this->json(['password' => $password]),
+        };
+        $response->headers->set('Cache-Control', 'no-store, private');
+
+        return $response;
     }
 
     #[Route('/app/credential/{id}/edit', name: 'credential_edit', methods: ['GET', 'POST'])]
@@ -238,16 +281,59 @@ final class CredentialPageController extends AbstractController
             $credential->setPassword($passwordToUse);
             $this->credentialManager->update($credential, $decryptedPassword, $originalEncryptedPassword);
 
-            $this->addFlash('success', 'Identifiant mis a jour avec succes.');
+            $this->addFlash('success', 'vault.flash.updated');
 
-            return $this->redirectToRoute('app_credential');
+            return $this->redirectToRoute('credential_show', ['id' => $credential->getId()]);
         }
 
         return $this->render('credential/edit.html.twig', [
             'form' => $form,
             'heading' => 'Mes acces',
             'credential' => $credential,
+            'usernames' => $this->knownUsernames($credential->getUser()),
         ]);
+    }
+
+    /** Step by step: a new password, the website, then here. */
+    #[Route('/app/credential/{id}/change-password', name: 'credential_change_password', methods: ['GET', 'POST'])]
+    public function changePassword(Request $request, Credential $credential): Response
+    {
+        $this->denyAccessUnlessGranted('CREDENTIAL_EDIT', $credential);
+
+        $backUrl = $request->query->get('from') === 'check'
+            ? $this->generateUrl('app_security_checker')
+            : $this->generateUrl('credential_show', ['id' => $credential->getId()]);
+        $encryptedPassword = (string) $credential->getPassword();
+        $currentPassword = $this->credentialManager->decryptPassword($credential);
+
+        $form = $this->createFormBuilder()
+            ->add('password', PasswordType::class, ['constraints' => [new NotBlank(message: 'credential.form.password.required')]])
+            ->getForm();
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $credential->setPassword((string) $form->get('password')->getData());
+            $this->credentialManager->update($credential, $currentPassword, $encryptedPassword);
+            $this->addFlash('success', 'vault.flash.password_changed');
+
+            return $this->redirect($backUrl);
+        }
+
+        return $this->render('credential/change_password.html.twig', [
+            'form' => $form,
+            'credential' => $credential,
+            'hasOldPassword' => $currentPassword !== '',
+            'backUrl' => $backUrl,
+        ]);
+    }
+
+    /** @return list<string> the person's email, then the usernames they use most */
+    private function knownUsernames(User $user): array
+    {
+        $uses = array_count_values(array_column($this->credentialRepository->findIdentityPairsByUser($user), 'username'));
+        arsort($uses);
+
+        return array_slice(array_values(array_unique([(string) $user->getEmail(), ...array_map('strval', array_keys($uses))])), 0, 12);
     }
 
     #[Route('/app/credential/{id}/login-url', name: 'credential_login_url', methods: ['POST'])]
@@ -285,7 +371,7 @@ final class CredentialPageController extends AbstractController
                 $this->entityManager->flush();
             }
 
-            $this->addFlash('success', 'Identifiant supprime avec succes.');
+            $this->addFlash('success', 'vault.flash.deleted');
         }
 
         return $this->redirectToRoute('app_credential');
@@ -311,7 +397,7 @@ final class CredentialPageController extends AbstractController
             $credential->setUpdatedAtValue();
             $this->entityManager->flush();
             if (!$this->isAjaxRequest($request)) {
-                $this->addFlash('success', 'Identifiant epingle.');
+                $this->addFlash('success', 'vault.flash.pinned');
             }
         }
 
@@ -344,7 +430,7 @@ final class CredentialPageController extends AbstractController
             $this->credentialRepository->compactPinPositionsForUser($user);
             $this->entityManager->flush();
             if (!$this->isAjaxRequest($request)) {
-                $this->addFlash('success', 'Identifiant retire des epingles.');
+                $this->addFlash('success', 'vault.flash.unpinned');
             }
         }
 
@@ -465,6 +551,7 @@ final class CredentialPageController extends AbstractController
 
             return $this->render('credential/import_results.html.twig', [
                 'result' => $result,
+                'credentialCount' => $existingCredentialCount + $result['imported'],
             ]);
         }
 
@@ -500,18 +587,8 @@ final class CredentialPageController extends AbstractController
         ]);
     }
 
-    #[Route('/app/credential/{id}/details/modal', name: 'credential_details_modal', methods: ['GET'])]
-    public function detailsModal(Credential $credential): Response
-    {
-        $this->denyAccessUnlessGranted('CREDENTIAL_EDIT', $credential);
-
-        return $this->render('credential/_details_modal.html.twig', [
-            'credential' => $credential,
-        ]);
-    }
-
     #[Route('/app/credential/{id}/details', name: 'credential_details_update', methods: ['POST'])]
-    public function detailsUpdate(Request $request, Credential $credential, EntityManagerInterface $entityManager): JsonResponse
+    public function detailsUpdate(Request $request, Credential $credential, CredentialManager $credentials, TranslatorInterface $translator): JsonResponse
     {
         try {
             $this->denyAccessUnlessGranted('CREDENTIAL_EDIT', $credential);
@@ -519,15 +596,17 @@ final class CredentialPageController extends AbstractController
             return $this->json(['success' => false, 'message' => 'Acces refuse'], 403);
         }
 
+        if (!$this->isCsrfTokenValid('credential_details'.$credential->getId(), (string) $request->request->get('_token'))) {
+            return $this->json(['success' => false, 'message' => $translator->trans('vault.session_expired')], 403);
+        }
+
         $details = trim((string) $request->request->get('details', ''));
 
-        $credential->setDetails($details === '' ? null : $details);
-        $credential->setUpdatedAtValue();
-        $entityManager->flush();
+        $credentials->updateNote($credential, $details === '' ? null : $details);
 
         return $this->json([
             'success' => true,
-            'details' => $credential->getDetails(),
+            'details' => $details === '' ? null : $details,
         ]);
     }
 }

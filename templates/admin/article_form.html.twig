@@ -2,6 +2,10 @@
 
 {% block title %}{{ article.id ? 'Éditer l\'article' : 'Nouvel article' }}{% endblock %}
 
+{% block javascripts %}
+  {{ parent() }}
+  <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+{% endblock %}
 
 {% block body %}
 <style>

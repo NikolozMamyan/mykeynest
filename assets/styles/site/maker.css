@@ -1,0 +1,140 @@
+/* ===== The password maker: one big line that turns, then what to do with it ===== */
+.maker {
+  display: grid;
+  gap: 24px;
+  max-width: 900px;
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid var(--mk-edge);
+  border-radius: 32px;
+  background: var(--mk-card);
+  box-shadow: inset 0 1px 0 var(--mk-lit), var(--mk-lift);
+}
+
+.maker__output {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  min-height: 2.6em;
+  color: var(--mk-ink);
+  font-family: var(--mk-mono);
+  font-size: clamp(22px, 4vw, 40px);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.maker__output .is-digit { color: #b36b00; }
+.maker__output .is-symbol { color: var(--mk-green); }
+[data-theme="dark"] .maker__output .is-digit { color: #f5cf78; }
+
+.maker__meter {
+  --tone: var(--mk-brick-fill);
+  display: grid;
+  gap: 10px;
+  color: var(--mk-ink-2);
+  font-size: 16px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.maker__meter > i {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--mk-line-strong) 26%, transparent);
+}
+
+.maker__meter > i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tone);
+  transform: translateX(calc(var(--part, 0) * 100% - 100%));
+  transition: transform .5s var(--mk-ease), background-color .3s ease;
+}
+
+.maker__meter[data-level="1"] { --tone: var(--mk-honey); }
+.maker__meter:is([data-level="2"], [data-level="3"]) { --tone: #1f9d6f; }
+
+.maker__acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.maker__acts .mk-btn {
+  flex: 0 1 200px;
+}
+
+/* « Copier » gives way to « Copié » without moving. */
+.maker__copy {
+  display: grid;
+}
+
+.maker__copy > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: inherit;
+  transition: opacity .15s ease, transform .35s var(--mk-spring);
+}
+
+.maker__copy > b,
+.maker__copy.is-done > span {
+  opacity: 0;
+  transform: scale(.7);
+}
+
+.maker__copy.is-done > b {
+  opacity: 1;
+  transform: none;
+}
+
+.maker__copy.is-done .draw {
+  animation: mk-draw .35s ease .08s backwards;
+}
+
+.maker__set {
+  display: grid;
+  gap: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--mk-edge);
+}
+
+.maker__length {
+  display: grid;
+  gap: 14px;
+  color: var(--mk-ink);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.maker__length span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.maker__length output {
+  color: var(--mk-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.maker__kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  border: 0;
+}
+
+.maker__kinds legend {
+  margin-bottom: 14px;
+  color: var(--mk-ink);
+  font-size: 16px;
+  font-weight: 650;
+}

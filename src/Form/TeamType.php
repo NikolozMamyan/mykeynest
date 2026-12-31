@@ -23,8 +23,8 @@ class TeamType extends AbstractType
 
         $builder
             ->add('name', TextType::class, [
-                'label' => 'teams.form.name_label',
-                'constraints' => [new Assert\NotBlank(), new Assert\Length(max: 180)],
+                'label' => 'team.form.name',
+                'constraints' => [new Assert\NotBlank(message: 'team.form.name_missing'), new Assert\Length(max: 180)],
                 'attr' => ['maxlength' => 180],
             ])
             ->add('members', CollectionType::class, [
@@ -40,7 +40,7 @@ class TeamType extends AbstractType
             $builder->add('credentials', EntityType::class, [
                 'class'        => Credential::class,
                 'choice_label' => 'name',
-                'label'        => 'teams.form.credentials_label',
+                'label'        => 'team.form.passwords',
                 'multiple'     => true,
                 'expanded'     => true, // cases à cocher
                 'required'     => false,
@@ -54,11 +54,12 @@ class TeamType extends AbstractType
                 },
             ])
             ->add('canRevealPassword', CheckboxType::class, [
-                'label' => 'credential_access.reveal_label',
-                'help' => 'credential_access.reveal_help',
+                'label' => 'team.access.reveal',
                 'mapped' => false,
                 'required' => false,
                 'data' => false,
+                // The page offers two choices, and "0" means that the password stays hidden.
+                'false_values' => [null, '0'],
             ]);
         }
     }

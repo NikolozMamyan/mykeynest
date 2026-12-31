@@ -1,17 +1,56 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ 'share_validity.manage'|trans }} · MYKEYNEST{% endblock %}
-{% block body_class %}share-validity-manage-page{% endblock %}
-{% block breadcrumb %}{% endblock %}
-{% block page_styles %}<link rel="stylesheet" href="{{ asset('styles/pages/share-validity.css') }}">{% endblock %}
+
+{% block title %}{{ 'share.edit.title'|trans({'%name%': share.credential.name}) }} | MYKEYNEST{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/pages/share-form.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/pages/shares.css') }}">
+{% endblock %}
+
 {% block body %}
-<section class="share-validity-page">
-    <a class="sv-back" href="{{ path('shared_access_index') }}">← {{ 'share_validity.back'|trans }}</a>
-    <header><span class="sv-eyebrow">{{ 'share_validity.eyebrow'|trans }}</span><h1>{{ 'share_validity.manage'|trans }}</h1><p>{{ share.credential.name }} · {{ share.guest.email }}</p></header>
-    <div class="sv-state {{ share.expired ? 'is-expired' : '' }}"><strong>{{ (share.expired ? 'share_validity.expired' : share.expiresAt ? 'share_validity.until' : 'share_validity.unlimited')|trans }}{% if share.expiresAt %} {{ share.expiresAt|date('d/m/Y H:i', 'Europe/Paris') }}{% endif %}</strong>{% if share.extensionRequestedAt %}<p>{{ 'share_validity.request_received'|trans }}</p>{% endif %}</div>
-    {% for message in app.flashes('success') %}<p class="sv-success" role="status">{{ message|trans }}</p>{% endfor %}
-    {% if error %}<p class="sv-error" role="alert">{{ error|trans }}</p>{% endif %}
-    {% set currentEnd = share.expiresAt ? share.expiresAt|date('Y-m-d', 'Europe/Paris') ~ 'T' ~ share.expiresAt|date('H:i', 'Europe/Paris') : '' %}
-    <form method="post"><input type="hidden" name="_token" value="{{ csrf_token('share_validity_' ~ share.id) }}">{% include 'shared_access/_validity_field.html.twig' with {validityValue: currentEnd} %}<button class="sv-button sv-primary" type="submit">{{ 'share_validity.save'|trans }}</button></form>
-    <div class="sv-secondary-actions"><a href="{{ path('shared_access_index') }}" class="sv-button">{{ 'share_validity.leave_expiring'|trans }}</a><form id="revoke-share" method="post" action="{{ path('shared_access_revoke', {id: share.id}) }}" onsubmit="return confirm('{{ 'share_validity.revoke_confirm'|trans|e('js') }}');"><input type="hidden" name="_token" value="{{ csrf_token('revoke' ~ share.id) }}"><button type="submit" class="sv-button sv-danger">{{ 'share_validity.revoke'|trans }}</button></form></div>
-</section>
+{% set names = {'%email%': share.guest.email, '%name%': share.credential.name} %}
+{% set end = share.expiresAt ? share.expiresAt|date('common.date_time'|trans, 'Europe/Paris') : '' %}
+<div class="mk-page mk-page--narrow shares" data-cell-of="{{ share.credential.id }}">
+  <header class="share-edit__head">
+    {% include 'components/mk/_cell.html.twig' with {name: share.credential.name, domain: share.credential.domain, size: 'l'} only %}
+    <div>
+      <h1 class="mk-title">{{ 'share.edit.title'|trans(names) }}</h1>
+      <p class="mk-lead">{{ 'share.edit.lead'|trans(names|merge({'%date%': share.createdAt|date('common.date'|trans)})) }}</p>
+    </div>
+    {% if share.expired %}
+      <span class="mk-tag mk-tag--bad">{{ 'share.edit.state_ended'|trans({'%date%': end}) }}</span>
+    {% elseif share.expiresAt %}
+      <span class="mk-tag mk-tag--good">{{ 'share.edit.state_until'|trans({'%date%': end}) }}</span>
+    {% else %}
+      <span class="mk-tag mk-tag--good">{{ 'share.edit.state_none'|trans }}</span>
+    {% endif %}
+  </header>
+
+  {% if share.extensionRequestedAt %}
+    <div class="mk-note mk-note--warn">
+      <i class="far fa-clock" aria-hidden="true"></i>
+      <p class="mk-note__text"><strong>{{ 'share.edit.asks_title'|trans(names) }}</strong><br>{{ (share.expired ? 'share.edit.ended_text' : 'share.edit.asks_text')|trans }}</p>
+    </div>
+  {% elseif share.expired %}
+    <p class="mk-text">{{ 'share.edit.ended_text'|trans }}</p>
+  {% endif %}
+
+  <form method="post" data-turbo="true" class="mk-panel mk-panel--pad share-edit__form">
+    <input type="hidden" name="_token" value="{{ csrf_token('share_validity_' ~ share.id) }}">
+    {% if error %}<p class="mk-error" role="alert">{{ error|trans }}</p>{% endif %}
+    {% include 'shared_access/_share_options.html.twig' with {idPrefix: 'share', canReveal: share.canRevealPassword, expiresAt: share.expiresAt} only %}
+    <div class="mk-dialog__foot">
+      <a class="mk-btn mk-btn--quiet" href="{{ path('shared_access_index', {view: 'given'}) }}">{{ 'common.cancel'|trans }}</a>
+      <button type="submit" class="mk-btn">{{ 'share.edit.save'|trans }}</button>
+    </div>
+  </form>
+
+  <section class="share-edit__remove" aria-labelledby="share-remove">
+    <div>
+      <h2 class="mk-h2" id="share-remove">{{ 'share.edit.remove_title'|trans }}</h2>
+      <p class="mk-text">{{ (share.canRevealPassword ? 'share.remove.text_seen' : 'share.remove.text')|trans(names) }}</p>
+    </div>
+    {% include 'shared_access/_remove.html.twig' with {share: share, label: 'share.remove.action'} only %}
+  </section>
+</div>
 {% endblock %}

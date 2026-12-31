@@ -1,0 +1,82 @@
+/* ===== The three steps that put the extension in a browser ===== */
+.extension-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  list-style: none;
+}
+
+.extension-steps li {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  padding: 12px 12px 22px;
+}
+
+.extension-steps li > div {
+  padding-inline: 10px;
+}
+
+.extension-steps strong {
+  font-size: 15.5px;
+}
+
+.extension-steps p {
+  margin-top: 3px;
+  color: var(--mk-ink-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.extension-step__scene {
+  display: block;
+  width: 100%;
+  height: 128px;
+  padding: 14px 0;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--mk-green) 9%, var(--mk-surface-2));
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.extension-step__scene .e-window { fill: var(--mk-surface); stroke: var(--mk-line-strong); stroke-width: 2; }
+.extension-step__scene .e-bar { fill: color-mix(in srgb, var(--mk-line-strong) 34%, var(--mk-surface)); }
+.extension-step__scene * { transform-box: fill-box; transform-origin: center; }
+.e-socket { fill: var(--mk-surface); stroke: var(--mk-line-strong); stroke-width: 1.6; stroke-dasharray: 2.5 3; }
+.e-piece { fill: var(--mk-green); animation: step-drop 4.5s var(--mk-ease) infinite; }
+.e-cell { fill: color-mix(in srgb, var(--mk-green) 26%, var(--mk-surface)); stroke: var(--mk-green); stroke-width: 2.2; }
+.e-cell.is-right { fill: var(--mk-green); }
+.e-link { stroke: var(--mk-green); stroke-width: 3.2; stroke-dasharray: 1; animation: step-draw 4.5s ease infinite; }
+.e-field { fill: var(--mk-surface); stroke: var(--mk-line-strong); stroke-width: 1.6; }
+.e-typed { stroke: var(--mk-green); stroke-width: 4; stroke-dasharray: 1; animation: step-draw 4.5s ease infinite; }
+.e-typed.is-late { animation-delay: .35s; }
+
+@keyframes step-drop {
+  0%, 12% { transform: none; }
+  34%, 88% { transform: translate(45px, -38px) scale(.36); }
+  100% { transform: none; }
+}
+
+@keyframes step-draw {
+  0%, 14% { stroke-dashoffset: 1; }
+  34%, 88% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1; }
+}
+
+@media (max-width: 960px) {
+  .extension-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .extension-steps li {
+    grid-template-columns: 116px minmax(0, 1fr);
+    align-items: center;
+    padding: 10px;
+  }
+
+  .extension-step__scene {
+    height: 84px;
+    padding: 8px 0;
+  }
+}

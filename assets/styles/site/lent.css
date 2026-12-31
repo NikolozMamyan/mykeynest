@@ -1,0 +1,136 @@
+/* ===== What was lent to a guest: the cells pass one after the other under the dial ===== */
+.wheel {
+  position: absolute;
+  top: calc(-1 * var(--hang));
+  left: 50%;
+}
+
+.wheel__cell {
+  --cell: calc(var(--pitch) * .72);
+  position: absolute;
+  z-index: 0;
+  display: grid;
+  width: var(--cell);
+  height: calc(var(--cell) * 1.1547);
+  padding: 0;
+  border: 0;
+  background: none;
+  translate: calc(-50% + (var(--i) - var(--at, 0)) * var(--pitch)) -50%;
+  cursor: pointer;
+  transition: translate .6s cubic-bezier(.3, 1.24, .5, 1), transform .3s var(--mk-spring);
+}
+
+i.wheel__cell { cursor: auto; }
+.wheel__cell .mk-cell { --cell: inherit; width: 100%; height: 100%; font-size: calc(var(--pitch) * .3); }
+.wheel__cell:is([aria-selected="true"], i) { z-index: 3; }
+.wheel__cell:not([aria-selected="true"], i):hover { transform: translateY(-7px); }
+.wheel__cell:focus-visible { outline: 3px solid #8ff0c4; outline-offset: 5px; border-radius: 26px; }
+.wheel__cell.is-over .mk-cell { filter: grayscale(1) opacity(.6); }
+
+/* The card is in front of the cells that wait for their turn. */
+.door[data-controller~="lent"] .door__card { z-index: 1; }
+.door[data-controller~="lent"] .dial__lit { stroke: #e9ab2c; }
+
+/* The time that is left */
+.lent__end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin-top: 16px;
+  color: var(--mk-ink-2);
+  font-size: 14.5px;
+  text-align: center;
+}
+
+.lent__end:empty { display: none; }
+.lent__more { color: var(--mk-green); font-weight: 650; text-underline-offset: 3px; }
+
+.lent__words {
+  margin-top: 22px;
+  border-radius: 20px;
+  background: var(--mk-surface-2);
+}
+
+.lent__words > div { padding: 13px 10px 13px 18px; }
+.lent__words > div + div { border-top: 1px solid var(--mk-line); }
+.lent__words dt { color: var(--mk-ink-3); font-size: 13.5px; line-height: 1.3; }
+.lent__words dd { display: flex; align-items: center; gap: 4px; min-height: 36px; margin: 0; }
+
+.lent__word {
+  flex: 1;
+  min-width: 0;
+  color: var(--mk-ink);
+  font-size: 16.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.lent__dots { overflow: hidden; letter-spacing: .06em; white-space: nowrap; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lent__secret { animation: lent-read .5s var(--mk-ease); }
+  .lent[data-way="1"] { --from: 26px; animation: lent-in .4s var(--mk-ease); }
+  .lent[data-way="-1"] { --from: -26px; animation: lent-in .4s var(--mk-ease); }
+}
+
+@keyframes lent-read { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -4px 0 0); } }
+@keyframes lent-in { from { opacity: 0; transform: translateX(var(--from)); } }
+
+.lent__kept {
+  display: flex;
+  gap: 10px;
+  padding: 5px 8px 4px 0;
+  color: var(--mk-ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.lent__kept .mk-i { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; color: var(--mk-green); }
+
+/* "Copy" gives way to "Copied" */
+.lent__copy { display: grid; flex-shrink: 0; }
+.lent__copy > * { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 7px; font-weight: inherit; transition: opacity .15s ease, transform .35s var(--mk-spring); }
+.lent__copy .mk-i { width: 16px; height: 16px; }
+.lent__copy > b,
+.lent__copy.is-done > span { opacity: 0; transform: scale(.7); }
+.lent__copy.is-done > b { opacity: 1; transform: none; }
+.lent__copy.is-done .draw { animation: mk-draw .35s ease .08s backwards; }
+
+.door__look .mk-i { grid-area: 1 / 1; width: 20px; height: 20px; }
+.door__look:not(.is-shown) .mk-i--eyeoff,
+.door__look.is-shown .mk-i--eye { display: none; }
+
+.lent__ended { margin-top: 20px; padding: 16px 18px; border-radius: 18px; background: var(--mk-surface-2); color: var(--mk-ink-2); font-size: 15px; line-height: 1.5; text-align: center; }
+.lent__ended strong { color: var(--mk-ink); font-size: 16.5px; font-weight: 700; }
+.lent:focus-visible { outline: 3px solid var(--mk-green); outline-offset: 8px; border-radius: 12px; }
+.lent[hidden] { display: none; }
+.door__words > .lent { margin-top: 0; }
+
+/* One before, one after: on each side of the name */
+.lent__turn {
+  position: absolute;
+  inset: 44px 14px auto;
+  display: flex;
+  justify-content: space-between;
+  height: 0;
+  margin: 0 !important;
+}
+
+.lent__turn button:first-child .mk-i { rotate: 90deg; }
+.lent__turn button:last-child .mk-i { rotate: -90deg; }
+.lent .door__title { padding-inline: 40px; overflow-wrap: anywhere; }
+
+.lent__pick { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.lent__pick label { flex-shrink: 0; color: var(--mk-ink-2); font-size: 15px; }
+.lent__pick .mk-input { width: auto; max-width: 100%; }
+
+@media (max-width: 620px) {
+  .lent__turn { inset: 34px 8px auto; }
+  .lent__words > div { padding-left: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel__cell { transition: none; }
+}

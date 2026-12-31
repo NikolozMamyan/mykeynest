@@ -1,0 +1,167 @@
+.generator__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  align-items: start;
+  gap: 32px 40px;
+}
+
+.generator__main,
+.generator__aside {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+}
+
+/* Nothing set aside yet: the main column takes the room. */
+.generator__columns:not(:has(.generator__aside > section:not([hidden]))) {
+  grid-template-columns: minmax(0, 720px);
+}
+
+.generator__columns:not(:has(.generator__aside > section:not([hidden]))) .generator__aside {
+  display: none;
+}
+
+/* ===== The password ===== */
+.generator-result {
+  display: grid;
+  gap: 14px;
+  padding: 34px 32px 30px;
+}
+
+.generator-result__password {
+  min-height: 1.35em;
+  color: #fff;
+  font-family: var(--mk-mono);
+  font-size: clamp(22px, 3.1vw, 31px);
+  font-weight: 600;
+  letter-spacing: .01em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.generator-result__password .is-digit {
+  color: #ffd27a;
+}
+
+.generator-result__password .is-symbol {
+  color: #7fe0b5;
+}
+
+.generator-result__strength {
+  color: #c3dacf;
+  font-size: 14.5px;
+}
+
+.generator-result .mk-actions {
+  margin-top: 6px;
+}
+
+/* ===== Settings ===== */
+.generator-presets {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.generator-presets legend {
+  margin-bottom: 10px;
+}
+
+.generator-custom {
+  display: grid;
+  gap: 22px;
+  padding: 4px 18px 22px;
+}
+
+.generator-length {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  color: var(--mk-ink);
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.generator-length output {
+  font-variant-numeric: tabular-nums;
+}
+
+.generator-length input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 28px;
+  accent-color: var(--mk-fill);
+  cursor: pointer;
+}
+
+.generator-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+
+.generator-kinds label:last-child {
+  grid-column: 1 / -1;
+}
+
+.generator-keep {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+}
+
+/* ===== Set aside, latest suggestions ===== */
+.generator__aside .mk-list {
+  margin-top: 12px;
+}
+
+.mk-row.generator-row {
+  gap: 6px;
+  padding: 6px 6px 6px 14px;
+}
+
+.generator-row .mk-row__actions {
+  gap: 0;
+}
+
+.generator-row__password {
+  overflow: hidden;
+  color: var(--mk-ink);
+  font-family: var(--mk-mono);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.generator-recent__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.generator-recent__head .mk-link {
+  font-size: 14px;
+}
+
+@media (max-width: 1240px) {
+  .generator__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* From 769 px, the menu takes its share of the width. */
+@media (max-width: 720px), (min-width: 769px) and (max-width: 940px) {
+  .generator-presets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .generator-result {
+    padding: 26px 20px 22px;
+  }
+
+  .generator-result .mk-btn,
+  .generator-keep .mk-btn {
+    flex: 1 1 auto;
+  }
+}

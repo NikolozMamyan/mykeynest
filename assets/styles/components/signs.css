@@ -1,0 +1,243 @@
+/* ===== Small scenes: a thread, a light that runs along it, a cell that wakes up.
+   What is written first is the end of the story, so that it also reads without motion. ===== */
+.sign {
+  --loop: 7.6s;
+  overflow: hidden;
+  border-radius: 34px;
+}
+
+.sign__art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sign__art :is(.sign__cell, .sign__heart, .sign__press, .sign__shackle, .sign__letter, .sign__flap, .sign__ring) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ----- Devices ----- */
+.sign__device rect { fill: #06120d; stroke: rgba(190, 245, 219, .34); stroke-width: 2; }
+.sign__device .sign__glass { fill: #12342a; stroke: none; }
+.sign__foot { fill: #24473a; }
+.sign__device .sign__eye { fill: #06120d; stroke: none; }
+.sign__device--far rect { stroke: rgba(190, 245, 219, .5); stroke-dasharray: 8 7; }
+
+/* ----- Cells ----- */
+.sign__cell path { fill: var(--tone); stroke: var(--tone); stroke-width: 4; stroke-linejoin: round; }
+.sign__cell use { fill: var(--glyph, #fff); }
+.sign__empty { fill: none; stroke: rgba(169, 205, 188, .4); stroke-width: 2; stroke-dasharray: 7 6; stroke-linejoin: round; }
+.sign__comb { fill: #1b7d5c; stroke: #46c792; stroke-width: 5; stroke-linejoin: round; }
+.sign__heart .mkn-dotmark { --mark: #eafff5; }
+
+/* ----- Threads ----- */
+.sign__threads { fill: none; stroke: rgba(242, 182, 61, .5); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }
+.sign__lights { fill: none; stroke: #ffd980; stroke-width: 5; filter: drop-shadow(0 0 7px #f2b63d); }
+.sign__lights path { stroke-dasharray: .22 2; stroke-dashoffset: .24; }
+.sign__lights .sign__run { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+
+/* ----- The letter and its button ----- */
+.sign__back { fill: #125640; }
+.sign__flap { fill: #176a50; transform-origin: 50% 100% !important; }
+.sign__front { fill: #27946d; }
+.sign__shut { fill: #1f7f5f; transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
+.sign__letter rect { fill: #fff; }
+.sign__letter .mkn-dotmark { --mark: #087f5b; }
+.sign__letter text { fill: #10291f; text-anchor: middle; }
+.sign__lines { fill: none; stroke: #ccdad2; stroke-width: 7; stroke-linecap: round; }
+.sign__press rect { fill: #f2b63d; }
+.sign__press text { fill: #3a2600; }
+.sign__tap circle { fill: rgba(255, 255, 255, .82); stroke: #10291f; stroke-width: 2; stroke-opacity: .3; }
+.sign__tap .sign__ring { fill: none; stroke: #fff; stroke-width: 3; stroke-opacity: 1; opacity: 0; }
+
+/* ----- The lock ----- */
+.sign__lock :is(.sign__shackle, .sign__hole) { fill: none; stroke: #eafff5; stroke-width: 5; stroke-linecap: round; }
+.sign__lock rect { fill: #eafff5; }
+.sign__lock .sign__hole { stroke: #1b7d5c; stroke-width: 4.5; }
+.sign__shackle { transform-origin: 0 100% !important; transform: translateY(-5px) rotate(-26deg); }
+
+/* ===== Played without end ===== */
+@media (prefers-reduced-motion: no-preference) {
+  [data-state="loop"] .is-new { animation: sign-new var(--loop) infinite; }
+  [data-state="loop"] .is-late { animation: sign-late var(--loop) infinite; }
+  [data-state="loop"] .sign__heart { animation: sign-heart var(--loop) infinite; }
+  [data-state="loop"] .sign__up { animation: sign-up var(--loop) infinite; }
+  [data-state="loop"] .sign__down { animation: sign-down var(--loop) infinite; }
+  [data-state="loop"] .sign__run { animation: sign-run var(--loop) infinite; }
+  [data-state="loop"] .sign__letter { animation: sign-letter var(--loop) infinite; }
+  [data-state="loop"] .sign__flap { animation: sign-flap var(--loop) infinite; }
+  [data-state="loop"] .sign__shut { animation: sign-shut var(--loop) infinite; }
+  [data-state="loop"] .sign__press { animation: sign-press var(--loop) infinite; }
+  [data-state="loop"] .sign__tap { animation: sign-tap var(--loop) infinite; }
+  [data-state="loop"] .sign__ring { animation: sign-ring var(--loop) infinite; }
+  [data-state="loop"] .sign__shackle { animation: sign-shackle var(--loop) infinite; }
+  [data-state="loop"] .sign__safe .sign__comb { animation: sign-safe var(--loop) infinite; }
+  [data-state="loop"] .is-asleep { animation: sign-wakes var(--loop) infinite; }
+  [data-state="loop"] .is-asleep:nth-of-type(2n) { animation-name: sign-wakes-later; }
+}
+
+@keyframes sign-new {
+  0%, 9% { opacity: 0; transform: scale(.2) rotate(-30deg); animation-timing-function: var(--mk-spring); }
+  19%, 95% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+
+@keyframes sign-late {
+  0%, 57% { opacity: 0; transform: scale(.2) rotate(-30deg); animation-timing-function: var(--mk-spring); }
+  67%, 95% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+
+@keyframes sign-heart {
+  0%, 35%, 52%, 100% { transform: none; }
+  41% { transform: scale(1.13); }
+}
+
+@keyframes sign-up {
+  0%, 21% { stroke-dashoffset: .24; }
+  38%, 100% { stroke-dashoffset: -1.02; }
+}
+
+@keyframes sign-down {
+  0%, 41% { stroke-dashoffset: .24; }
+  59%, 100% { stroke-dashoffset: -1.02; }
+}
+
+@keyframes sign-run {
+  0%, 48% { stroke-dashoffset: 1; opacity: 1; }
+  60%, 94% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes sign-press {
+  0%, 41%, 49%, 100% { transform: none; }
+  45% { transform: scale(.93); }
+}
+
+@keyframes sign-tap {
+  0%, 26% { opacity: 0; translate: 60px 110px; animation-timing-function: var(--mk-ease); }
+  40%, 52% { opacity: 1; translate: 0 0; }
+  62%, 100% { opacity: 0; translate: 26px 60px; }
+}
+
+@keyframes sign-ring {
+  0%, 44% { opacity: 0; transform: scale(.6); }
+  45% { opacity: 1; }
+  55%, 100% { opacity: 0; transform: scale(2.6); }
+}
+
+@keyframes sign-shackle {
+  0%, 60% { transform: none; animation-timing-function: var(--mk-spring); }
+  68%, 95% { transform: translateY(-5px) rotate(-26deg); }
+  100% { transform: none; }
+}
+
+@keyframes sign-safe {
+  0%, 60% { fill: #1b3a2f; stroke: #57766a; }
+  66%, 95% { fill: #1b7d5c; stroke: #46c792; }
+  100% { fill: #1b3a2f; stroke: #57766a; }
+}
+
+@keyframes sign-wakes {
+  0%, 64% { opacity: 0; transform: scale(.3); animation-timing-function: var(--mk-spring); }
+  72%, 95% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+
+@keyframes sign-wakes-later {
+  0%, 67% { opacity: 0; transform: scale(.3); animation-timing-function: var(--mk-spring); }
+  75%, 95% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+
+@keyframes sign-flap {
+  0%, 8% { transform: scaleY(0); }
+  13%, 95% { transform: none; }
+  98%, 100% { transform: scaleY(0); }
+}
+
+@keyframes sign-shut {
+  0%, 4% { transform: none; }
+  8%, 97% { transform: scaleY(0); }
+  100% { transform: none; }
+}
+
+@keyframes sign-letter {
+  0%, 12% { transform: translateY(146px); animation-timing-function: var(--mk-ease); }
+  25%, 92% { transform: none; }
+  100% { transform: translateY(146px); }
+}
+
+[data-sign="approve"] .sign__letter { --from: translateY(-60px) scale(.8); }
+[data-state="loop"] [data-sign="approve"] .sign__letter,
+[data-sign="approve"][data-state="loop"] .sign__letter { animation-name: sign-notice; }
+
+@keyframes sign-notice {
+  0%, 6% { opacity: 0; transform: translateY(-70px) scale(.8); animation-timing-function: var(--mk-spring); }
+  17%, 95% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+
+/* ===== On a phone the two halves come one above the other, or close to each other when they share a card ===== */
+.sign__tall,
+.sign__snug { display: none; }
+
+@media (max-width: 620px) {
+  .sign { border-radius: 26px; }
+  .sign__art { font-size: 16px; }
+  .sign:not([data-sign="devices"]) .sign__art { width: 200%; overflow: visible; }
+  .sign[data-sign="mail"] { aspect-ratio: 400 / 590; }
+  .sign[data-sign="approve"] { aspect-ratio: 400 / 580; }
+  .sign__wide { display: none; }
+  .sign__tall { display: inline; }
+  [data-sign="mail"] .sign__near { transform: translate(0, -52px); }
+  [data-sign="mail"] .sign__far { transform: translate(-248px, 292px) scale(.75); }
+  [data-sign="approve"] .sign__near { transform: translate(0, -110px); }
+  [data-sign="approve"] .sign__far { transform: translate(-392px, 240px); }
+
+  .door .sign[data-sign] { aspect-ratio: 400 / 300; }
+  .door .sign__tall { display: none; }
+  .door .sign__snug { display: inline; }
+  .door [data-sign="mail"] .sign__near { transform: translate(-38px, 24px) scale(.62); }
+  .door [data-sign="mail"] .sign__far { transform: translate(-27px, 30px) scale(.56); }
+  .door [data-sign="approve"] .sign__near { transform: translate(-98px, -84px); }
+  .door [data-sign="approve"] .sign__far { transform: translate(5px, 32px) scale(.5); }
+}
+
+/* ===== Held still by the page that shows it: waiting, open, or shut for good ===== */
+[data-state]:not([data-state="loop"], [data-state="approved"]) .sign {
+  .sign__run { stroke-dashoffset: 1; }
+  .sign__shackle { transform: none; }
+  .sign__safe .sign__comb { fill: #1b3a2f; stroke: #57766a; }
+  .is-asleep { opacity: 0; transform: scale(.3); }
+  .sign__tap { opacity: 0; }
+}
+
+[data-state="approved"] .sign .sign__tap { opacity: 0; }
+
+.sign__run, .sign__comb { transition: stroke-dashoffset .7s var(--mk-ease), fill .4s ease .5s, stroke .4s ease .5s; }
+.sign__shackle { transition: transform .6s var(--mk-spring) .55s; }
+.is-asleep { transition: opacity .3s ease .8s, transform .6s var(--mk-spring) .8s; }
+
+[data-state="pending"] .sign__press { animation: sign-calls 2.4s ease-in-out infinite; }
+
+@keyframes sign-calls {
+  0%, 60%, 100% { transform: none; }
+  30% { transform: scale(1.07); }
+}
+
+[data-state]:is([data-state="rejected"], [data-state="expired"], [data-state="missing"]) .sign {
+  .sign__threads { opacity: .3; }
+  .sign__letter { opacity: .35; }
+}
+
+[data-state="rejected"] .sign .sign__safe .sign__comb { fill: #5a2419; stroke: #f0775b; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sign__press { animation: none !important; }
+  .sign :is(.sign__run, .sign__comb, .sign__shackle, .is-asleep) { transition: none; }
+}

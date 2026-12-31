@@ -1,0 +1,87 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'teams.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'teams.meta.description'|trans({'%team%': plan_price('team')}) }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/teams.css') }}">
+{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% set groups = {shop: ['shopify', 'stripe', 'mailchimp'], social: ['instagram', 'facebook', 'canva'], money: ['drive', 'paypal', 'ovh']} %}
+{% set crew = [
+  {who: 'lea', name: 'Léa', groups: ['shop', 'social', 'money']},
+  {who: 'karim', name: 'Karim', groups: ['shop', 'social']},
+  {who: 'ines', name: 'Inès', groups: ['social']},
+  {who: 'paul', name: 'Paul', groups: ['shop', 'money']}
+] %}
+{% set brands = groups|reduce((all, logos) => all|merge(logos), []) %}
+{% set seats = plan_minimum_people() %}
+{% include 'components/site/_brands.html.twig' with {names: brands} only %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% import _self as draw %}
+<main id="main-content">
+  <section class="wrap band opener" aria-labelledby="page-title">
+    <header class="site-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.teams.title'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'teams.title'|trans }}</h1>
+      <p class="site-lead">{{ 'teams.lead'|trans }}</p>
+    </header>
+
+    <div class="crew mk-forest" data-controller="crew" data-crew-texts-value="{{ {count: 'teams.crew.count'|trans, free: 'teams.crew.free'|trans, remove: 'teams.crew.remove'|trans, remove_who: 'teams.crew.remove_who'|trans, invite: 'teams.crew.invite'|trans, invite_who: 'teams.crew.invite_who'|trans, gone: 'teams.crew.gone'|trans, here: 'teams.crew.here'|trans}|json_encode }}" data-crew-people-value="{{ crew|json_encode }}">
+      <svg class="crew__threads" aria-hidden="true" data-crew-target="threads"></svg>
+      <div class="crew__groups">
+        {% for id, logos in groups %}
+          <div class="crew__group" data-crew-target="group" data-id="{{ id }}" data-count="{{ logos|length }}">
+            <b>{{ ('teams.crew.' ~ id)|trans }}</b>
+            <span>{% for logo in logos %}<i class="hex" data-brand="{{ logo }}"><svg aria-hidden="true"><use href="#b-{{ logo }}"/></svg></i>{% endfor %}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="crew__people">
+        {% for person in crew %}
+          {% set here = not loop.last %}
+          <div class="crew__place{{ here ? ' is-here' }}" data-crew-target="place" data-who="{{ here ? person.who }}">
+            <i class="crew__face" data-crew-target="face">{% if here %}<b class="hex">{% include 'components/site/_face.html.twig' with {who: person.who} only %}</b>{% endif %}</i>
+            <strong>{{ here ? person.name : 'teams.crew.free'|trans }}</strong>
+            <small>{{ here ? 'teams.crew.count'|trans({'%count%': person.groups|length * 3}) : '&nbsp;'|raw }}</small>
+            <button type="button" data-action="crew#press" aria-label="{{ (here ? 'teams.crew.remove_who' : 'teams.crew.invite_who')|trans({'%name%': person.name}) }}">{{ (here ? 'teams.crew.remove' : 'teams.crew.invite')|trans }}</button>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="crew__status" role="status" data-crew-target="status">{{ 'teams.crew.start'|trans }}</p>
+      <template data-crew-target="faces">{% for person in crew %}<b class="hex" data-who="{{ person.who }}">{% include 'components/site/_face.html.twig' with {who: person.who} only %}</b>{% endfor %}</template>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="gains-title">
+    <header class="site-head"><h2 class="site-h2" id="gains-title">{{ 'teams.gains.title'|trans }}</h2></header>
+    <ul class="facts facts--row">
+      {% for icon in ['team', 'refresh', 'gauge', 'puzzle', 'hourglass', 'globe'] %}<li><i class="mk-chip">{{ draw.icon(icon) }}</i><strong>{{ ('teams.gains.' ~ loop.index ~ '.t')|trans }}</strong><p>{{ ('teams.gains.' ~ loop.index ~ '.d')|trans }}</p></li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="night band" aria-labelledby="start-title">
+    <div class="wrap">
+      <header class="site-head"><h2 class="site-h2" id="start-title">{{ 'teams.start.title'|trans }}</h2></header>
+      {% include 'components/site/_path.html.twig' with {prefix: 'teams.start', count: 4, icons: ['import', 'team', 'mail', 'gauge']} only %}
+      <p class="path__more"><a class="site-link" href="{{ path('business_solution', l) }}">{{ 'teams.start.link'|trans }}</a></p>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="price-title">
+    <header class="site-head deal">
+      <h2 class="site-h2" id="price-title">{{ 'teams.price.title'|trans({'%amount%': plan_price('team', 10)}) }}</h2>
+      <p class="site-lead">{{ 'teams.price.lead'|trans({'%each%': plan_price('team'), '%count%': seats}) }}</p>
+      <div class="site-actions"><a class="mk-btn mk-btn--l" href="{{ path('site_pricing', l) }}">{{ 'teams.price.link'|trans }}</a></div>
+    </header>
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'teams.faq', count: 5, parameters: {'%count%': seats}} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['share', 'switch', 'plan']} only %}
+  {% include 'components/site/_final.html.twig' with {printed: brands, title: 'teams.final.title'|trans} only %}
+</main>
+{% endblock %}

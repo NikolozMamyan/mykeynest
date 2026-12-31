@@ -1,22 +1,20 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ 'teams.new.page_title'|trans }}{% endblock %}
-{% block body_class %}team-create-page{% endblock %}
+{% block title %}{{ 'team.new'|trans }} | MYKEYNEST{% endblock %}
 
 {% block page_styles %}
-    <link rel="stylesheet" href="{{ asset('styles/pages/team-create.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/pages/shares.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/pages/team.css') }}">
 {% endblock %}
 
 {% block body %}
-    <div class="team-create">
-        <header class="tc-heading">
-            <div>
-                <span class="tc-eyebrow"><span></span> {{ 'teams.wizard.eyebrow'|trans }}</span>
-                <h1>{{ 'teams.wizard.title'|trans }}</h1>
-                <p>{{ 'teams.wizard.subtitle'|trans }}</p>
-            </div>
-            <a href="{{ path('app_team_index') }}" class="tc-back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ 'teams.new.back'|trans }}</a>
-        </header>
-        {% include 'team/_form.html.twig' %}
+<div class="mk-page team">
+  <header class="mk-head">
+    <div>
+      <h1 class="mk-title">{{ 'team.new'|trans }}</h1>
+      <p class="mk-lead">{{ 'team.form.lead'|trans }}</p>
     </div>
+  </header>
+  {% include 'team/_form.html.twig' %}
+</div>
 {% endblock %}

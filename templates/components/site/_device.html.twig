@@ -1,0 +1,22 @@
+{# Adding MYKEYNEST to a phone or a computer, gesture by gesture, on a make-believe screen.
+   assets/controllers/site/install_controller.js plays it, styles/site/install.css draws it. Params: kind (ios, android or pc) #}
+{% trans_default_domain 'site' %}
+{% set mark %}{% include 'components/parts/_dot_mark.html.twig' with {extraClass: ''} only %}{% endset %}
+<div class="device mk-forest" data-install-target="scene" data-kind="{{ kind }}" data-step="1" aria-hidden="true">
+  <div class="device__room">
+    <div class="device__body">
+      <div class="device__home">{% for i in 1..14 %}<i></i>{% endfor %}<span class="device__app"><i>{{ mark }}</i><b>MYKEYNEST</b></span></div>
+      <div class="device__page">
+        <div class="device__site">{{ mark }}<u></u><u></u><b></b></div>
+        <div class="device__bar"><i class="device__back"></i><span>key-nest.com</span><i class="device__menu"><s></s><s></s><s></s><svg viewBox="0 0 24 24"><path d="M14 4.5H5.6A1.6 1.6 0 0 0 4 6.1v9.3A1.6 1.6 0 0 0 5.6 17h12.8a1.6 1.6 0 0 0 1.6-1.6V13M9 20.5h6M17 3.5v6.4M14.4 7.4 17 10l2.6-2.6"/></svg></i></div>
+      </div>
+      <div class="device__list">{% for i in 1..5 %}<p><i></i><u></u></p>{% endfor %}</div>
+      <div class="device__ask"><i>{{ mark }}</i><p><u></u><u></u></p><s></s><b></b></div>
+      <i class="device__eye"></i>
+    </div>
+    <i class="device__tap"></i>
+    {% for device in ['ios', 'android', 'pc'] %}{% for i in 1..3 %}
+      <p class="device__call" data-for="{{ device }}-{{ i }}">{% if device == 'ios' and i == 1 %}<svg viewBox="0 0 24 24"><path d="M12 15V3.6M8.2 7.2 12 3.4l3.8 3.8M8 10.6H6.4a1.4 1.4 0 0 0-1.4 1.4v7a1.4 1.4 0 0 0 1.4 1.4h11.2a1.4 1.4 0 0 0 1.4-1.4v-7a1.4 1.4 0 0 0-1.4-1.4H16"/></svg>{% elseif device == 'ios' and i == 2 %}<svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3.6"/><path d="M12 8.5v7M8.5 12h7"/></svg>{% elseif device == 'android' and i == 1 %}<svg viewBox="0 0 24 24"><path d="M12 5.5v.1M12 12v.1M12 18.5v.1"/></svg>{% elseif i == 1 or (device == 'android' and i == 2) %}<svg viewBox="0 0 24 24"><path d="M14 4.5H5.6A1.6 1.6 0 0 0 4 6.1v9.3A1.6 1.6 0 0 0 5.6 17h12.8a1.6 1.6 0 0 0 1.6-1.6V13M9 20.5h6M17 3.5v6.4M14.4 7.4 17 10l2.6-2.6"/></svg>{% endif %}<span>{{ ('install.' ~ device ~ '.call.' ~ i)|trans }}</span></p>
+    {% endfor %}{% endfor %}
+  </div>
+</div>

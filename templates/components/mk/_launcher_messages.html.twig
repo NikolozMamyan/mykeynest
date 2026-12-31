@@ -1,0 +1,5 @@
+{% set launcherMessages = {} %}
+{% for key in ['opening', 'opened', 'missing_title', 'missing_text', 'missing_action', 'unpaired_title', 'unpaired_text', 'unpaired_action', 'outdated_title', 'outdated_text', 'outdated_action', 'launch_error', 'extension_account_mismatch', 'credential_domain_mismatch', 'credential_access_denied', 'domain_excluded'] %}
+  {% set launcherMessages = launcherMessages|merge({(key): ('vault.launch.' ~ key)|trans}) %}
+{% endfor %}
+{{- launcherMessages|json_encode|raw -}}

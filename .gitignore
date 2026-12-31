@@ -29,6 +29,7 @@
 /node_modules/
 /public/build/
 /public/uploads/avatars
+/public/uploads/site-icons
 /public/uploads/chrome-extension-form-autofill-master.zip
 /public/uploads/blog/*
 !/public/uploads/blog/partager-acces-sans-mot-de-passe.webp

@@ -21,20 +21,20 @@ class NoteType extends AbstractType
                 'label' => 'note.form.title.label',
                 'attr' => ['placeholder' => 'note.form.title.placeholder', 'maxlength' => 255],
                 'constraints' => [
-                    new Assert\NotBlank(),
+                    new Assert\NotBlank(message: 'note.form.title.missing'),
                     new Assert\Length(max: 255),
                 ],
             ])
             ->add('content', TextareaType::class, [
                 'label' => 'note.form.content.label',
                 'required' => false,
-                'attr' => ['rows' => 6, 'placeholder' => 'note.form.content.placeholder', 'maxlength' => 50000],
+                'attr' => ['rows' => 6, 'maxlength' => 50000],
                 'constraints' => [new Assert\Length(max: 50000)],
             ])
             ->add('status', EnumType::class, [
                 'label' => 'note.form.status.label',
                 'class' => NoteStatus::class,
-                'choice_label' => fn (NoteStatus $status) => 'note.index.board.statuses.' . $status->value,
+                'choice_label' => fn (NoteStatus $status) => 'note.status.' . $status->value,
             ])
             ->add('dueAt', DateTimeType::class, [
                 'label' => 'note.form.due_at.label',

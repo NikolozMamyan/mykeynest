@@ -52,7 +52,7 @@ final class CredentialImportPageTest extends KernelTestCase
         self::assertSame(1, $crawler->filter('.credential-import[data-controller="credential-import"]')->count());
         self::assertSame(1, $crawler->filter('a[href="/app/import/pass/example.csv"][download]')->count());
         self::assertNotSame('', $crawler->filter('input[name="_token"]')->attr('value'));
-        self::assertStringContainsString('12 emplacement(s)', $crawler->filter('.credential-import__capacity')->text());
+        self::assertStringContainsString('accepte encore 12 mots de passe', $crawler->filter('.credential-import__capacity')->text());
 
         $download = $controller->downloadImportExample($request);
         self::assertSame('text/csv; charset=UTF-8', $download->headers->get('Content-Type'));

@@ -5,8 +5,10 @@ namespace App\Controller\Front;
 use App\Form\UserType;
 use App\Form\AvatarType;
 use App\Form\PreferencesType;
+use App\Form\ResetPasswordRequestFormType;
 use App\Service\EmailTwoFactorPolicy;
 use App\Service\GoogleOAuthService;
+use App\Service\SubscriptionPlanService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,6 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class SettingsController extends AbstractController
 {
@@ -21,7 +24,9 @@ final class SettingsController extends AbstractController
     public function index(
         Request $request,
         EntityManagerInterface $em,
-        Filesystem $filesystem
+        Filesystem $filesystem,
+        SubscriptionPlanService $subscriptionPlans,
+        EmailTwoFactorPolicy $emailTwoFactorPolicy
     ): Response {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
@@ -47,7 +52,7 @@ final class SettingsController extends AbstractController
                         $newFilename
                     );
                 } catch (FileException $e) {
-                    $this->addFlash('error', 'Erreur lors de l’upload de l’image.');
+                    $this->addFlash('error', 'settings.photo.failed');
                     return $this->redirectToRoute('app_settings');
                 }
 
@@ -66,7 +71,7 @@ final class SettingsController extends AbstractController
 
             $em->flush();
 
-            $this->addFlash('success', 'Avatar mis à jour avec succès ✅');
+            $this->addFlash('success', 'settings.photo.saved');
             return $this->redirectToRoute('app_settings');
         }
 
@@ -78,9 +83,13 @@ final class SettingsController extends AbstractController
         }
 
         return $this->render('settings/index.html.twig', [
-            'form' => $form->createView(),
+            'form' => $form,
+            'plan' => $subscriptionPlans->getPlanForUser($user),
+            'twoFactorAvailable' => $emailTwoFactorPolicy->isAvailableFor($user),
+            'twoFactorEnabled' => $emailTwoFactorPolicy->isEnabledFor($user),
         ]);
     }
+
     #[Route('/app/settings/profile', name: 'app_user_profile')]
     public function profile(Request $request, EntityManagerInterface $em): Response
     {
@@ -95,14 +104,27 @@ final class SettingsController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
-            $this->addFlash('success', 'Profile updated');
+            $this->addFlash('success', 'settings.profile.saved');
 
             return $this->redirectToRoute('app_user_profile');
         }
 
         return $this->render('settings/profile.html.twig', [
-            'form' => $form->createView(),
+            'form' => $form,
         ]);
+    }
+
+    /** Uses the "forgotten password" link by email, so nothing here changes the password itself. */
+    #[Route('/app/settings/password', name: 'app_user_password', methods: ['GET'])]
+    public function password(): Response
+    {
+        $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
+
+        $form = $this->createForm(ResetPasswordRequestFormType::class, ['email' => $this->getUser()->getUserIdentifier()], [
+            'action' => $this->generateUrl('app_forgot_password_request'),
+        ]);
+
+        return $this->render('settings/password.html.twig', ['form' => $form->createView()]);
     }
 
 #[Route('/app/settings/preferences', name: 'app_user_preferences')]
@@ -111,6 +133,7 @@ public function preferences(
     EntityManagerInterface $em,
     EmailTwoFactorPolicy $emailTwoFactorPolicy,
     GoogleOAuthService $google,
+    TranslatorInterface $translator,
 ): Response
 {
     $user = $this->getUser();
@@ -130,14 +153,18 @@ public function preferences(
         
 
         $request->getSession()->set('_locale', $user->getLocale());
-        
-        $this->addFlash('success', 'Préférences mises à jour avec succès');
+
+        if ($request->isXmlHttpRequest()) {
+            return $this->json(['message' => $translator->trans('settings.preferences.saved')]);
+        }
+
+        $this->addFlash('success', 'settings.preferences.saved');
 
         return $this->redirectToRoute('app_user_preferences', ['lang' => $user->getLocale()]);
     }
 
     return $this->render('settings/preferences.html.twig', [
-        'form' => $form->createView(),
+        'form' => $form,
         'emailTwoFactorAvailable' => $emailTwoFactorAvailable,
         'googleAuthEnabled' => $google->isConfigured(),
     ]);

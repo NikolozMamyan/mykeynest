@@ -1,0 +1,97 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'plan.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'plan.meta.description'|trans }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/plan.css') }}">
+{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% import _self as draw %}
+{# Twelve things to do: the day each one falls on, and the minutes it takes #}
+{% set weeks = {
+  1: [[1, 10], [2, 15], [4, 30]],
+  2: [[8, 30], [10, 20], [11, 30]],
+  3: [[15, 45], [16, 10], [18, 20]],
+  4: [[22, 30], [23, 10], [25, 10]]
+} %}
+{% set links = {
+  '1.1': [path('app_public_generator', l), 'plan.link.generator'|trans],
+  '2.1': [path('site_switch', l), 'plan.link.switch'|trans],
+  '2.2': [path('business_password_manager', l), 'plan.link.teams'|trans]
+} %}
+{% set days = {} %}
+{% for week, things in weeks %}{% for thing in things %}{% set days = days|merge({('d' ~ thing[0]): week ~ '.' ~ loop.index}) %}{% endfor %}{% endfor %}
+{% set texts = {left: 'plan.left'|trans, over: 'plan.over'|trans, minutes: 'plan.minutes'|trans, hour: 'plan.hour'|trans} %}
+<main id="main-content">
+  <section class="wrap band opener" aria-labelledby="page-title">
+    <header class="site-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.plan.title'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'plan.title'|trans }}</h1>
+      <p class="site-lead">{{ 'plan.lead'|trans }}</p>
+    </header>
+
+    <div class="month" data-controller="plan" data-plan-texts-value="{{ texts|json_encode }}">
+      <div class="month__side">
+        <div class="month__panel mk-forest" data-theme="dark">
+          {# The month: one row a week, one cell a day #}
+          <div class="month__comb" aria-hidden="true">
+            {% for week in 0..4 %}
+              <div>{% for day in (week * 7 + 1)..(min(30, week * 7 + 7)) %}<i{% if days['d' ~ day] is defined %} data-plan-target="cell" data-thing="{{ days['d' ~ day] }}"{% elseif day == 30 %} class="month__end" data-plan-target="end"{% endif %}><b>{{ day }}</b>{% if days['d' ~ day] is defined or day == 30 %}{{ draw.icon('check') }}{% endif %}</i>{% endfor %}</div>
+            {% endfor %}
+          </div>
+          <p class="month__count" role="status"><strong data-plan-target="count">0</strong><span>{{ 'plan.done'|trans({'%count%': 12}) }}<br><span data-plan-target="left"></span></span></p>
+          <div class="site-actions">
+            <button class="mk-btn mk-btn--light-line" type="button" data-action="plan#print" data-plan-what-param="list">{{ 'plan.print'|trans }}</button>
+            <button class="mk-btn mk-btn--plain" type="button" data-plan-target="reset" data-action="plan#reset" hidden>{{ 'plan.reset'|trans }}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="month__weeks">
+        {% for week, things in weeks %}
+          <section aria-labelledby="week-{{ week }}">
+            <p>{{ 'plan.week'|trans({'%count%': week}) }}</p>
+            <h2 class="site-h3" id="week-{{ week }}">{{ ('plan.' ~ week ~ '.t')|trans }}</h2>
+            <ul>
+              {% for thing in things %}{% set id = week ~ '.' ~ loop.index %}
+                <li>
+                  <input type="checkbox" id="do-{{ id }}" value="{{ id }}" data-minutes="{{ thing[1] }}" data-plan-target="box" data-action="plan#tick">
+                  <label for="do-{{ id }}"><span class="month__box" aria-hidden="true">{{ draw.icon('check') }}</span><strong>{{ ('plan.' ~ id ~ '.t')|trans }}</strong><small>{{ 'plan.minutes'|trans({'%count%': thing[1]}) }}</small></label>
+                  <p>{{ ('plan.' ~ id ~ '.d')|trans }}{% if links[id] is defined %} <a href="{{ links[id][0] }}">{{ links[id][1] }}</a>{% elseif id == '4.3' %} <a href="#emergency">{{ 'plan.sheet.title'|trans }}</a>{% endif %}</p>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="night band" id="emergency" aria-labelledby="sheet-title">
+    <div class="wrap duo sheet-duo" data-controller="plan">
+      <div>
+        <h2 class="site-h2" id="sheet-title">{{ 'plan.sheet.title'|trans }}</h2>
+        <p class="site-lead">{{ 'plan.sheet.lead'|trans }}</p>
+        <div class="site-actions"><button class="mk-btn mk-btn--l mk-btn--mint" type="button" data-action="plan#print" data-plan-what-param="sheet">{{ 'plan.sheet.print'|trans }}</button></div>
+      </div>
+      <div class="sheet" data-seen>
+        <h3>{{ draw.icon('warn') }}{{ 'plan.sheet.head'|trans }}</h3>
+        <ol>{% for i in 1..5 %}<li>{{ ('plan.sheet.' ~ i)|trans }}</li>{% endfor %}</ol>
+        <div class="sheet__lines">
+          {% for who in ['it', 'bank', 'insurer'] %}<label>{{ ('plan.sheet.' ~ who)|trans }}<input type="text" maxlength="60" autocomplete="off" inputmode="tel"></label>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'plan.faq', count: 5} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['check', 'teams', 'generator']} only %}
+  {% include 'components/site/_final.html.twig' with {title: 'plan.final.title'|trans, text: 'plan.final.text'|trans} only %}
+</main>
+{% endblock %}

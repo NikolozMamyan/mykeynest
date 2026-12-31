@@ -1,0 +1,53 @@
+{# A sign-in page seen in a small browser, with what MYKEYNEST adds to it. Styles: components/stage.css. Params: account #}
+{% set moon = '<em class="is-moon"><svg viewBox="0 0 20 20" focusable="false"><path d="M13.5 2.4a8 8 0 1 0 4.1 11A6.6 6.6 0 0 1 13.5 2.4z"/></svg></em>' %}
+<div class="stage__bar">
+  <span class="stage__lights"><i></i><i></i><i></i></span>
+  <span class="stage__url"><svg viewBox="0 0 12 14" focusable="false"><path d="M3 6V4.4a3 3 0 0 1 6 0V6"/><rect x="1.4" y="6" width="9.2" height="7" rx="2"/></svg>maison-lune.example</span>
+  <span class="stage__tool" data-spot="tool">{% include 'components/parts/_dot_mark.html.twig' with {extraClass: 'stage__mark'} only %}</span>
+</div>
+
+<div class="stage__page">
+  <svg class="stage__art" viewBox="0 0 250 310" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <rect width="250" height="310" fill="#f4dcd0"/>
+    <path d="M0 236h250v74H0z" fill="#e7bfb0"/>
+    <circle class="stage__moon-glow" cx="170" cy="92" r="66" fill="#fff4dc" opacity=".5"/>
+    <path d="M170 0v52" stroke="#8a5a76" stroke-width="2.5"/>
+    <circle cx="170" cy="92" r="42" fill="#fff8ea"/>
+    <circle cx="156" cy="80" r="7" fill="#f6e6c6"/><circle cx="182" cy="104" r="10" fill="#f6e6c6"/><circle cx="184" cy="76" r="4" fill="#f6e6c6"/>
+    <ellipse cx="112" cy="272" rx="96" ry="13" fill="#d8a595"/>
+    <path d="M54 262v12M150 262v12" stroke="#4b2740" stroke-width="7" stroke-linecap="round"/>
+    <path d="M48 176a40 40 0 0 1 40-40h28a40 40 0 0 1 40 40v60H48z" fill="#7d466b"/>
+    <path d="M66 200h72a12 12 0 0 1 12 12v30H54v-30a12 12 0 0 1 12-12z" fill="#94577f"/>
+    <rect x="26" y="192" width="34" height="72" rx="17" fill="#6a3859"/><rect x="144" y="192" width="34" height="72" rx="17" fill="#6a3859"/>
+    <path d="M212 268l5-52h16l5 52z" fill="#c8743f"/>
+    <path d="M224 216c-3-28-18-34-20-54M225 216c0-30 4-44 14-58M225 216c-1-22 0-46-4-66" fill="none" stroke="#a9693a" stroke-width="2.5" stroke-linecap="round"/>
+    <g fill="#dd9d52"><circle cx="204" cy="160" r="6"/><circle cx="240" cy="156" r="6"/><circle cx="221" cy="147" r="6"/><circle cx="211" cy="180" r="4.5"/><circle cx="234" cy="180" r="4.5"/></g>
+  </svg>
+
+  <div class="stage__form">
+    <p class="stage__brand"><svg viewBox="0 0 20 20" focusable="false"><path d="M13.5 2.4a8 8 0 1 0 4.1 11A6.6 6.6 0 0 1 13.5 2.4z"/></svg>Maison Lune</p>
+    <strong>{{ 'extension.demo.sign_in'|trans }}</strong>
+    <div class="stage__field" data-spot="field"><small>{{ 'extension.demo.username'|trans }}</small><p><span>{{ account }}</span></p>
+      <div class="stage__panel">
+        <div class="stage__account">{{ moon|raw }}<span><b>Maison Lune</b>{{ account }}</span><u data-spot="fill-inline">{{ 'extension.demo.fill'|trans }}</u></div>
+        <footer>{% include 'components/parts/_dot_mark.html.twig' with {extraClass: 'stage__mark'} only %}<b>MYKEYNEST</b><span>{{ 'extension.demo.others'|trans }}</span><svg viewBox="0 0 16 16" focusable="false"><path d="M4 4l8 8M12 4l-8 8"/></svg></footer>
+      </div>
+    </div>
+    <div class="stage__field stage__field--secret"><small>{{ 'extension.demo.password'|trans }}</small><p><span>{% for i in 0..11 %}<i style="--i:{{ i }}"></i>{% endfor %}</span></p></div>
+    <div class="stage__button" data-spot="submit"><span>{{ 'extension.demo.button'|trans }}</span><b><svg viewBox="0 0 16 16" focusable="false"><path pathLength="1" d="M3 8.6l3.2 3.2L13 5"/></svg>{{ 'extension.demo.signed_in'|trans }}</b></div>
+  </div>
+</div>
+
+<div class="stage__popup">
+  <header>{% include 'components/parts/_dot_mark.html.twig' with {extraClass: 'stage__mark'} only %}<b>MYKEYNEST</b><svg viewBox="0 0 40 16" focusable="false"><path d="M7 2.5v11M1.5 8h11M33 1.5l5.6 3.25v6.5L33 14.5l-5.6-3.25v-6.5z"/><circle cx="33" cy="8" r="2"/></svg></header>
+  <div class="stage__site">
+    <div class="stage__account">{{ moon|raw }}<span><b>maison-lune.example</b>{{ 'extension.demo.known'|trans }}</span></div>
+    <div class="stage__account"><span><b>Maison Lune</b>{{ account }}</span><u data-spot="fill-popup">{{ 'extension.demo.fill'|trans }}</u></div>
+  </div>
+  <div class="stage__search"><svg viewBox="0 0 16 16" focusable="false"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>{{ 'extension.demo.search'|trans }}</div>
+  <p>{{ 'extension.demo.all'|trans }}</p>
+  <div class="stage__list">
+    <div class="stage__account"><em class="is-bank"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 10.5l7-4 7 4M7 11v5M12 11v5M17 11v5M5.5 18.5h13"/></svg></em><span><b>{{ 'extension.demo.bank'|trans }}</b>88201933</span></div>
+    <div class="stage__account"><em class="is-video"><svg viewBox="0 0 24 24" focusable="false"><path d="M9.5 8v8l7-4z"/></svg></em><span><b>{{ 'extension.demo.video'|trans }}</b>{{ account }}</span></div>
+  </div>
+</div>

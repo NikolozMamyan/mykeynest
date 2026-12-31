@@ -5,11 +5,6 @@
   font-weight: 800;
   font-size: 1.4rem;
   letter-spacing: -0.03em;
-  transition: all 0.3s ease;
-}
-
-.nav-logo:hover {
-  transform: translateY(-2px);
 }
 
 .nav-logo-icon {
@@ -25,6 +20,14 @@
 
 }
 
+.mkn-dotmark {
+  fill: var(--mark, #026e4c);
+}
+
+[data-theme="dark"] {
+  --mark: #4fcf9a;
+}
+
 .nav-logo-mark {
   display: block;
   width: 30px;
@@ -34,7 +37,6 @@
 
 .nav-logo-text {
   display: flex;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .logo-my,

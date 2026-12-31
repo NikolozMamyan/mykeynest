@@ -1,0 +1,13 @@
+{# A long text and the thread of its parts (styles/site/read.css). It goes in an article "read", with the controller of the same name.
+   Params: text ({html, parts}, from the filter outline) #}
+{% trans_default_domain 'site' %}
+<div class="read__page">
+  {% if text.parts|length > 1 %}
+    <details class="read__parts">
+      <summary>{{ 'blog.article.parts'|trans }}{% include 'components/mk/_icon.html.twig' with {name: 'chevron'} only %}</summary>
+      <nav aria-label="{{ 'blog.article.parts'|trans }}"><ol data-read-target="thread">{% for part in text.parts %}<li><a href="#{{ part.id }}" data-read-target="link">{{ part.title }}</a></li>{% endfor %}</ol></nav>
+    </details>
+    <script>document.currentScript.previousElementSibling.open = matchMedia('(min-width: 1160px)').matches;</script>
+  {% endif %}
+  <div class="read__text" data-read-target="text">{{ text.html|raw }}</div>
+</div>

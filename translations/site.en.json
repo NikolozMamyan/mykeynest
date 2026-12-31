@@ -1,0 +1,2165 @@
+{
+  "agencies": {
+    "meta": {
+      "title": "Client passwords for agencies and freelancers | MYKEYNEST",
+      "description": "One group per client, a dated access for every contractor. When the job ends, the access closes on its own. Your clients can lend you theirs too."
+    },
+    "title": "Your clients’ logins, each in its own nest",
+    "lead": "One group per client, a dated access for every contractor. When the job ends, the door closes on its own.",
+    "agenda": {
+      "slide": "Move through the year",
+      "open": "%count% accesses open",
+      "one": "%count% access open",
+      "soon": "Starts on %date%",
+      "until": "Open until %date%",
+      "over": "Closed on %date%",
+      "months": {
+        "1": "March",
+        "2": "April",
+        "3": "May",
+        "4": "June",
+        "5": "July",
+        "6": "August"
+      },
+      "1": {
+        "t": "The bakery",
+        "d": "Its website, with Karim"
+      },
+      "2": {
+        "t": "The florist",
+        "d": "Its store, with Inès"
+      },
+      "3": {
+        "t": "The driving school",
+        "d": "Its ads, with Paul"
+      }
+    },
+    "back": {
+      "title": "Your client no longer has to send you their password",
+      "lead": "They open a free account and lend you the access. They stay in control, and you have nothing to lose.",
+      "client": "Your client",
+      "you": "Your agency",
+      "before": "By email",
+      "mail": "Hello, here is the login for the site: admin / flowers2020. Keep it safe!",
+      "mail_end": "Three years later, it is still in your inbox.",
+      "after": "With MYKEYNEST",
+      "loan": "Access lent for the length of the project",
+      "loan_end": "At the end, they take it back. You have nothing to delete."
+    },
+    "start": {
+      "title": "A new client, four gestures",
+      "1": {
+        "t": "Create their group",
+        "d": "Name it after the client. Everything about them will be there."
+      },
+      "2": {
+        "t": "Put their accounts in it",
+        "d": "Website, hosting, social media, ads: one click per account."
+      },
+      "3": {
+        "t": "Add your team",
+        "d": "Only the people on the project see the group."
+      },
+      "4": {
+        "t": "Lend to contractors",
+        "d": "A single account, an end date, and the password stays hidden if you want."
+      }
+    },
+    "faq": {
+      "1": {
+        "q": "How many groups can I create?",
+        "a": "As many as you have clients, with Pro and Team. The free plan does not include groups, but it allows %shares% shares."
+      },
+      "2": {
+        "q": "I work alone. Which plan should I choose?",
+        "a": "Pro is enough: passwords, shares and groups are unlimited, for €%pro% a month. Your clients and contractors only need a free account."
+      },
+      "3": {
+        "q": "What does the contractor see on the end date?",
+        "a": "The access leaves their list. You are both told less than 24 hours before, and they can ask you to extend it."
+      },
+      "4": {
+        "q": "A client is leaving us. What should we do?",
+        "a": "Hand their accounts back, then delete them from your nest: the whole team loses them at the same time. Also advise them to change the passwords you could see."
+      },
+      "5": {
+        "q": "What about codes sent by text message?",
+        "a": "When a site allows it, ask the client to create a user in your name: the codes then come to your phone. Keep that access in MYKEYNEST like the others."
+      }
+    },
+    "final": {
+      "title": "Create your first client’s nest"
+    }
+  },
+  "blog": {
+    "crumb": "Blog",
+    "meta": {
+      "title": "Cybersecurity and password blog | MYKEYNEST",
+      "page": "Cybersecurity and password blog, page %page% | MYKEYNEST",
+      "description": "Share an access without giving the password, handle a departure, move on from Excel: practical advice for small businesses, agencies and freelancers."
+    },
+    "title": "Passwords and cybersecurity, made clear",
+    "lead": "Sharing an access, handling a departure, choosing a good password: what works in a small team.",
+    "minutes": "%count% min read",
+    "newer": "Newer",
+    "older": "Older",
+    "pages": "Blog pages",
+    "page": "Page %page% of %pages%",
+    "none": "The first article is on its way.",
+    "final": "Put this advice into practice",
+    "article": {
+      "by": "By the MYKEYNEST team",
+      "updated": "updated on %date%",
+      "parts": "Contents",
+      "others": "Read next"
+    }
+  },
+  "check": {
+    "meta": {
+      "title": "Small business security audit: free check in 10 questions | MYKEYNEST",
+      "description": "Check your company’s security in three minutes: a score out of 100 and the three things to do first. Free, no account. Audit and training on quote."
+    },
+    "title": "Your security in ten questions",
+    "lead": "Three minutes, no account. You leave with a score and the three things to do first.",
+    "answer": {
+      "yes": "Yes",
+      "partly": "Partly",
+      "no": "No, or I don’t know"
+    },
+    "back": "Previous question",
+    "of": "Question %now% of %count%",
+    "1": {
+      "q": "Does every company account have its own password?",
+      "why": "If it is used twice, a single leak opens two doors.",
+      "do": "Give each account its own password, starting with your email."
+    },
+    "2": {
+      "q": "Are your passwords in a password manager, not in a spreadsheet or a notebook?",
+      "why": "A spreadsheet is copied in a second and won’t say who read it.",
+      "do": "Take your passwords out of the spreadsheet and put them in a password manager."
+    },
+    "3": {
+      "q": "Is two-step verification on for your email and your bank?",
+      "why": "Whoever holds your email can change all your other passwords.",
+      "do": "Turn on two-step verification for your email, then your bank."
+    },
+    "4": {
+      "q": "Do you know who has access to what?",
+      "why": "Partner, intern, accountant, former contractor…",
+      "do": "List your accounts and note who uses each one."
+    },
+    "5": {
+      "q": "When someone leaves, are their logins closed the same day?",
+      "why": "A forgotten login warns nobody when it is used.",
+      "do": "Close the logins of the people who left, today."
+    },
+    "6": {
+      "q": "Is there a copy of your important data elsewhere, and have you tried restoring it?",
+      "why": "A backup you have never tried is only a hope.",
+      "do": "Keep a copy away from the office, then restore a file to make sure."
+    },
+    "7": {
+      "q": "Do computers, phones and software update by themselves?",
+      "why": "Many attacks use a flaw that has already been fixed.",
+      "do": "Turn on automatic updates on every device."
+    },
+    "8": {
+      "q": "Is a new bank account or an urgent transfer always checked by phone?",
+      "why": "A fraudster can imitate a supplier very well, logo included.",
+      "do": "Set the rule: when bank details change, call a number you already know."
+    },
+    "9": {
+      "q": "Does your team know who to show a suspicious message to?",
+      "why": "A fake delivery notice is enough to open the door.",
+      "do": "Show the team three scam messages and say who to report the next ones to."
+    },
+    "10": {
+      "q": "Do you know who to call if everything stops tomorrow morning?",
+      "why": "That day, you may not be able to open your contacts.",
+      "do": "Write down on paper your IT provider, your insurer and your national cyber helpline."
+    },
+    "result": {
+      "score": "out of 100",
+      "high": "Your company is well guarded",
+      "middle": "Good foundations, and some open doors",
+      "low": "Too many open doors",
+      "first": "Do this first",
+      "nothing": "Nothing urgent. Take this check again in six months, or when the team changes.",
+      "plan": "See the 30-day plan",
+      "again": "Start again"
+    },
+    "link": {
+      "generator": "Create a password",
+      "switch": "Leave the spreadsheet",
+      "teams": "Share out the logins",
+      "share": "Take an access back"
+    },
+    "pro": {
+      "title": "Need an outside view?",
+      "lead": "We also work in your company, with or without MYKEYNEST. The content, the schedule and the price are set in a quote before we start.",
+      "audit": {
+        "t": "The security audit",
+        "1": "An analysis carried out remotely, or on site if the quote includes it",
+        "2": "A clear report, from the most to the least urgent",
+        "3": "A plan to fix things that suits your means",
+        "4": "A closing discussion to answer your questions"
+      },
+      "training": {
+        "t": "Training for the team",
+        "1": "Spotting a scam message",
+        "2": "Handling passwords well",
+        "3": "Good everyday habits",
+        "4": "A lively workshop, on site or remote"
+      },
+      "action": "Ask for a quote"
+    },
+    "faq": {
+      "1": {
+        "q": "Are my answers saved?",
+        "a": "No. The score is worked out in your browser. Nothing is sent, and it all disappears when you close the page."
+      },
+      "2": {
+        "q": "Does this check replace an audit?",
+        "a": "No. It finds the most common gaps. An audit examines your tools and settings, then gives you a report and a plan."
+      },
+      "3": {
+        "q": "How long does an audit take, and what does it cost?",
+        "a": "It depends on the size of the company and the number of tools. The quote states the length, the price and the date of the report before you commit."
+      },
+      "4": {
+        "q": "Do we need to use MYKEYNEST to ask for an audit?",
+        "a": "No. The audit and the training are independent of the software."
+      },
+      "5": {
+        "q": "Is the training suitable for a team that isn’t at ease with computers?",
+        "a": "Yes, it is made for them: reception, sales, accounting, human resources."
+      }
+    },
+    "final": {
+      "title": "Close a first door today"
+    },
+    "service": "Security audit and training for small companies"
+  },
+  "nav": {
+    "aria": "Main navigation",
+    "open": "Open the menu",
+    "close": "Close the menu",
+    "skip": "Skip to content",
+    "product": "Product",
+    "who": "Who it’s for",
+    "tools": "Free tools",
+    "pricing": "Pricing",
+    "help": "Help",
+    "blog": "Blog",
+    "login": "Log in",
+    "register": "Sign up",
+    "other_language": "Read this page in French"
+  },
+  "link": {
+    "share": {
+      "title": "Access sharing",
+      "text": "Lend an access, then take it back"
+    },
+    "extension": {
+      "title": "Browser extension",
+      "text": "One click to sign in, on Chrome and Edge"
+    },
+    "security": {
+      "title": "Security",
+      "text": "What is encrypted, and how"
+    },
+    "teams": {
+      "title": "Small teams",
+      "text": "Your company’s logins, in one place"
+    },
+    "agencies": {
+      "title": "Agencies and freelancers",
+      "text": "One group per client, an end date per job"
+    },
+    "switch": {
+      "title": "Switch to MYKEYNEST",
+      "text": "From Chrome, LastPass or a spreadsheet"
+    },
+    "generator": {
+      "title": "Password generator",
+      "text": "Long, unique, impossible to guess"
+    },
+    "passphrase": {
+      "title": "Passphrase generator",
+      "text": "Words you can actually remember"
+    },
+    "tester": {
+      "title": "Test a password",
+      "text": "How long would it hold?"
+    },
+    "check": {
+      "title": "Security check in 10 questions",
+      "text": "Your score, then what to do first"
+    },
+    "plan": {
+      "title": "Small business security plan",
+      "text": "30 days, one step at a time"
+    },
+    "pricing": {
+      "title": "Pricing"
+    },
+    "help": {
+      "title": "Help center"
+    },
+    "blog": {
+      "title": "Blog"
+    },
+    "contact": {
+      "title": "Contact"
+    },
+    "install": {
+      "title": "Install on your phone"
+    }
+  },
+  "footer": {
+    "promise": "Share the access. Keep the password.",
+    "resources": "Resources",
+    "legal": "Legal information",
+    "mentions": "Legal notice",
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "sales": "Terms of sale",
+    "who": "MYKEYNEST is published in France under the OptiWebSolutions brand and has no link with keynest.com, a key storage service. The brands and logos shown belong to their owners."
+  },
+  "cta": {
+    "start": "Create my free nest",
+    "free": "Free up to %count% passwords, no card needed."
+  },
+  "crumbs": {
+    "home": "Home",
+    "aria": "Breadcrumb"
+  },
+  "faq": {
+    "title": "Common questions"
+  },
+  "next": {
+    "title": "Keep exploring"
+  },
+  "final": {
+    "title": "Put your first password away",
+    "text": "It takes a minute. Watch your nest fill up, cell by cell."
+  },
+  "date": {
+    "month": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    }
+  },
+  "contact": {
+    "meta": {
+      "title": "Contact MYKEYNEST: question, quote or help",
+      "description": "Write to the MYKEYNEST team with a question, a quote request for an audit or training, a bill or a problem. We reply by email."
+    },
+    "title": "Write to us",
+    "lead": "A question, a quote, a problem with your account. We reply by email.",
+    "crumb": "Contact",
+    "reason": "What is it about?",
+    "reasons": {
+      "demo": "Discover MYKEYNEST",
+      "quote": "A quote",
+      "support": "My account",
+      "billing": "A bill",
+      "bug": "A problem",
+      "partnership": "A partnership",
+      "other": "Something else"
+    },
+    "name": "Your name",
+    "email": "Your email",
+    "message": "Your message",
+    "placeholder": "Hello,",
+    "never": "Never write a password here. We will not ask you for one.",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": {
+      "title": "Your message is on its way",
+      "text": "We will reply by email. Remember to check your spam folder.",
+      "again": "Write another message"
+    },
+    "other": {
+      "title": "Quicker, perhaps",
+      "help": "Help centre",
+      "help_text": "Answers to common questions",
+      "chat": "Chat",
+      "chat_text": "The bubble at the bottom of the screen",
+      "mail": "contact@key-nest.com",
+      "mail_text": "From your own mailbox"
+    }
+  },
+  "door": {
+    "email": "Email address",
+    "email_example": "you@example.com",
+    "password": "Password",
+    "show": "Show the password",
+    "hide": "Hide the password",
+    "back": "Back to the website",
+    "google": "Continue with Google",
+    "or": "or with your email address",
+    "new": {
+      "start": "At least %count% characters. The only one to remember.",
+      "left": "%count% more characters",
+      "one": "1 more character",
+      "weak": "Long enough, but easy to guess. Avoid sequences and well-known words.",
+      "good": "Strong. All that is left is to remember it.",
+      "drawn": "Remember it, or note it somewhere safe.",
+      "propose": "Suggest a phrase",
+      "differ": "The two passwords are different.",
+      "same": "They match."
+    },
+    "login": {
+      "meta": "Sign in | MYKEYNEST",
+      "description": "Sign in to your MYKEYNEST account.",
+      "title": "Welcome back!",
+      "forgot": "Forgot your password?",
+      "submit": "Sign in",
+      "other": "No account yet?",
+      "create": "Create a free account"
+    },
+    "register": {
+      "meta": "Create a free account | MYKEYNEST",
+      "description": "Create your MYKEYNEST account, free and without a card.",
+      "title": "Create your nest",
+      "lead": "Free, and no card needed.",
+      "for": "This account is…",
+      "me": "For me",
+      "us": "For my company",
+      "company": "Company name",
+      "company_example": "Maison Lune",
+      "submit": "Create my account",
+      "terms": "By creating an account, you accept the <a href=\"%terms%\">terms of use</a> and the <a href=\"%privacy%\">privacy policy</a>.",
+      "other": "Already have an account?",
+      "signin": "Sign in"
+    },
+    "forgot": {
+      "meta": "Forgotten password | MYKEYNEST",
+      "title": "Forgot your password?",
+      "lead": "Enter the address of your account. You will get a link to choose a new one.",
+      "submit": "Send me the link",
+      "note": "For safety, the answer is the same whether or not this address has an account.",
+      "other": "It came back to you?"
+    },
+    "sent": {
+      "meta": "Check your email | MYKEYNEST",
+      "title": "Check your email",
+      "lead": "If this address has an account, a link is on its way. It will let you choose a new password.",
+      "valid": "The link is valid for %duration%.",
+      "nothing": "Nothing arrived? Look in your spam folder, or <a href=\"%again%\">ask for another link</a>."
+    },
+    "reset": {
+      "meta": "New password | MYKEYNEST",
+      "title": "Choose a new password",
+      "lead": "Your stored passwords do not change.",
+      "second": "The same one, once more",
+      "submit": "Save"
+    },
+    "signin": "Back to sign in",
+    "confirm": {
+      "login_approve": {
+        "title": "Is this you?",
+        "text": "A device is asking to open your MYKEYNEST account.",
+        "yes": "Yes, it’s me"
+      },
+      "login_reject": {
+        "title": "Block this sign-in?",
+        "text": "The device asking to come in will be blocked. You can unblock it in Connected devices.",
+        "yes": "Yes, block this device"
+      },
+      "extension_approve": {
+        "title": "Allow this extension?",
+        "text": "It will be able to fill in your passwords in the browser where you installed it.",
+        "yes": "Yes, allow it"
+      },
+      "extension_reject": {
+        "title": "Refuse this extension?",
+        "text": "It will not be able to open your account.",
+        "yes": "Yes, refuse it"
+      },
+      "no": "Cancel",
+      "sending": "One moment, we are saving your answer."
+    },
+    "answer": {
+      "approved": {
+        "title": "Extension allowed",
+        "text": "Go back to the browser where you installed it. It will open your account at the next try."
+      },
+      "rejected": {
+        "title": "Extension refused",
+        "text": "This installation will not be able to open your account."
+      },
+      "expired": {
+        "title": "This link is no longer valid",
+        "text": "The request has expired, or an answer was already given. Start again from the extension."
+      }
+    },
+    "guest": {
+      "meta": "Create your account | MYKEYNEST",
+      "title": "Choose your password",
+      "lead": "It will open your nest, with the address <strong>%email%</strong>.",
+      "waits": "What is waiting for you",
+      "from": "lent by %owner%",
+      "more": "and %count% more",
+      "again": "The same one, once more",
+      "submit": "Open my nest",
+      "other": "Already have an account?"
+    },
+    "more": {
+      "meta": "Ask for more time | MYKEYNEST",
+      "title": "Keep this access longer?",
+      "text": "<strong>%owner%</strong> will get your request and choose to extend it, or not.",
+      "submit": "Ask for more time",
+      "until": "Until %date%",
+      "note": "With no answer, the access stops on the planned date.",
+      "done": {
+        "title": "Request sent",
+        "text": "<strong>%owner%</strong> has been told. Until they answer, the end date does not change."
+      }
+    },
+    "lent": {
+      "meta": "Access lent to you | MYKEYNEST",
+      "one": "%owner% lent you an access",
+      "many": "%owner% lent you %count% accesses",
+      "all": "You were lent %count% accesses",
+      "lead": "Activate your account to use it in one click.",
+      "leads": "Activate your account to use them in one click.",
+      "list": "Access lent to you",
+      "pick": "Go to",
+      "before": "Previous access",
+      "after": "Next access",
+      "from": "Lent by %owner%",
+      "username": "Username",
+      "copy": "Copy",
+      "copied": "Copied",
+      "kept": "It stays hidden. Once your account is active, the MYKEYNEST extension signs you in without showing it.",
+      "until": "Until %date%",
+      "first": "To activate before %date%",
+      "open": "No end date",
+      "more": "Ask for more time",
+      "ended": "This access has ended",
+      "ended_text": "Only %owner% can extend it.",
+      "activate": "Activate my account",
+      "private": "This link is personal. Keep it to yourself.",
+      "none": {
+        "title": "Your nest is waiting",
+        "text": "Nothing has been lent to you yet. You can already activate your account."
+      }
+    },
+    "paid": {
+      "title": "Your %plan% plan is active",
+      "wait": "Your %plan% plan is starting",
+      "new": "No account yet? An email is on its way, with a link to choose your password.",
+      "known": "Already have an account? Sign in as usual."
+    },
+    "unpaid": {
+      "title": "Nothing was charged",
+      "text": "You left the payment page before the end. You can go back to it, or start with a free account.",
+      "retry": "Go back to the payment",
+      "other": "Not decided yet?",
+      "plans": "Compare the plans"
+    }
+  },
+  "extension": {
+    "meta": {
+      "title": "Password extension for Chrome and Edge | MYKEYNEST",
+      "description": "The MYKEYNEST extension recognises the site, fills in the username and password, remembers new accounts and ignores addresses that imitate the real ones."
+    },
+    "title": "Your passwords fill in with one click",
+    "lead": "On a sign-in page, the extension recognises the site and offers the right account. You click, and it’s done.",
+    "install": "Install the extension",
+    "note": "For Chrome and Edge, on a computer. Included in every plan.",
+    "address": {
+      "title": "A fake address doesn’t fool it",
+      "lead": "To steal a password, all it takes is a page that looks like the real one. The extension reads the address, letter by letter. Pick a link.",
+      "label": "Where the link comes from",
+      "fill": "Fill in",
+      "nothing": "MYKEYNEST offers nothing",
+      "saved": "Your bookmark",
+      "saved_text": "This is the address you saved.",
+      "sub": "The account page",
+      "sub_text": "It’s another page of the same site: the address ends the same way.",
+      "mail": "A link in an email",
+      "mail_text": "A 1 has taken the place of the l. The eye misses it, the extension doesn’t.",
+      "sms": "A link in a text",
+      "sms_text": "The real site is always at the end of the address. Here, it isn’t Maison Lune."
+    },
+    "keep": {
+      "title": "It remembers new accounts",
+      "lead": "Signing in to a site it doesn’t know? It asks whether to keep it. Try it.",
+      "ask": "Remember this account?",
+      "save": "Remember",
+      "later": "Not now",
+      "full": "Your nest is full",
+      "again": "Start again",
+      "said": "%site% has joined your nest.",
+      "1": {
+        "t": "Nothing is read without your consent",
+        "d": "The extension asks you once, at the start. You can change your mind whenever you want."
+      },
+      "2": {
+        "t": "It knows when to keep quiet",
+        "d": "One click on “Never for this site”, and it won’t ask you again."
+      },
+      "3": {
+        "t": "A password has changed?",
+        "d": "It notices when you sign in and offers to update your nest."
+      }
+    },
+    "steps": "Three steps and it’s ready",
+    "link": "Sign in to MYKEYNEST and open the Extension page: a button is waiting there.",
+    "faq": {
+      "1": {
+        "q": "Which browsers does it work on?",
+        "a": "Chrome and Edge on a computer, from version 123. On a phone, open MYKEYNEST in the browser and copy the password."
+      },
+      "2": {
+        "q": "Does it see the sites I visit?",
+        "a": "It compares the address of the page with your accounts, on your computer. It records neither your history nor what you type. If you turn on “Remember my logins”, it also reads the username and password when you submit them."
+      },
+      "3": {
+        "q": "Does it store my passwords?",
+        "a": "No. It asks MYKEYNEST for the right one when it fills in the page, then forgets it. An account you haven’t yet chosen to remember is erased after ten minutes at most."
+      },
+      "4": {
+        "q": "Do I have to turn off Chrome’s passwords?",
+        "a": "It isn’t required, but both may ask you the same question at the same time. In the extension’s settings, “Let MYKEYNEST handle it” asks the browser to stay quiet. You can go back at any time."
+      },
+      "5": {
+        "q": "On how many browsers can I install it?",
+        "a": "One with the free plan and with Pro, %count% with Team. To change, disconnect the old one from MYKEYNEST and link the new one."
+      },
+      "6": {
+        "q": "Can it stay quiet on some sites?",
+        "a": "Yes. Add their address in the settings: nothing will appear on those sites or their subdomains. You can also choose the discreet mode, where nothing opens on its own."
+      }
+    },
+    "final": {
+      "title": "Stop typing your passwords",
+      "text": "Create your nest, add the extension, and let it fill in the rest."
+    }
+  },
+  "help": {
+    "meta": {
+      "title": "MYKEYNEST help centre: guides and answers",
+      "description": "Create an account, import your passwords, install the extension, lend access, manage your subscription: answers, step by step.",
+      "topic": "%title%: MYKEYNEST guides",
+      "article": "%title% | MYKEYNEST help"
+    },
+    "crumb": "Help centre",
+    "title": "What do you want to do?",
+    "search": {
+      "label": "Search the help centre",
+      "placeholder": "import, share, forgotten password…",
+      "clear": "Clear the search",
+      "found": "%count% guide|%count% guides",
+      "none": "No guide for “%query%”.",
+      "ask": "Ask us the question"
+    },
+    "topic": {
+      "all": "Other topics"
+    },
+    "guides": "Guides by topic",
+    "article": {
+      "updated": "Checked on %date%",
+      "missing": "Is something missing?",
+      "missing_text": "Tell us what you are looking for and we will reply by email.",
+      "write": "Write to the team",
+      "others": "All guides",
+      "related": "In the same topic"
+    },
+    "do": {
+      "register": "Create my account",
+      "switch": "See the exact steps for my tool",
+      "install": "Install on my phone",
+      "security": "Read the Security page",
+      "reset": "Get a link",
+      "settings": "Open my settings",
+      "devices": "See my devices",
+      "check": "Open my security check",
+      "generator": "Open the generator",
+      "tester": "Test a password",
+      "team": "Open the Team page",
+      "group": "Create a group",
+      "discover": "Discover the extension",
+      "share": "Share a password",
+      "shares": "See my shares",
+      "store": "Open the Chrome Web Store",
+      "extension": "Open the Extension page",
+      "pricing": "Compare the plans",
+      "subscription": "Open my subscription"
+    },
+    "faq": {
+      "1": {
+        "q": "Can your team ask for my password?",
+        "a": "Never, not by email, by phone or in the chat. If someone does so in our name, don’t answer and let us know."
+      },
+      "2": {
+        "q": "How many devices can I use?",
+        "a": "The site opens on as many devices as you like. The extension links to one browser on the free and Pro plans, and to %installations% per person on Team."
+      },
+      "3": {
+        "q": "Can I get back a password I deleted?",
+        "a": "No, deleting is final: MYKEYNEST asks you to confirm first. You then have to choose a new one on the site, with “Forgot your password?”."
+      },
+      "4": {
+        "q": "How do I delete my account?",
+        "a": "Write to %email% from the address of that account. We erase your data, except what the law requires us to keep, such as invoices. If you have a subscription, stop it first."
+      },
+      "5": {
+        "q": "How can I reach you?",
+        "a": "With the contact form, by email at %email%, or in the chat at the bottom of this page."
+      }
+    },
+    "t": {
+      "demarrer": {
+        "t": "Getting started",
+        "d": "Create an account, import your passwords, use them everywhere."
+      },
+      "securite": {
+        "t": "Account security",
+        "d": "What is encrypted, who can sign in, and what to do if you forget."
+      },
+      "generateur": {
+        "t": "Creating good passwords",
+        "d": "The generator, the right length and what makes a password strong."
+      },
+      "partage": {
+        "t": "Lending access",
+        "d": "Share a password, create a group, take access back."
+      },
+      "extension": {
+        "t": "Browser extension",
+        "d": "Install it, link it, save an account, and what to do if nothing fills in."
+      },
+      "abonnement": {
+        "t": "Subscription and invoices",
+        "d": "Choose a plan, change it, stop it."
+      }
+    },
+    "a": {
+      "creer-son-compte": {
+        "t": "How do I create a MYKEYNEST account?",
+        "d": "An email address, a password of at least 12 characters, and your nest is open.",
+        "1": {
+          "t": "Create your account",
+          "c": "<p>On key-nest.com, click <strong>Create an account</strong>. Enter your email address and a password of at least 12 characters. You can also continue with Google.</p><p class=\"tip\">A phrase of several words is strong and easy to remember. Don’t reuse it on any other site.</p>"
+        },
+        "2": {
+          "t": "It is ready right away",
+          "c": "<p>You are signed in as soon as the account is created. MYKEYNEST suggests installing the extension, which fills in your passwords for you. You can also do it later.</p>"
+        },
+        "3": {
+          "t": "Save a first password",
+          "c": "<p>Click <strong>Add a password</strong>. Enter the site, the username and the password, then save.</p><p>To discover the rest, open the <strong>Guided tour</strong> from the home page: four things to try, without saving anything.</p>"
+        },
+        "k": "sign up register start begin google email first"
+      },
+      "importer-identifiants": {
+        "t": "How do I import my passwords from another manager?",
+        "d": "Chrome, Edge, Firefox, LastPass, Dashlane, Bitwarden, 1Password, KeePass or a spreadsheet: a CSV file is enough.",
+        "1": {
+          "t": "Get a CSV file from your old tool",
+          "c": "<p>They can all save your passwords to a CSV file. Our guide gives the exact steps for each one, menu by menu.</p><p class=\"tip tip--warn\">This file contains your passwords in plain text. Don’t send it to anyone and delete it right after the import.</p>"
+        },
+        "2": {
+          "t": "Give it to MYKEYNEST",
+          "c": "<p>In <strong>Passwords</strong>, click <strong>Import</strong> and choose the file. You check the list before confirming. An account you already have is left out: no duplicates.</p><p>Import is part of the Pro and Team plans.</p>"
+        },
+        "3": {
+          "t": "Which files are accepted?",
+          "c": "<p>A CSV file with at least three columns: the site, the username and the password. It can hold 5,000 lines and weigh 5 MB.</p><p>From Excel or Google Sheets, save your table as CSV.</p>"
+        },
+        "k": "import csv excel spreadsheet chrome edge firefox lastpass dashlane bitwarden 1password keepass file export migrate transfer"
+      },
+      "synchronisation-appareils": {
+        "t": "How do I use MYKEYNEST on several devices?",
+        "d": "Sign in and your passwords are there. There is nothing to sync.",
+        "1": {
+          "t": "Everything is in your account",
+          "c": "<p>Your passwords are kept in your account, not in a device. Anything you add or change shows everywhere you are signed in, as soon as the page or the extension refreshes.</p>"
+        },
+        "2": {
+          "t": "Add a device",
+          "c": "<p>Open MYKEYNEST in its browser and sign in. If email verification is on, approve the device from the link you receive.</p>"
+        },
+        "3": {
+          "t": "Lost a device?",
+          "c": "<p>Open <strong>Connected devices</strong> and sign it out remotely. Then change your account password: all your devices will be signed out.</p>"
+        },
+        "k": "sync computer phone tablet lost stolen disconnect session"
+      },
+      "application-mobile": {
+        "t": "How do I install MYKEYNEST on a phone?",
+        "d": "On iPhone, iPad or Android, the app is added from the browser in a few seconds.",
+        "1": {
+          "t": "Nothing to download",
+          "c": "<p>MYKEYNEST is an installable web app: it goes through neither the App Store nor Google Play. It is added to the home screen and opens like an app.</p>"
+        },
+        "2": {
+          "t": "On iPhone and iPad",
+          "c": "<ol><li>Open key-nest.com in Safari.</li><li>Tap <strong>⋯</strong> next to the address, then <strong>Share</strong>. If you can already see the square with an arrow, tap it directly.</li><li>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li></ol>"
+        },
+        "3": {
+          "t": "On Android",
+          "c": "<ol><li>Open key-nest.com in Chrome.</li><li>Tap <strong>⋮</strong>, to the right of the address.</li><li>Choose <strong>Install and create shortcut</strong>, or <strong>Add to Home screen</strong> in some versions, then <strong>Install</strong>.</li></ol><p class=\"tip\">On a phone, you copy the password from the app. The extension, which fills it in by itself, only works on a computer.</p>"
+        },
+        "k": "app iphone ipad android smartphone download app store google play home screen pwa"
+      },
+      "chiffrement-explique": {
+        "t": "How does MYKEYNEST protect your passwords?",
+        "d": "What is encrypted, who can read it, and good habits on your side.",
+        "1": {
+          "t": "Encrypted before they are stored",
+          "c": "<p>Each password is encrypted with AES-256-GCM before it is saved. Someone who stole the database would only find unreadable text in their place: half of the key would be missing.</p>"
+        },
+        "2": {
+          "t": "Who can read them?",
+          "c": "<p>You, and the people you allow to. Our server decrypts them when you show them, copy them or fill in a page.</p><p>If you forget your account password, a link sent by email is enough to get everything back.</p>"
+        },
+        "3": {
+          "t": "What about your notes?",
+          "c": "<p>They take the same path: the title and the text of your notes are encrypted, and so is the note attached to a password.</p><p class=\"tip\">Still keep your passwords in “Passwords”: the extension can fill them in and the security check can review them.</p>"
+        },
+        "4": {
+          "t": "Good habits",
+          "c": "<ul><li>A long account password, used nowhere else.</li><li>Email verification, if your plan includes it.</li><li>A look at <strong>Connected devices</strong> from time to time.</li></ul>"
+        },
+        "k": "encryption encrypted security notes key hacker breach database privacy gdpr hosting"
+      },
+      "aes-256-explique": {
+        "t": "How does AES-256 encryption work?",
+        "d": "The password is scrambled with a key. Without it, the scramble can’t be undone.",
+        "1": {
+          "t": "A scramble and a key",
+          "c": "<p>AES scrambles your characters with a 256-bit key. With the key, everything falls back into place in an instant. Without it, every key would have to be tried, one by one.</p>"
+        },
+        "2": {
+          "t": "How many possible keys?",
+          "c": "<p>2<sup>256</sup>: a number with 78 digits. Even with every computer in the world working together, only a tiny part could be tried.</p>"
+        },
+        "3": {
+          "t": "And the letters GCM?",
+          "c": "<p>This mode adds a fingerprint to each encrypted password. If a single character is changed in the database, MYKEYNEST notices and refuses to read it.</p>"
+        },
+        "k": "encryption algorithm key gcm aes"
+      },
+      "mot-de-passe-maitre": {
+        "t": "I forgot my account password. What should I do?",
+        "d": "A link by email, a new password, and everything you saved is still there.",
+        "1": {
+          "t": "Get a link",
+          "c": "<ol><li>On the sign-in page, choose <strong>Forgotten password</strong>.</li><li>Enter the email address of your account.</li><li>Open the link you receive and choose a new password.</li></ol>"
+        },
+        "2": {
+          "t": "The email doesn’t arrive",
+          "c": "<p>Check your spam folder, then make sure it is the address of your account. After several tries, wait an hour before starting again.</p><p class=\"tip tip--warn\">Never pass this link on, even to someone who says they are from our team.</p>"
+        },
+        "3": {
+          "t": "Choose one you won’t forget",
+          "c": "<p>Take four or five unrelated words, or more: long for an attacker, easy for you to remember. Use it nowhere else.</p>"
+        },
+        "k": "forgot forgotten lost reset recover change master main login locked link"
+      },
+      "activer-2fa": {
+        "t": "How do I turn on two-⁠factor authentication?",
+        "d": "A new device waits for your approval, given from an email. With Pro and Team.",
+        "1": {
+          "t": "What is it for?",
+          "c": "<p>Even if someone finds your account password, they can’t get in from an unknown device without your approval.</p>"
+        },
+        "2": {
+          "t": "Turn it on",
+          "c": "<p>Open <strong>Settings</strong> and turn on <strong>Email verification</strong>.</p>"
+        },
+        "3": {
+          "t": "Approve a device",
+          "c": "<p>Sign in as usual. MYKEYNEST sends you an email: open it and choose <strong>Oui, c’est moi</strong> (Yes, it’s me). The page then opens by itself on the new device. The link works for 15 minutes.</p><p class=\"tip tip--warn\">You didn’t make this request? Choose <strong>Bloquer la connexion</strong> (Block this sign-in) in the email, then change your account password.</p>"
+        },
+        "k": "2fa mfa two factor authentication verification code unknown device approve"
+      },
+      "audit-securite": {
+        "t": "How do I read my security check?",
+        "d": "MYKEYNEST goes through your passwords and tells you which ones to change first.",
+        "1": {
+          "t": "Where is it?",
+          "c": "<p>In the menu, open <strong>Security check</strong>. It is part of the Pro and Team plans.</p>"
+        },
+        "2": {
+          "t": "Where do I start?",
+          "c": "<ol><li><strong>Easy to guess</strong>: change these first.</li><li><strong>Used on several sites</strong>: give each account its own.</li><li><strong>Unchanged for a long time</strong>: nothing urgent, unless someone who knows it should no longer have access.</li></ol>"
+        },
+        "3": {
+          "t": "How do I change one?",
+          "c": "<p>Open the site, change the password in its settings, then save the new one in MYKEYNEST. The people you share it with use the new one straight away.</p>"
+        },
+        "k": "audit weak reused old score rating check"
+      },
+      "utiliser-le-generateur": {
+        "t": "How do I use the password generator?",
+        "d": "Choose a length, copy, paste. It is free and needs no account.",
+        "1": {
+          "t": "Create one",
+          "c": "<p>A password is ready as soon as the page opens. Slide the length, choose the characters, or click <strong>Another one</strong>.</p>"
+        },
+        "2": {
+          "t": "Use it",
+          "c": "<p>Click <strong>Copy</strong>, then paste it on the site where you are creating an account. Then save it in MYKEYNEST: you won’t have to remember it.</p>"
+        },
+        "3": {
+          "t": "Without leaving the page",
+          "c": "<p>The generator is also there when you add a password in MYKEYNEST, and in the extension.</p>"
+        },
+        "k": "generate create random strong new copy"
+      },
+      "longueur-ideale": {
+        "t": "How long should a secure password be?",
+        "d": "Sixteen random characters are enough almost everywhere. Length matters more than symbols.",
+        "1": {
+          "t": "Why length wins",
+          "c": "<p>Each extra character multiplies the number of tries needed. At a hundred billion tries a second, 8 random characters last an hour and a half. With 12, almost 6,000 years.</p>"
+        },
+        "2": {
+          "t": "Our guide",
+          "c": "<ul><li><strong>An ordinary account</strong>: 16 random characters.</li><li><strong>Email and bank</strong>: 20 characters, or the maximum allowed.</li><li><strong>What you must remember</strong>: a phrase of seven random words.</li></ul>"
+        },
+        "3": {
+          "t": "What if the site refuses?",
+          "c": "<p>Take the maximum it accepts, with capitals, numbers and symbols. Above all, use it only there.</p>"
+        },
+        "k": "length characters how many strong passphrase"
+      },
+      "securite-generateur": {
+        "t": "Is the password generator reliable?",
+        "d": "Everything happens in your browser. We never see the password created.",
+        "1": {
+          "t": "Real randomness",
+          "c": "<p>It uses <code>crypto.getRandomValues</code>, the browser function made for security. Each character has the same chance of coming up.</p>"
+        },
+        "2": {
+          "t": "Nothing leaves the page",
+          "c": "<p>The password is neither sent nor kept. You can check: once the page is open, turn off your connection and the generator keeps working.</p>"
+        },
+        "k": "random offline stored trust"
+      },
+      "partager-identifiant": {
+        "t": "How do I share a password with someone?",
+        "d": "The person signs in to the site without you sending them anything.",
+        "1": {
+          "t": "Lend the access",
+          "c": "<ol><li>In <strong>Passwords</strong>, choose <strong>Share</strong> next to the account.</li><li>Enter the person’s email address.</li><li>Choose what they can do, and until when.</li></ol>"
+        },
+        "2": {
+          "t": "What will they see?",
+          "c": "<ul><li><strong>Sign in</strong>: the extension fills in the page, the password isn’t shown.</li><li><strong>Sign in, see and copy</strong>: useful on a phone, or for someone you trust.</li></ul>"
+        },
+        "3": {
+          "t": "They don’t have an account?",
+          "c": "<p>They receive an invitation by email and have seven days to create a free account. The access is waiting inside.</p>"
+        },
+        "k": "share lend give send colleague client access invite login"
+      },
+      "creer-un-groupe": {
+        "t": "How do I give several passwords to a whole team?",
+        "d": "Create a group: everyone gets their logins at once, and loses them on leaving.",
+        "1": {
+          "t": "Create the group",
+          "c": "<ol><li>Open <strong>Team</strong> and click <strong>New group</strong>.</li><li>Give it a name, for example Accounting.</li><li>Add the email addresses. You can paste several at once.</li><li>Choose the passwords, then <strong>Create the group</strong>.</li></ol><p>Groups are part of the Pro and Team plans.</p>"
+        },
+        "2": {
+          "t": "Who can change it?",
+          "c": "<p>You, and the people you make administrators: they can add or remove people and passwords.</p>"
+        },
+        "3": {
+          "t": "Someone joins or leaves?",
+          "c": "<p>Add the person to the group: all the logins are waiting. Remove them, and they lose them all at the same time.</p>"
+        },
+        "k": "group team company department several colleagues invite member role administrator"
+      },
+      "depart-collaborateur": {
+        "t": "What should I do when someone leaves the company?",
+        "d": "Remove the person in one go, take back what you had lent them, then change what they saw.",
+        "1": {
+          "t": "Before they leave",
+          "c": "<p>The accounts they saved themselves stay in their own space. Ask them to share the company ones with you, choosing “view and copy”, then save them in yours.</p>"
+        },
+        "2": {
+          "t": "On the day",
+          "c": "<ol><li>In <strong>Team</strong>, remove the person from the company. They leave every group and their licence is free again.</li><li>In <strong>Sharing</strong>, take back the logins you had lent them directly.</li><li>Ask your colleagues to check theirs.</li></ol>"
+        },
+        "3": {
+          "t": "Right after",
+          "c": "<p>Change the passwords they may have seen, on the site then in MYKEYNEST: everyone gets the new one. For important accounts, also look for “Sign out of all devices” on the site.</p>"
+        },
+        "k": "leave leaving employee intern licence remove company resign offboarding"
+      },
+      "limite-partages-gratuits": {
+        "t": "How many shares on the free plan?",
+        "d": "%shares% shares at the same time. Take one back and the place is free again.",
+        "1": {
+          "t": "What the free plan includes",
+          "c": "<p>You can lend %shares% logins at the same time. Those lent to you don’t count.</p>"
+        },
+        "2": {
+          "t": "Need more?",
+          "c": "<p>Take back one that is no longer used, or switch to Pro: shares are unlimited, and groups let you give several at once.</p>"
+        },
+        "k": "limit free number maximum quota"
+      },
+      "revoquer-partage": {
+        "t": "How do I take back a shared login?",
+        "d": "One click, and the person can no longer use it in MYKEYNEST.",
+        "1": {
+          "t": "Take it back",
+          "c": "<p>Open <strong>Sharing</strong>, find the person and click <strong>Remove</strong>. The access disappears from their account and their extension.</p>"
+        },
+        "2": {
+          "t": "Are they still signed in to the site?",
+          "c": "<p>The access leaves their list at once. To close a session that is already open too, look for “Sign out of all devices” on the site.</p>"
+        },
+        "3": {
+          "t": "Have they seen the password?",
+          "c": "<p>Change it on the site, then in MYKEYNEST. Everyone else uses the new one without doing anything.</p>"
+        },
+        "k": "revoke remove cancel delete take back stop access"
+      },
+      "installer-extension-chrome": {
+        "t": "How do I install the extension on Chrome or Edge?",
+        "d": "Add it from the Chrome Web Store, link it in one click, and your passwords fill themselves in.",
+        "1": {
+          "t": "Add the extension",
+          "c": "<p>Open MYKEYNEST on the Chrome Web Store and click <strong>Add to Chrome</strong>. The same link works with Edge.</p>"
+        },
+        "2": {
+          "t": "Link it to your account",
+          "c": "<p>In MYKEYNEST, open the <strong>Extension</strong> page and click <strong>Link the extension</strong>. No password to type again.</p>"
+        },
+        "3": {
+          "t": "Sign in to a site",
+          "c": "<p>On a sign-in page, click in the field: your accounts for this site appear. Choose one and it is filled in.</p><p class=\"tip\">Nothing appears if you have no account saved for this site. It also protects you from fake pages.</p>"
+        },
+        "k": "install extension chrome edge browser link pair"
+      },
+      "memoriser-un-compte": {
+        "t": "How do I save an account while signing in?",
+        "d": "Sign in as usual: the extension offers to save the account.",
+        "1": {
+          "t": "Say yes once",
+          "c": "<p>The extension asks for your permission before it reads a first sign-in. You can change your mind at any time in its settings, under <strong>Mémoriser mes connexions</strong> (remember my logins).</p>"
+        },
+        "2": {
+          "t": "Answer the question",
+          "c": "<ul><li><strong>Mémoriser</strong> (remember): the account is stored in MYKEYNEST.</li><li><strong>Pas maintenant</strong> (not now): the extension will offer another time.</li><li><strong>Jamais pour ce site</strong> (never for this site): it won’t ask again.</li></ul><p class=\"tip\">The extension’s own buttons are in French for now.</p>"
+        },
+        "3": {
+          "t": "Does Chrome ask the same question?",
+          "c": "<p>In the extension settings, choose <strong>Laisser faire MYKEYNEST</strong> (let MYKEYNEST handle it): the browser stops asking. You can go back at any time.</p>"
+        },
+        "k": "remember save store new account login add"
+      },
+      "installer-extension-firefox": {
+        "t": "Does the extension work on Firefox or Safari?",
+        "d": "Not yet. It is available for Chrome and Edge, on a computer.",
+        "1": {
+          "t": "Compatible browsers",
+          "c": "<p>The extension needs Chrome or Edge, version 123 or later. The Firefox version is not published yet, and neither is the Safari one.</p><p class=\"tip tip--warn\">Never install a MYKEYNEST extension found anywhere other than the Chrome Web Store.</p>"
+        },
+        "2": {
+          "t": "In the meantime",
+          "c": "<p>Open MYKEYNEST in Firefox or Safari and copy the password in one click. Everything else works the same way.</p>"
+        },
+        "k": "firefox safari brave opera browser compatible mac"
+      },
+      "autofill-ne-fonctionne-pas": {
+        "t": "The password doesn’t fill in. What should I do?",
+        "d": "Four checks, from the most to the least common.",
+        "1": {
+          "t": "Is the account saved for this site?",
+          "c": "<p>The extension only offers an account on its own site. Open it in MYKEYNEST and compare its address with the page’s.</p>"
+        },
+        "2": {
+          "t": "Is the extension linked?",
+          "c": "<p>Click its icon in the browser bar. If it asks you to sign in, link it from the <strong>Extension</strong> page in MYKEYNEST.</p>"
+        },
+        "3": {
+          "t": "Is the site muted?",
+          "c": "<p>Check in the extension settings whether you added its address to the ignored sites, or chose the quiet mode.</p>"
+        },
+        "4": {
+          "t": "Has the page been open for a while?",
+          "c": "<p>Reload it with <kbd>F5</kbd>. If nothing changes, click the extension icon: you can copy the username and the password there. Then write to us with the site’s address and we will take a look.</p>"
+        },
+        "k": "autofill not working bug problem empty broken fill"
+      },
+      "difference-free-pro": {
+        "t": "What is the difference between the free plan, Pro and Team?",
+        "d": "Free to start, Pro for one person without limits, Team for a company.",
+        "1": {
+          "t": "The free plan",
+          "c": "<p>%credentials% passwords, %shares% shares, the generator and the extension on one browser. No card and no end date.</p>"
+        },
+        "2": {
+          "t": "Pro, €%pro% a month",
+          "c": "<p>Unlimited passwords and shares, groups, notes, security check, import and email verification.</p>"
+        },
+        "3": {
+          "t": "Team, €%team% per person per month",
+          "c": "<p>All of Pro for everyone, the extension on %installations% browsers per person and company management: licences, members and roles. From %seats% licences.</p>"
+        },
+        "k": "price pricing plan offer free pro team cost compare licence"
+      },
+      "passer-au-pro": {
+        "t": "How do I switch to the Pro plan?",
+        "d": "From your settings, in a minute. Your passwords and shares stay where they are.",
+        "1": {
+          "t": "Change plan",
+          "c": "<ol><li>Open <strong>Settings</strong>, then your plan.</li><li>Click <strong>Switch to Pro</strong>.</li><li>Pay on Stripe’s page. Everything is unlocked right after.</li></ol>"
+        },
+        "2": {
+          "t": "Who sees my bank card?",
+          "c": "<p>Stripe only. MYKEYNEST never sees or stores your card number.</p>"
+        },
+        "3": {
+          "t": "Where are my invoices?",
+          "c": "<p>On the <strong>Subscription</strong> page, under <strong>Invoices and bank card</strong>.</p>"
+        },
+        "k": "pay payment card invoice upgrade subscribe stripe change"
+      },
+      "annuler-abonnement": {
+        "t": "How do I stop my subscription?",
+        "d": "One button is enough. You keep your plan until the end of the month you paid for.",
+        "1": {
+          "t": "Stop the subscription",
+          "c": "<p>Open the <strong>Subscription</strong> page and click <strong>Stop the subscription</strong>. Your plan stays active until the end of the period you have paid for.</p>"
+        },
+        "2": {
+          "t": "What happens to my passwords?",
+          "c": "<p>Nothing is deleted. You go back to the free plan and keep all your passwords. Above %credentials%, you simply can’t add more.</p>"
+        },
+        "k": "cancel stop end refund unsubscribe"
+      }
+    }
+  },
+  "meta": {
+    "default": {
+      "title": "Password manager for small teams | MYKEYNEST",
+      "description": "Store your team’s passwords, lend an access without revealing the password, take it back whenever you want. Hosted in France, free to start."
+    },
+    "image": "A nest of logos linked to a colleague’s screen: she is signed in, the password stays with you"
+  },
+  "home": {
+    "title": {
+      "1": "Share the access.",
+      "2": "Keep the password."
+    },
+    "lead": "MYKEYNEST is a password manager for small teams. Your colleagues sign in with one click, and you take the access back whenever you want.",
+    "how": "See how it works",
+    "story": {
+      "title": "Four gestures are all it takes",
+      "lead": "The accounts in the scene are made up, the gestures are real. Try them here, no account needed.",
+      "scene": "Try the four gestures",
+      "keep": {
+        "title": "Put away what lies around",
+        "text": "A sticky note, a message, a spreadsheet: every password goes into its own cell. It is encrypted before it is saved.",
+        "link": "Import from another tool"
+      },
+      "fill": {
+        "title": "Sign in with one click",
+        "text": "The extension recognises the site and fills in the form for you. On an address that imitates the real one, it offers nothing.",
+        "link": "Discover the extension"
+      },
+      "share": {
+        "title": "Lend, then take back",
+        "text": "Choose the person, what they can do and until when. The access ends on the date you set, or right away if you remove it.",
+        "link": "See access sharing"
+      },
+      "check": {
+        "title": "Fix the weakest ones",
+        "text": "The security check finds weak or reused passwords and tells you which one to change first. It comes with Pro and Team.",
+        "link": "Test a password"
+      }
+    },
+    "who": {
+      "title": "Made for teams without an IT department",
+      "teams": {
+        "title": "Small teams",
+        "text": "Everyone finds the right logins when they join, and loses them when they leave."
+      },
+      "agencies": {
+        "title": "Agencies and freelancers",
+        "text": "One group per client, an end date for every contractor."
+      },
+      "switch": {
+        "title": "Already using something?",
+        "text": "Come from Chrome, LastPass, Bitwarden or a spreadsheet with a single file."
+      }
+    },
+    "safe": {
+      "title": "What our database keeps",
+      "lead": "Type anything: the grid shows what a password looks like once encrypted.",
+      "link": "Follow the path of a password"
+    },
+    "tool": {
+      "title": "Leave with a strong password",
+      "lead": "Free, no account. It is made in your browser and never sent to us.",
+      "more": "The other free tools"
+    },
+    "price": {
+      "title": "Start for free, no commitment later",
+      "lead": "Prices are per month. If you stop, nothing is deleted.",
+      "link": "Work out the price for your team"
+    },
+    "faq": {
+      "1": {
+        "q": "What is a password manager?",
+        "a": "It is one encrypted place for all your passwords. You only remember the one that opens it. It fills in the others for you and lets you share them without writing them in a message."
+      },
+      "2": {
+        "q": "Does the person I lend an access to see the password?",
+        "a": "You decide. With “Log in only”, the extension fills it in without showing it. With “see and copy”, the person can also read it. After a difficult departure, change it on the site: the whole team gets the new one."
+      },
+      "3": {
+        "q": "What if I forget my MYKEYNEST password?",
+        "a": "Click “Forgot password”: you get a link by email to choose a new one. Everything you saved is kept."
+      },
+      "4": {
+        "q": "Does it work on my phone?",
+        "a": "Yes: open MYKEYNEST in your phone’s browser, or install it on your home screen. You copy your passwords with one tap. On a computer, the extension fills them in for you."
+      },
+      "5": {
+        "q": "What happens to my passwords if I stop paying?",
+        "a": "You move to the free plan at the end of the month you paid for and nothing is deleted. Beyond %count% passwords, you keep yours but can’t add more."
+      },
+      "6": {
+        "q": "Where is my data?",
+        "a": "In France, with the hosting company o2switch in Clermont-Ferrand. The privacy page lists what we keep, why, and how to delete it."
+      },
+      "ask": "Another question?",
+      "write": "Write to us"
+    }
+  },
+  "lend": {
+    "pick": "Pick the site to lend",
+    "cell": "Lend access to %site%",
+    "stays": "The password stays in your nest",
+    "take": "Take it back",
+    "signin": "Log in",
+    "signed": "Léa is signed in",
+    "taken": "Access removed",
+    "screen": "Léa’s screen",
+    "said_lent": "%site%: Léa is signed in.",
+    "said_taken": "%site%: Léa’s access has been removed."
+  },
+  "cipher": {
+    "label": "A sample password, not a real one",
+    "note": "AES-256-GCM encryption computed in your browser. Nothing is sent.",
+    "sample": "moon2019",
+    "result": "The same password, encrypted"
+  },
+  "maker": {
+    "result": "Suggested password",
+    "again": "Another one",
+    "copy": "Copy",
+    "copied": "Copied",
+    "length": "Length",
+    "characters": "%count% characters",
+    "verdict": {
+      "1": "Weak: someone can find it",
+      "2": "Fair: make it a little longer",
+      "3": "Strong",
+      "4": "Very strong"
+    },
+    "kinds": "Characters",
+    "kind": {
+      "upper": "Capital letters",
+      "lower": "Small letters",
+      "digits": "Digits",
+      "symbols": "Symbols"
+    },
+    "clear": "Without look-alikes (l, I, O, 0, 1)"
+  },
+  "install": {
+    "meta": {
+      "title": "Install MYKEYNEST on iPhone, Android or a computer",
+      "description": "Add MYKEYNEST to your phone’s home screen without downloading anything. The exact steps for iPhone, Android and computer, shown one by one."
+    },
+    "crumb": "Install the app",
+    "title": "Your passwords, on the home screen",
+    "lead": "Nothing to download: MYKEYNEST is added from your browser, in a few seconds.",
+    "where": "Your device",
+    "kind": {
+      "ios": "iPhone and iPad",
+      "android": "Android",
+      "pc": "Computer"
+    },
+    "now": "Install now",
+    "ios": {
+      "title": "In Safari",
+      "1": "Tap <strong>⋯</strong> next to the address, then <strong>Share</strong>. If you can already see the square with an arrow, tap it directly.",
+      "2": "Scroll down the list and choose <strong>Add to Home Screen</strong>.",
+      "3": "Leave <strong>Open as Web App</strong> on, then tap <strong>Add</strong>.",
+      "call": {
+        "1": "Share",
+        "2": "Add to Home Screen",
+        "3": "Add"
+      }
+    },
+    "android": {
+      "title": "In Chrome",
+      "1": "Tap <strong>⋮</strong>, to the right of the address.",
+      "2": "Choose <strong>Install and create shortcut</strong>. In some versions the line is called <strong>Add to Home screen</strong>.",
+      "3": "Tap <strong>Install</strong>.",
+      "call": {
+        "1": "Chrome menu",
+        "2": "Install and create shortcut",
+        "3": "Install"
+      }
+    },
+    "pc": {
+      "title": "In Chrome or Edge",
+      "1": "Open key-nest.com and click the <strong>Install</strong> icon, to the right of the address.",
+      "2": "Confirm with <strong>Install</strong>.",
+      "3": "MYKEYNEST opens in its own window. Pin it to the taskbar to find it again.",
+      "call": {
+        "1": "Install the app",
+        "2": "Install",
+        "3": "Its own window"
+      }
+    },
+    "scan": "Reading this on a computer? Scan this code with your phone: the page will open there with the right steps.",
+    "scan_label": "Code to scan to open this page on a phone",
+    "state": {
+      "pending": "Your browser is asking you to confirm.",
+      "accepted": "Done. The app is on its way to your home screen.",
+      "dismissed": "The installation was cancelled. You can follow the steps below.",
+      "error": "Your browser couldn’t install it. Follow the steps below instead."
+    },
+    "why": {
+      "title": "The same account, without looking for the tab",
+      "1": {
+        "t": "One tap to open",
+        "d": "MYKEYNEST sits next to your other apps and opens full screen."
+      },
+      "2": {
+        "t": "Copy, then paste",
+        "d": "Find an account, copy its password and go back to the app you wanted to enter."
+      },
+      "3": {
+        "t": "Nothing kept on the device",
+        "d": "Your passwords stay in your account. If you lose the phone, sign it out remotely."
+      }
+    },
+    "faq": {
+      "1": {
+        "q": "Why isn’t MYKEYNEST in the App Store or on Google Play?",
+        "a": "It is a web app: your browser installs it itself, without an app store. You always have the latest version, with no update to do."
+      },
+      "2": {
+        "q": "Does it work without an internet connection?",
+        "a": "You need a connection to read your passwords, and that is on purpose: they are never copied to the device. A lost phone doesn’t take them with it."
+      },
+      "3": {
+        "q": "Does it fill in passwords by itself?",
+        "a": "On a computer, yes: the extension for Chrome and Edge does it. On a phone, you copy the password with one tap, then paste it."
+      },
+      "4": {
+        "q": "I can’t see “Add to Home Screen” on my iPhone.",
+        "a": "Check that the page is open in Safari. At the bottom of the list, “Edit Actions” also lets you add this line back if it was removed."
+      },
+      "5": {
+        "q": "How do I remove it?",
+        "a": "Like any app: hold your finger on the icon, then remove it. Your account and your passwords are not deleted."
+      }
+    },
+    "final": {
+      "title": "Start with a first password"
+    },
+    "banner": {
+      "ios": "Add MYKEYNEST to your home screen."
+    }
+  },
+  "plan": {
+    "meta": {
+      "title": "Small business cybersecurity: a 30-day checklist | MYKEYNEST",
+      "description": "Twelve concrete steps to protect a small company in a month, under five hours in all. Tick them off online or print them, free."
+    },
+    "title": "Protect your company in 30 days",
+    "lead": "Twelve steps, under five hours in all. Tick them off through the month: your progress stays in this browser.",
+    "done": "of %count% steps",
+    "left": "%time% to go",
+    "over": "All done. Take the check again and see the difference.",
+    "minutes": "%count% min",
+    "hour": "%hours% h %minutes%",
+    "print": "Print the list",
+    "reset": "Untick everything",
+    "week": "Week %count%",
+    "1": {
+      "t": "Close the wide open doors",
+      "1": {
+        "t": "Change your email password",
+        "d": "It is the one that lets you change all the others. Take a long, new one."
+      },
+      "2": {
+        "t": "Turn on two-step verification",
+        "d": "For your email, bank and social media, in their security settings."
+      },
+      "3": {
+        "t": "List the company’s accounts",
+        "d": "Website, hosting, bank, social media, software. Next to each: who uses it."
+      }
+    },
+    "2": {
+      "t": "Put the logins in order",
+      "1": {
+        "t": "Gather the passwords in one place",
+        "d": "Import them from the browser or the spreadsheet into a password manager, then delete the file."
+      },
+      "2": {
+        "t": "Create one group per job",
+        "d": "Everyone gets the logins for their work, and nothing else."
+      },
+      "3": {
+        "t": "Remove the people who have left",
+        "d": "Former staff, interns, contractors. Change the passwords they knew."
+      }
+    },
+    "3": {
+      "t": "Get ready for the bad day",
+      "1": {
+        "t": "Copy your vital data to two places",
+        "d": "Customers, invoices, accounts. One of the copies stays unplugged, away from the office."
+      },
+      "2": {
+        "t": "Restore a file to try it out",
+        "d": "Take any invoice and open it from the backup."
+      },
+      "3": {
+        "t": "Turn on automatic updates",
+        "d": "Computers, phones, router, website and its plugins."
+      }
+    },
+    "4": {
+      "t": "Bring the team on board",
+      "1": {
+        "t": "Show three scam messages",
+        "d": "Fake parcel, fake supplier, fake boss in a hurry. Say who to report the next ones to."
+      },
+      "2": {
+        "t": "Set the rule for transfers",
+        "d": "When bank details change, call a number you already know. No exceptions."
+      },
+      "3": {
+        "t": "Put up the emergency sheet",
+        "d": "Fill it in on this page, print it, stick it near the router."
+      }
+    },
+    "link": {
+      "generator": "Create a password",
+      "switch": "See how to import",
+      "teams": "See the groups"
+    },
+    "sheet": {
+      "title": "The sheet to stick near the router",
+      "lead": "On the day of an attack, you don’t look for what to do. You read.",
+      "head": "If we are attacked",
+      "1": "Unplug the device from the network and turn off Wi-Fi. Don’t switch it off: it holds evidence.",
+      "2": "Call the person who looks after the computers.",
+      "3": "Contact your national cyber helpline from another device.",
+      "4": "Don’t pay a ransom. Tell the bank and the insurer.",
+      "5": "Report it to the police within 72 hours: your insurance may depend on it. Tell the data protection authority too if customer data is affected.",
+      "it": "IT support",
+      "bank": "Bank",
+      "insurer": "Insurer",
+      "print": "Print the sheet"
+    },
+    "faq": {
+      "1": {
+        "q": "Where do I start if I only have an hour?",
+        "a": "With week 1: a new password for your email and two-step verification. They are the most useful twenty-five minutes of the month."
+      },
+      "2": {
+        "q": "Do I need to know about computers?",
+        "a": "No. Each step is done in the settings of a tool you already use. For the network and the backups, your IT provider can help."
+      },
+      "3": {
+        "q": "Are my ticks shared with you?",
+        "a": "No. They are kept in this browser, on this device. To follow the plan with others, print the list."
+      },
+      "4": {
+        "q": "Where are the official recommendations?",
+        "a": "The French cybersecurity agency publishes a guide for small companies in 13 questions, and Cybermalveillance.gouv.fr has a sheet for each situation. This plan follows their main lines, in the order that is quickest to put in place."
+      },
+      "5": {
+        "q": "What happens after 30 days?",
+        "a": "Half an hour every quarter is enough: remove the people who left, restore a file, take the 10-question check again."
+      }
+    },
+    "final": {
+      "title": "Start on week 2 right now",
+      "text": "Gathering the passwords and sharing out the logins is exactly what MYKEYNEST does."
+    }
+  },
+  "pricing": {
+    "meta": {
+      "title": "Pricing: free, Pro €%pro%, Team €%team% per person | MYKEYNEST",
+      "description": "Free up to %count% passwords. Pro at €%pro% a month for one person, Team at €%team% per person from %people% licences. No commitment, no card needed to start."
+    },
+    "title": "Pricing: how many are you?",
+    "lead": "Slide the cell. The price and the plan that suits you follow.",
+    "count": {
+      "label": "Number of people",
+      "one": "1 person",
+      "many": "%count% people",
+      "more": "One more person",
+      "less": "One person fewer",
+      "plan": "Suggested plan",
+      "month": "a month",
+      "each": "That is €%amount% per person",
+      "alone": "For %limit% passwords or fewer, the free plan is enough.",
+      "few": "Only one person lends accesses? One Pro account is enough: the others receive them with a free account.",
+      "spare": "Team starts at %min% licences. At this size it already costs less than separate Pro accounts, and you have one to spare.",
+      "team": "You set the number of licences when you pay, and add more as the team grows.",
+      "choose": "Choose %plan%",
+      "free": "Start for free"
+    },
+    "facts": {
+      "title": "You can stop whenever you want",
+      "1": {
+        "t": "You pay by the month",
+        "d": "You stop from your account, without writing to us."
+      },
+      "2": {
+        "t": "Nothing is deleted",
+        "d": "At the end of the month you paid for, you move to the free plan with everything you saved."
+      },
+      "3": {
+        "t": "Stripe handles the payment",
+        "d": "Your card number never goes through our servers."
+      }
+    },
+    "faq": {
+      "1": {
+        "q": "Does the free plan ever end?",
+        "a": "No. You keep it as long as you want, and we don’t ask for a card. It includes %count% passwords and %shares% shares."
+      },
+      "2": {
+        "q": "Do the people I lend an access to have to pay?",
+        "a": "No. A free account is enough to receive an access and use it."
+      },
+      "3": {
+        "q": "What happens when someone joins or leaves?",
+        "a": "With Team, you add a licence from your account: only the rest of the current month is charged. When someone leaves, you remove them from the company. They lose the accesses of every group and their licence becomes free again."
+      },
+      "4": {
+        "q": "Can I move from Pro to Team?",
+        "a": "Yes, at any time, from the Subscription page. The difference is worked out on the rest of the current month. Your passwords and shares stay as they are."
+      },
+      "5": {
+        "q": "Can you help us get started?",
+        "a": "Yes. We offer an audit, guided setup and team training, on quote. Tell us about your situation on the Contact page."
+      }
+    }
+  },
+  "security": {
+    "meta": {
+      "title": "Security: passwords and notes encrypted with AES-256 | MYKEYNEST",
+      "description": "Follow a password from your keyboard to our database: HTTPS, AES-256-GCM encryption, one key per account and hosting in France."
+    },
+    "title": "How we protect your passwords",
+    "lead": "Type a fake one and follow it, from your keyboard to our database.",
+    "trip": {
+      "input": "A sample password, not a real one",
+      "ours": "MYKEYNEST’s secret",
+      "yours": "Your account’s secret",
+      "1": {
+        "t": "In your browser",
+        "d": "It travels to us over an encrypted connection (HTTPS), like an online payment."
+      },
+      "2": {
+        "t": "On our server",
+        "d": "Two secrets come together to form the key: ours and your account’s. Neither is enough on its own."
+      },
+      "3": {
+        "t": "In the database",
+        "d": "Encrypted with AES-256-GCM, it changes every time it is saved, even if the password stays the same."
+      },
+      "note": "The computation is redone here, in your browser. Nothing is sent."
+    },
+    "who": {
+      "title": "Who can read your passwords?",
+      "1": {
+        "t": "Someone who stole our database",
+        "d": "Your passwords and notes are only encrypted text there. Our secret, half of the key, is kept elsewhere.",
+        "a": "No"
+      },
+      "2": {
+        "t": "Someone listening to the network",
+        "d": "The connection between your browser and our server is encrypted, even on public wifi.",
+        "a": "No"
+      },
+      "3": {
+        "t": "A person you lend an access to",
+        "d": "You decide each time: they only log in, or they can also see the password.",
+        "a": "You decide"
+      },
+      "4": {
+        "t": "You",
+        "d": "MYKEYNEST decrypts them when you ask, to show them or fill in a page. And if you forget your password, you get everything back by email.",
+        "a": "Yes, always"
+      }
+    },
+    "strong": {
+      "title": "Three more protections",
+      "1": {
+        "t": "One key per account",
+        "d": "Each account has its own secret. One account’s key never opens what belongs to another."
+      },
+      "2": {
+        "t": "Your notes, like your passwords",
+        "d": "Title and text are encrypted with AES-256-GCM before they are saved."
+      },
+      "3": {
+        "t": "Nothing changes silently",
+        "d": "Every encrypted text carries a seal. If a single character is altered in the database, it is rejected."
+      }
+    },
+    "account": {
+      "title": "Your account is guarded too",
+      "1": {
+        "t": "A new device asks for permission",
+        "d": "You receive an email and approve it yourself. This two-factor check is turned on in your settings, with Pro and Team."
+      },
+      "2": {
+        "t": "You see where your account is open",
+        "d": "The list of your devices is in the settings. One click signs one out."
+      },
+      "3": {
+        "t": "Changing your password closes everything",
+        "d": "All your devices are signed out, and it takes the new one to come back."
+      }
+    },
+    "faq": {
+      "1": {
+        "q": "How is the encryption key protected?",
+        "a": "It is not written anywhere. Our server builds it when you ask, from two secrets stored separately: your account’s and ours."
+      },
+      "2": {
+        "q": "Where is the data hosted?",
+        "a": "In France, with o2switch, in Clermont-Ferrand. The privacy page says what we keep, for how long, and how to ask for its deletion."
+      },
+      "3": {
+        "q": "What happens if I forget my MYKEYNEST password?",
+        "a": "You receive a link by email to choose a new one, and everything you saved is kept. So protect your mailbox with a unique password too."
+      },
+      "4": {
+        "q": "Are my notes encrypted too?",
+        "a": "Yes, both the title and the text, with the same AES-256-GCM encryption as your passwords. The note you attach to a password is encrypted too."
+      },
+      "5": {
+        "q": "How do I report a security issue?",
+        "a": "Write to contact@key-nest.com with the steps to reproduce it. Please wait for our reply before talking about it publicly."
+      }
+    }
+  },
+  "share": {
+    "meta": {
+      "title": "Share a password without sending it | MYKEYNEST",
+      "description": "Give someone access to an account without writing the password in a message. Choose the person, what they can do and the end date, then take it back whenever you want."
+    },
+    "title": "Share a password without sending it",
+    "lead": "Choose a person, what they can do and until when. Opposite, you see exactly what they will have in front of them.",
+    "desk": {
+      "you": "You lend",
+      "who": "To whom?",
+      "can": "This person will be able to",
+      "connect": "Log in",
+      "connect_help": "The extension fills in the password without showing it.",
+      "reveal": "Log in, see and copy",
+      "reveal_help": "Handy on a phone, or for someone you trust.",
+      "for": "For",
+      "day": "24 hours",
+      "week": "7 days",
+      "month": "30 days",
+      "none": "No limit",
+      "their": "At %name%’s",
+      "received": "Shared with you",
+      "from": "From camille@example.com",
+      "hidden": "Password hidden",
+      "show": "Show",
+      "hide": "Hide",
+      "until": "Until %date%",
+      "no_end": "No end date",
+      "signin": "Log in",
+      "signed": "Signed in",
+      "ended": "This access has ended",
+      "ended_text": "Maison Lune has left %name%’s list. Your password hasn’t moved.",
+      "take": "Take it back",
+      "again": "Lend again"
+    },
+    "leak": {
+      "title": "A message keeps your password forever",
+      "lead": "Have Karim leave the team and see what he keeps in each case.",
+      "leave": "Karim leaves the team",
+      "back": "Karim comes back",
+      "sent": "Sent in a message",
+      "lent": "Lent with MYKEYNEST",
+      "place": {
+        "1": "On his phone",
+        "2": "In the backup",
+        "3": "In the group chat",
+        "4": "In a screenshot"
+      },
+      "still": "Still readable",
+      "on": "Karim signs in",
+      "off": "Access removed",
+      "note": "If you had let him see the password, MYKEYNEST reminds you to change it on the site too."
+    },
+    "facts": {
+      "title": "What if…",
+      "1": {
+        "t": "They don’t have an account?",
+        "d": "They get an invitation by email and have 7 days to create one. It’s free for them."
+      },
+      "2": {
+        "t": "They need more time?",
+        "d": "They ask you from MYKEYNEST. You pick a new date, or let the access end."
+      },
+      "3": {
+        "t": "You forgot the date?",
+        "d": "You are both told less than 24 hours before it ends."
+      }
+    },
+    "faq": {
+      "1": {
+        "q": "Does the other person have to install something?",
+        "a": "To sign in without seeing the password, yes: the extension, on Chrome or Edge. On a phone, choose “see and copy” instead."
+      },
+      "2": {
+        "q": "How do I lend an access without showing the password?",
+        "a": "Choose “Log in only”: the extension fills in the page without ever showing it. For a sensitive account, change the password after someone leaves: the others get the new one without doing anything."
+      },
+      "3": {
+        "q": "If I change the password, do I have to share it again?",
+        "a": "No. Save it once in MYKEYNEST and everyone you lent it to uses the new one without doing anything."
+      },
+      "4": {
+        "q": "How do I close an access properly when someone leaves?",
+        "a": "Remove it in MYKEYNEST: it leaves the person’s list. Then, on the site, choose “Sign out of all devices” to close the sessions already open too."
+      },
+      "5": {
+        "q": "How many accesses can I lend?",
+        "a": "%count% with the free plan, as many as you want with Pro and Team. To give several passwords to several people at once, create a group: it comes with Pro and Team."
+      }
+    },
+    "final": {
+      "title": "Lend your first access",
+      "text": "Put a password away, enter an email address, and it’s done."
+    }
+  },
+  "sign": {
+    "mail": {
+      "button": "New password"
+    },
+    "approve": {
+      "ask": "Is this you?",
+      "button": "Yes, it’s me"
+    }
+  },
+  "switch": {
+    "meta": {
+      "title": "Import passwords from Chrome, LastPass, Dashlane | MYKEYNEST",
+      "description": "How to get your passwords out of Chrome, Edge, Firefox, LastPass, Dashlane, Bitwarden, 1Password or KeePass, and find them in MYKEYNEST a few minutes later."
+    },
+    "title": "Switch password managers without retyping a thing",
+    "lead": "Tell us where your passwords are today. Here is the way, step by step.",
+    "where": "Where are your passwords today?",
+    "sheet": "Spreadsheet",
+    "from": "Export from %name%",
+    "from_other": "Prepare your spreadsheet",
+    "then": {
+      "1": "In MYKEYNEST, open “Import” and drop the file. You see what it contains before saving.",
+      "2": "Delete the file and empty the bin: anyone could read it."
+    },
+    "plans": "Import is part of the Pro and Team plans.",
+    "compare": "See the plans",
+    "file": "passwords.csv",
+    "weeks": {
+      "title": "Two weeks to switch without risk",
+      "1": {
+        "t": "Day 1, import",
+        "d": "The import copies your accounts. Your old tool keeps its own, nothing is lost."
+      },
+      "2": {
+        "t": "Day 2, install the extension",
+        "d": "Turn off autofill in the old tool, so each page gets a single suggestion."
+      },
+      "3": {
+        "t": "Work as usual",
+        "d": "An account is missing? The extension offers to remember it when you sign in."
+      },
+      "4": {
+        "t": "Day 14, close the old one",
+        "d": "Everything is here. Delete your data from the old service, then your account."
+      }
+    },
+    "gains": {
+      "title": "What is waiting for you",
+      "1": {
+        "t": "A check right away",
+        "d": "As soon as the import is done, you know which passwords are weak or reused, and which one to start with."
+      },
+      "2": {
+        "t": "Logins you can lend",
+        "d": "To one person, for a set time, and you take them back whenever you want."
+      },
+      "3": {
+        "t": "One group per job or client",
+        "d": "When someone leaves, all their logins go with the group."
+      }
+    },
+    "faq": {
+      "1": {
+        "q": "What happens to my notes, cards and one-time codes?",
+        "a": "The import takes the name, the site, the username and the password. With Pro and Team, copy your notes into MYKEYNEST: they are encrypted there, like your passwords. Keep your usual app for one-time codes."
+      },
+      "2": {
+        "q": "What if an account is already in MYKEYNEST?",
+        "a": "It stays as it is. When the site and the username are the same, the line in the file is skipped: you won’t get a duplicate."
+      },
+      "3": {
+        "q": "Can I import with the free plan?",
+        "a": "Import comes with Pro and Team. With the free plan you add up to %count% accounts yourself, or the extension remembers them as you sign in."
+      },
+      "4": {
+        "q": "How many accounts at once?",
+        "a": "%rows% lines and %size% MB per file. Beyond that, split your file in two and import them one after the other."
+      },
+      "5": {
+        "q": "My tool is not on the list. Can I still do it?",
+        "a": "Yes, if it exports a CSV file with three columns: the site, the username and the password. MYKEYNEST recognises their names in English and French, and comma, semicolon and tab separators."
+      }
+    },
+    "final": {
+      "title": "Moving your passwords today?"
+    }
+  },
+  "teams": {
+    "meta": {
+      "title": "Password manager for small companies | MYKEYNEST",
+      "description": "One group per job, one access per person, and everything is removed in one go when someone leaves. Hosted in France, €%team% per person a month."
+    },
+    "title": "The password manager for small companies",
+    "lead": "Everyone gets the logins their job needs. When they leave, you take them all back in one go.",
+    "crew": {
+      "shop": "Store",
+      "social": "Social media",
+      "money": "Finance",
+      "count": "%count% accesses",
+      "free": "Free licence",
+      "remove": "Remove",
+      "remove_who": "Remove %name% from the company",
+      "invite": "Invite",
+      "invite_who": "Invite %name%",
+      "start": "Remove someone and watch the threads.",
+      "gone": "%name% no longer has access to anything: %count% accesses removed at once, and a licence is free.",
+      "here": "%name% already has their %count% accesses. No password went through a message."
+    },
+    "gains": {
+      "title": "What your team gets out of it",
+      "1": {
+        "t": "Everyone sees what concerns them",
+        "d": "Store, finance, social media: you join a group and get its logins, nothing else."
+      },
+      "2": {
+        "t": "A password changes only once",
+        "d": "You save it in MYKEYNEST and the whole team uses the new one, without doing anything."
+      },
+      "3": {
+        "t": "The weak ones stand out",
+        "d": "The security check finds easy or reused passwords, and says which one to start with."
+      },
+      "4": {
+        "t": "Nobody has anything to learn",
+        "d": "The extension recognises the site and fills in the page. The team clicks, and gets to work."
+      },
+      "5": {
+        "t": "Contractors come and go",
+        "d": "Accountant, photographer, developer: lend an access with an end date, without giving them the password."
+      },
+      "6": {
+        "t": "Your data stays in France",
+        "d": "It is hosted with o2switch, in Clermont-Ferrand. Your passwords and notes are encrypted there."
+      }
+    },
+    "start": {
+      "title": "Where to start",
+      "1": {
+        "t": "Import your spreadsheet",
+        "d": "Or the passwords from Chrome, LastPass or Bitwarden. One CSV file is enough."
+      },
+      "2": {
+        "t": "Create your groups",
+        "d": "One per job or per client. Add the accounts the team shares."
+      },
+      "3": {
+        "t": "Invite the team",
+        "d": "Everyone gets an email, chooses a password and finds their logins."
+      },
+      "4": {
+        "t": "Fix the weakest",
+        "d": "Follow the security check, one password at a time."
+      },
+      "link": "See the full 30-day plan"
+    },
+    "price": {
+      "title": "For ten people, it’s €%amount% a month",
+      "lead": "That is €%each% per person, no commitment, from %count% licences.",
+      "link": "Work it out for your team"
+    },
+    "faq": {
+      "1": {
+        "q": "There are fewer than %count% of us. Is it for us?",
+        "a": "Yes. With a Pro account you create groups and lend accesses without limit; the others receive them with a free or Pro account. The Team plan adds licences and roles, from %count% people."
+      },
+      "2": {
+        "q": "Can the administrator see personal passwords?",
+        "a": "No. What each person saves for themselves stays theirs. Only passwords placed in a group, or lent, are shared."
+      },
+      "3": {
+        "q": "What should we do when someone leaves?",
+        "a": "Remove the person from the company: they leave every group and their licence becomes free. Then change the passwords they could see, and sign out their sessions on the most sensitive sites."
+      },
+      "4": {
+        "q": "Can we import what we already have?",
+        "a": "Yes, with Pro and Team, from a CSV file of up to 5,000 lines. You check the list before saving it."
+      },
+      "5": {
+        "q": "Do we need an IT department?",
+        "a": "No. Everything is done from the browser. If you would rather be guided, we offer setup and training, on quote."
+      }
+    },
+    "final": {
+      "title": "Lend the right accesses from tomorrow"
+    }
+  },
+  "generator": {
+    "meta": {
+      "title": "Free, safe password generator | MYKEYNEST",
+      "description": "Create a long password nobody can guess, from 8 to 40 characters. Free, no account, and nothing leaves your browser."
+    },
+    "title": "Password generator",
+    "lead": "Long, unique, impossible to guess. It is made in your browser and sent nowhere.",
+    "time": {
+      "title": "Four more characters change everything",
+      "lead": "How long it would take to find a random password at a hundred billion tries a second. A single recent graphics card can do it when a site protects its passwords badly.",
+      "count": "%count% characters",
+      "8": "1.5 hours",
+      "12": "5,900 years",
+      "16": "196 billion years",
+      "20": "Far longer than the age of the Universe"
+    },
+    "rules": {
+      "title": "Three rules are enough",
+      "1": {
+        "t": "One per site",
+        "d": "If a site gets its data stolen, your other accounts are safe."
+      },
+      "2": {
+        "t": "Sixteen characters, or more",
+        "d": "The site won’t take that many? Use as many as it accepts, with symbols."
+      },
+      "3": {
+        "t": "Don’t memorise it",
+        "d": "A password manager keeps it and fills in the page for you. The MYKEYNEST extension creates one whenever you open an account."
+      }
+    },
+    "faq": {
+      "1": {
+        "q": "Is the password sent or saved anywhere?",
+        "a": "No. Your browser draws it at random and it stays on your screen. Close the page and it is gone, so copy it first."
+      },
+      "2": {
+        "q": "How long should it be?",
+        "a": "The French data protection authority asks for at least 12 characters with capitals, small letters, digits and symbols, or 14 without symbols. Since you don’t have to remember it, take 20."
+      },
+      "3": {
+        "q": "The site refuses my password. What can I do?",
+        "a": "Some sites limit the length or forbid symbols. Untick “Symbols” or make it shorter, but stay above 12 characters."
+      },
+      "4": {
+        "q": "Should passwords be changed regularly?",
+        "a": "Not any more: the French data protection authority has dropped that advice for ordinary accounts. Change it when it has leaked, when it is used in several places, or when someone who knew it leaves."
+      },
+      "5": {
+        "q": "What about a password I have to type?",
+        "a": "Choose a passphrase instead: seven random words can be remembered, and hold just as well."
+      }
+    },
+    "final": {
+      "title": "A good password deserves a nest"
+    }
+  },
+  "phrase": {
+    "meta": {
+      "title": "Passphrase generator, easy to remember | MYKEYNEST",
+      "description": "Seven random English words: a strong passphrase that is easy to type and remember. Free, no account, made in your browser."
+    },
+    "title": "Passphrase generator",
+    "lead": "Words drawn at random. Don’t like one? Touch it and it changes.",
+    "result": "Suggested passphrase",
+    "change": "Change the word %word%",
+    "again": "Another one",
+    "length": "Number of words",
+    "words": "%count% words",
+    "between": "Between the words",
+    "separator": {
+      "1": "Hyphen",
+      "2": "Dot",
+      "3": "Space",
+      "4": "Nothing"
+    },
+    "capital": "A capital letter on each word",
+    "number": "A number at the end",
+    "learn": {
+      "title": "Three minutes to remember it",
+      "1": {
+        "t": "Make up a story",
+        "d": "Link the words in an absurd scene. The funnier it is, the better it sticks."
+      },
+      "2": {
+        "t": "Type it five times",
+        "d": "Your fingers learn it faster than you do. Close your eyes on the fifth try."
+      },
+      "3": {
+        "t": "Use it tomorrow",
+        "d": "After a night’s sleep, it is yours. Destroy the paper that helped you."
+      }
+    },
+    "faq": {
+      "1": {
+        "q": "Passphrase or password: which one?",
+        "a": "A passphrase for what you type yourself: your computer, your email, your MYKEYNEST password. A random password for everything else, since your password manager fills it in."
+      },
+      "2": {
+        "q": "How many words do I need?",
+        "a": "Seven is the minimum given by the French data protection authority for a passphrase used on its own. Each extra word makes it 2,048 times harder to find."
+      },
+      "3": {
+        "q": "Can I choose the words myself?",
+        "a": "Better not. We all pick words that go together, a first name, a town, a song. Chance has no such habits."
+      },
+      "4": {
+        "q": "Where do the words come from?",
+        "a": "From a public list of 2,048 common words, 3 to 8 letters long, without accents, so they work on any keyboard."
+      },
+      "5": {
+        "q": "Is the passphrase sent anywhere?",
+        "a": "No. Your browser draws the words and they never leave it."
+      }
+    },
+    "source": "BIP-39 word list, MIT licence.",
+    "final": {
+      "title": "One phrase to remember, the rest in the nest"
+    }
+  },
+  "tester": {
+    "meta": {
+      "title": "Password strength test: how strong is it? | MYKEYNEST",
+      "description": "How long would your password hold? The test takes it apart like an attacker would and tells you what to change. Nothing leaves your browser."
+    },
+    "title": "How long would your password hold?",
+    "lead": "Type it in: we take it apart like an attacker would. It all happens in your browser, nothing is sent.",
+    "label": "Password to test",
+    "show": "Show",
+    "hide": "Hide",
+    "try": "Or try",
+    "sample": {
+      "1": "Summer2019!",
+      "2": "qwerty123",
+      "3": "V7!kq-Rm2x#Wd"
+    },
+    "empty": "Type a password to see the wall go up.",
+    "rate": "at a hundred billion tries a second",
+    "piece": {
+      "common": "among the most used",
+      "word": "common word",
+      "year": "year",
+      "date": "date",
+      "row": "keys in a row",
+      "same": "repetition",
+      "free": "random",
+      "short": "too short"
+    },
+    "time": {
+      "now": "Found at once",
+      "second": "%count% second|%count% seconds",
+      "minute": "%count% minute|%count% minutes",
+      "hour": "%count% hour|%count% hours",
+      "day": "%count% day|%count% days",
+      "month": "%count% month|%count% months",
+      "year": "%count% year|%count% years",
+      "years": "%count% years",
+      "universe": "Longer than the age of the Universe"
+    },
+    "advice": {
+      "weak": "This is where an attacker starts. Change it everywhere you use it.",
+      "fair": "With four more random characters, it would hold for %time%.",
+      "good": "It holds. Keep it for one account only."
+    },
+    "order": {
+      "title": "The order an attacker tries things in",
+      "1": {
+        "t": "What has already leaked",
+        "d": "A password stolen from one site is tried on all the others, with no guessing at all."
+      },
+      "2": {
+        "t": "What everyone chooses",
+        "d": "First names, towns, “qwerty”, the company’s name."
+      },
+      "3": {
+        "t": "The little tricks",
+        "d": "A capital first, the year last, “a” replaced by “@”. They are well known."
+      },
+      "4": {
+        "t": "Everything else",
+        "d": "Character by character. This is where length protects you."
+      }
+    },
+    "faq": {
+      "1": {
+        "q": "Can I type my real password here?",
+        "a": "The calculation happens in the page and nothing is sent or saved. Still, get used to testing one that looks like it: that is a good habit everywhere."
+      },
+      "2": {
+        "q": "How do you work out the time?",
+        "a": "We look for common words, years and keys in a row, then count the tries needed to put it all together. It is an estimate: a site that protects its passwords well slows an attacker down a lot."
+      },
+      "3": {
+        "q": "Why is “P@ssw0rd2024!” weak?",
+        "a": "It looks complicated, but it is a well-known word, well-known swaps and a year. Three pieces, three easy guesses."
+      },
+      "4": {
+        "q": "Is a strong password enough?",
+        "a": "Not if you use it in several places. Use one per account, and turn on two-step verification for your email and your bank."
+      },
+      "5": {
+        "q": "How can I check a hundred at once?",
+        "a": "Save them in MYKEYNEST: with Pro and Team, the security check finds the weak ones and those used more than once."
+      }
+    },
+    "final": {
+      "title": "Replace the weakest first"
+    }
+  }
+}

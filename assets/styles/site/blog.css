@@ -1,0 +1,120 @@
+/* ===== The blog ===== */
+@property --gap {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+:root {
+  /* The same comb as everywhere, but full: what is under it is seen through the cells */
+  --cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 86.6 150'%3E%3Cpath d='M43.3 27l41.57 24v48L43.3 123 1.73 99V51zM0 0h41.57v24L0 48zM86.6 0H45.03v24L86.6 48zM0 150h41.57v-24L0 102zM86.6 150H45.03v-24l41.57-24z'/%3E%3C/svg%3E");
+}
+
+.post a { display: block; color: inherit; text-decoration: none; }
+.post a:focus-visible { outline-offset: 8px; border-radius: 24px; }
+
+.post__cover {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 26px;
+  background: #10291f;
+}
+
+.post__cover > .mkn-dotmark { --mark: #63dfb0; width: auto; height: 38%; }
+
+/* A picture comes apart into cells when it is pointed at. */
+.post__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask: var(--cells) 50% 50% / 66px 114.3px, linear-gradient(rgb(0 0 0 / var(--gap)) 0 0);
+  mask: var(--cells) 50% 50% / 66px 114.3px, linear-gradient(rgb(0 0 0 / var(--gap)) 0 0);
+  transition: --gap .45s ease, scale .7s var(--mk-ease);
+}
+
+.post a:hover .post__cover img { --gap: .2; scale: 1.025; }
+
+.post h2 {
+  color: var(--mk-ink);
+  font-size: clamp(20px, 2vw, 23px);
+  font-weight: 720;
+  letter-spacing: -.024em;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+
+.post__words { padding: 20px 6px 0; }
+.post small { display: block; margin-top: 9px; color: var(--mk-ink-3); font-size: 14.5px; }
+.post a:hover h2 { color: var(--mk-green); }
+
+/* ----- The latest one: its picture dissolves into cells towards the words ----- */
+.post--large {
+  position: relative;
+  margin-top: clamp(34px, 5vw, 58px);
+  overflow: hidden;
+  border-radius: 40px;
+  background: radial-gradient(ellipse 60% 90% at 0 0, #1b5a43, transparent 70%), #0d2219;
+  box-shadow: 0 50px 90px -56px rgba(6, 34, 24, .9);
+}
+
+.post--large > a { display: grid; align-items: center; min-height: clamp(380px, 38vw, 500px); padding: 48px clamp(26px, 5vw, 66px); }
+.post--large > a:focus-visible { outline-color: #8ff0c4; outline-offset: -8px; border-radius: 40px; }
+
+.post--large .post__cover {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 70%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: none;
+}
+
+.post--large .post__cover img {
+  --to: 90deg;
+  --melt: 74%;
+  -webkit-mask: linear-gradient(var(--to), transparent 3%, #000 46%), var(--cells) 100% 50% / 86.6px 150px, linear-gradient(var(--to), transparent 22%, #000 var(--melt));
+  mask: linear-gradient(var(--to), transparent 3%, #000 46%), var(--cells) 100% 50% / 86.6px 150px, linear-gradient(var(--to), transparent 22%, #000 var(--melt));
+  mask-composite: intersect, add;
+  transition: scale 1.2s var(--mk-ease);
+}
+
+.post--large .post__words { position: relative; width: min(46%, 480px); padding: 0; }
+.post--large h2,
+.post--large a:hover h2 { color: #fff; font-size: clamp(27px, 3.1vw, 40px); letter-spacing: -.034em; line-height: 1.12; }
+.post--large p { margin-top: 16px; color: #cfe3d8; font-size: 17px; line-height: 1.55; }
+.post--large small { margin-top: 20px; color: #a8c6b7; font-size: 15px; }
+
+/* ----- The others: two columns, one a step lower, like the rows of a comb ----- */
+.posts__comb,
+.posts__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 58px clamp(28px, 4vw, 54px);
+}
+
+.posts__comb { margin-top: 58px; }
+.posts__comb:has(> :nth-child(even):last-child) { padding-bottom: 84px; }
+.posts__comb .post:nth-child(even) { translate: 0 84px; }
+.posts__pair { max-width: 940px; margin: 24px auto 0; }
+.posts > .site-h3 { text-align: center; }
+.posts__none { padding: 60px 0; text-align: center; }
+
+.posts__pages { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 56px; color: var(--mk-ink-2); font-size: 15.5px; }
+
+@media (max-width: 760px) {
+  .post--large { border-radius: 30px; }
+  .post--large > a { align-items: end; min-height: 0; padding: 0 22px 28px; }
+  .post--large .post__cover { position: relative; inset: auto; width: auto; margin-inline: -22px; aspect-ratio: 4 / 3.1; }
+  .post--large .post__cover img { --to: 0deg; --melt: 66%; }
+  .post--large .post__words { width: auto; margin-top: -26px; }
+  .posts__comb,
+  .posts__pair { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .posts__comb { margin-top: 40px; padding-bottom: 0 !important; }
+  .posts__comb .post:nth-child(even) { translate: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post__cover img { transition: none !important; }
+}

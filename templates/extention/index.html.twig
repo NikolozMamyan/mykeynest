@@ -2,205 +2,166 @@
 
 {% block title %}{{ 'extension.page.meta_title'|trans }}{% endblock %}
 
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/stage.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/extension-steps.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/pages/extension.css') }}">
+{% endblock %}
+
 {% block body %}
-<div class="extension-settings-page"
-     data-controller="extension-settings"
-     data-extension-settings-checking-value="{{ 'extension.page.status.checking'|trans|e('html_attr') }}"
-     data-extension-settings-installed-value="{{ 'extension.page.status.installed'|trans|e('html_attr') }}"
-     data-extension-settings-not-found-value="{{ 'extension.page.status.not_found'|trans|e('html_attr') }}"
-     data-extension-settings-ready-value="{{ 'extension.page.status.ready'|trans|e('html_attr') }}"
-     data-extension-settings-saving-value="{{ 'extension.page.status.saving'|trans|e('html_attr') }}"
-     data-extension-settings-saved-value="{{ 'extension.page.status.saved'|trans|e('html_attr') }}"
-     data-extension-settings-save-error-value="{{ 'extension.page.status.save_error'|trans|e('html_attr') }}"
-     data-extension-settings-update-required-value="{{ 'extension.page.status.update_required'|trans|e('html_attr') }}"
-     data-extension-settings-invalid-domain-value="{{ 'extension.page.configuration.exclusions.invalid'|trans|e('html_attr') }}"
-     data-extension-settings-remove-label-value="{{ 'extension.page.configuration.exclusions.remove'|trans|e('html_attr') }}">
+{% set texts = {} %}
+{% for key in ['checking', 'installed', 'not_found', 'saved', 'save_error', 'invalid', 'remove'] %}
+  {% set texts = texts|merge({(key): ('extension.page.status.' ~ key)|trans}) %}
+{% endfor %}
+{% set texts = texts|merge({again: 'extension.page.keep.again'|trans}) %}
+<div class="mk-page extension-page" data-controller="extension-settings" data-action="focus@window->extension-settings#detectAgain"
+     data-extension-settings-texts-value="{{ texts|json_encode }}">
 
-  <section class="extension-download-card" aria-labelledby="extension-page-title" data-guide="extension-overview">
-    <div class="extension-download-card__content">
-      <span class="extension-kicker">
-        <span class="extension-kicker__dot"></span>
-        {{ 'extension.page.hero.eyebrow'|trans }}
-      </span>
+  <header class="mk-head">
+    <div>
+      <h1 class="mk-title">{{ 'extension.page.title'|trans }}</h1>
+      <p class="mk-lead">{{ 'extension.page.lead'|trans }}</p>
+    </div>
+    <p class="extension-status" data-extension-settings-target="status" role="status"><i aria-hidden="true"></i><span>{{ 'extension.page.status.checking'|trans }}</span></p>
+  </header>
 
-      <h1 id="extension-page-title">{{ 'extension.page.hero.title'|trans }}</h1>
-      <p>{{ 'extension.page.hero.tagline'|trans }}</p>
-
-      <div class="extension-download-card__actions">
-        <a href="{{ chromeWebStoreUrl }}" target="_blank" rel="noopener" class="extension-download-button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
-            <path d="M5 20h14" />
-          </svg>
-          {{ 'extension.page.hero.download'|trans }}
-        </a>
-
-        <span class="extension-detection-status" data-extension-settings-target="detection" aria-live="polite">
-          <span class="extension-detection-status__pulse"></span>
-          <span data-extension-settings-target="detectionLabel">{{ 'extension.page.status.checking'|trans }}</span>
-        </span>
+  {# ===== Not in this browser yet ===== #}
+  <div class="extension-install" data-extension-settings-target="install">
+    <section class="mk-forest extension-hero" aria-labelledby="extension-hero-title">
+      <div class="extension-hero__text">
+        <h2 id="extension-hero-title">{{ 'extension.page.hero.title'|trans }}</h2>
+        <p>{{ 'extension.page.hero.tagline'|trans }}</p>
+        <a href="{{ chromeWebStoreUrl }}" target="_blank" rel="noopener" class="mk-btn mk-btn--light" data-extension-settings-target="installButton">{{ 'extension.page.hero.download'|trans }}</a>
+        <p class="extension-hero__note" data-extension-settings-target="browserNote" data-other-browser="{{ 'extension.page.hero.other_browser'|trans }}">{{ 'extension.page.hero.store_note'|trans }}</p>
       </div>
+      {% include 'components/parts/_extension_stage.html.twig' with {email: app.user.email} only %}
+    </section>
 
-      <small class="extension-download-card__note">{{ 'extension.page.hero.store_note'|trans }}</small>
+    {% include 'components/parts/_extension_steps.html.twig' only %}
+  </div>
+
+  {# ===== In this browser ===== #}
+  <div class="extension-settings" data-extension-settings-target="settings" hidden>
+    <div class="mk-note mk-note--warn" data-extension-settings-target="pair" hidden>
+      <i class="fas fa-link" aria-hidden="true"></i>
+      <p class="mk-note__text"><strong>{{ 'extension.page.pair.title'|trans }}</strong><br>{{ 'extension.page.pair.text'|trans }}</p>
+      <a class="mk-btn mk-btn--s" href="{{ path('app_extention', {reconnect: 1}) }}">{{ 'extension.page.pair.action'|trans }}</a>
+    </div>
+    <div class="mk-note mk-note--warn" data-extension-settings-target="outdated" hidden>
+      <i class="fas fa-circle-arrow-up" aria-hidden="true"></i>
+      <p class="mk-note__text">{{ 'extension.page.status.update_required'|trans }}</p>
     </div>
 
-    {% include 'components/parts/_extension_browser_preview.html.twig' %}
-  </section>
-
-  <section class="extension-configuration" data-extension-settings-target="configuration" hidden aria-labelledby="extension-configuration-title">
-    <div class="extension-configuration__header">
-      <div>
-        <span class="extension-section-label">{{ 'extension.page.configuration.eyebrow'|trans }}</span>
-        <h2 id="extension-configuration-title">{{ 'extension.page.configuration.title'|trans }}</h2>
-        <p>{{ 'extension.page.configuration.subtitle'|trans }}</p>
+    <section aria-labelledby="extension-modes-title">
+      <h2 class="mk-h2" id="extension-modes-title">{{ 'extension.page.modes.title'|trans }}</h2>
+      <p class="mk-text">{{ 'extension.page.modes.text'|trans }}</p>
+      <div class="extension-try">
+        <fieldset class="extension-modes">
+          <legend class="mk-sr">{{ 'extension.page.modes.title'|trans }}</legend>
+          {% for mode in ['inline', 'default', 'off'] %}
+            <label class="mk-choice extension-mode">
+              <input type="radio" name="extension-display-mode" value="{{ mode }}" data-extension-settings-target="mode" data-action="extension-settings#selectMode">
+              <span>
+                <strong>{{ ('extension.page.modes.' ~ mode ~ '.title')|trans }}</strong>
+                {% if mode == 'inline' %}<em class="mk-tag mk-tag--good">{{ 'extension.page.modes.recommended'|trans }}</em>{% endif %}
+                <small>{{ ('extension.page.modes.' ~ mode ~ '.text')|trans }}</small>
+              </span>
+              <svg class="extension-mode__sketch is-{{ mode }}" viewBox="0 0 64 46" aria-hidden="true" focusable="false">
+                <rect class="e-window" x="1.5" y="1.5" width="61" height="43" rx="7"/><path class="e-bar" d="M1.5 12V8.500a7 7 0 0 1 7-7h47a7 7 0 0 1 7 7V12z"/>
+                <path class="e-line" d="M11 20h27M11 {{ mode == 'inline' ? 38 : 28 }}h27"/>
+                {% if mode == 'inline' %}<rect class="e-mk" x="9" y="24" width="38" height="10" rx="3"/>
+                {% elseif mode == 'default' %}<rect class="e-mk" x="35" y="9" width="24" height="30" rx="4"/>
+                {% else %}<path class="e-mk is-dot" d="M53 16l5 3v6l-5 3-5-3v-6z"/>{% endif %}
+              </svg>
+            </label>
+          {% endfor %}
+        </fieldset>
+        <div class="mk-forest extension-screen">
+          {% include 'components/parts/_extension_stage.html.twig' with {email: app.user.email} only %}
+        </div>
       </div>
+    </section>
 
-      <div class="extension-installation-chip">
-        <span class="extension-installation-chip__check">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 10 3 3 7-7" /></svg>
-        </span>
-        <span>
-          <strong>{{ 'extension.page.configuration.connected'|trans }}</strong>
-          <small data-extension-settings-target="version">MYKEYNEST</small>
-        </span>
+    <section class="mk-panel extension-card extension-keep" aria-labelledby="extension-keep-title" data-extension-settings-target="keep" hidden>
+      {# Someone signs in on a site: its cell takes the free place in the comb #}
+      <svg class="keep-scene" viewBox="0 0 224 100" aria-hidden="true" focusable="false">
+        {% set hexagon = 'M0-12.5l10.8 6.25v12.5L0 12.5l-10.8-6.25v-12.5z' %}
+        <rect class="e-window" x="2" y="10" width="106" height="80" rx="11"/><path class="e-bar" d="M2 28v-7a11 11 0 0 1 11-11h84a11 11 0 0 1 11 11v7z"/>
+        <path class="keep-site" d="{{ hexagon }}" transform="translate(55 46) scale(.72)"/>
+        <rect class="e-field" x="25" y="61" width="60" height="8.5" rx="3"/><rect class="e-field" x="25" y="74" width="60" height="8.5" rx="3"/>
+        <path class="keep-typed" pathLength="1" d="M30 65.25h26"/><path class="keep-typed is-late" pathLength="1" d="M30 78.25h18"/>
+        {% for cell in ['161.5 25', '190.5 25', '176 50', '205 50', '161.5 75', '190.5 75'] %}<path class="keep-cell" d="{{ hexagon }}" transform="translate({{ cell }})"/>{% endfor %}
+        <path class="keep-slot" d="{{ hexagon }}" transform="translate(147 50)"/>
+        <g class="keep-guest"><path d="{{ hexagon }}"/><path class="keep-check" pathLength="1" d="M-4.6 .4l3.2 3.3L4.8-3.3"/></g>
+      </svg>
+      <div class="extension-keep__main">
+        <div>
+          <h2 class="mk-h2" id="extension-keep-title"><label for="extension-keep">{{ 'extension.page.keep.title'|trans }}</label></h2>
+          <p class="mk-text" id="extension-keep-text">{{ 'extension.page.keep.text'|trans }}</p>
+        </div>
+        <span class="mk-switch"><input type="checkbox" role="switch" id="extension-keep" aria-describedby="extension-keep-text" data-extension-settings-target="keepSwitch" data-action="extension-settings#toggleKeep"></span>
+        <div class="extension-keep__never" data-extension-settings-target="never" hidden>
+          <h3 id="extension-never-title">{{ 'extension.page.keep.never'|trans }}</h3>
+          <ul class="extension-silent" aria-labelledby="extension-never-title" data-extension-settings-target="neverList"></ul>
+        </div>
       </div>
+    </section>
+
+    <div class="extension-more">
+      <section class="mk-panel extension-card extension-card--order" aria-labelledby="extension-order-title">
+        <h2 class="mk-h2" id="extension-order-title">{{ 'extension.page.order.title'|trans }}</h2>
+        <p class="mk-text">{{ 'extension.page.order.text'|trans }}</p>
+        <fieldset class="extension-order">
+          <legend class="mk-sr">{{ 'extension.page.order.title'|trans }}</legend>
+          {% for sort, icon in {
+            recent: 'M10 5.5V10l3 2M10 2.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15z',
+            domain: 'M3 9l2.5-6L8 9M3.9 7h3.2M3.5 12h4l-4 5.5h4M13.5 3v14M10.5 14l3 3.5 3-3.5',
+            custom: 'M4 6h12M4 10h12M4 14h12'
+          } %}
+            <label><input type="radio" name="extension-sort-mode" value="{{ sort }}" data-extension-settings-target="sort" data-action="extension-settings#selectSort"><span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="{{ icon }}"/></svg>{{ ('extension.page.order.' ~ sort)|trans }}</span></label>
+          {% endfor %}
+        </fieldset>
+        <p class="mk-help">{{ 'extension.page.order.hint'|trans }}</p>
+        {# An example list that takes the chosen order in front of the person #}
+        <div class="order-demo" aria-hidden="true" data-extension-settings-target="sample" data-sort="recent">
+          <header>{% include 'components/parts/_dot_mark.html.twig' with {extraClass: 'stage__mark'} only %}<b>MYKEYNEST</b></header>
+          <ul>
+            {% for name, item in {
+              video: {recent: 0, domain: 3, custom: 2, icon: 'M10 8.500v7l6-3.500z', tone: 5},
+              bank: {recent: 1, domain: 0, custom: 0, icon: 'M5 10.500l7-4 7 4M7 11v5M12 11v5M17 11v5M5.5 18.500h13', tone: 1},
+              mail: {recent: 2, domain: 2, custom: 1, icon: 'M5.5 7.500h13v9.500h-13zM5.5 8.500l6.5 5 6.5-5', tone: 3},
+              shop: {recent: 3, domain: 1, custom: 3, icon: 'M7 9h10l1 9.500H6zM9.5 11V8a2.5 2.5 0 0 1 5 0v3', tone: 2}
+            } %}
+              <li data-name="{{ name }}" data-recent="{{ item.recent }}" data-domain="{{ item.domain }}" data-custom="{{ item.custom }}">
+                <i class="order-demo__grip"></i>
+                <span class="mk-cell mk-cell--s mk-cell--{{ item.tone }}"><svg viewBox="0 0 24 24" focusable="false"><path d="{{ item.icon }}"/></svg></span>
+                <span><b>{{ ('extension.page.order.sample.' ~ name)|trans }}</b><small>{{ ('extension.page.order.sample.' ~ name ~ '_date')|trans }}</small></span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </section>
+
+      <section class="mk-panel extension-card" aria-labelledby="extension-silent-title">
+        <svg class="extension-sleep" viewBox="0 0 120 74" aria-hidden="true" focusable="false">
+          <rect class="e-window" x="4" y="14" width="86" height="56" rx="10"/><path class="e-bar" d="M4 31v-7a10 10 0 0 1 10-10h66a10 10 0 0 1 10 10v7z"/>
+          <path class="e-mk" d="M47 37l12.5 7.200v14.400L47 65.800l-12.5-7.200V44.200z"/><path class="e-eyes" d="M40.5 50q2.5 2.6 5 0M49 50q2.5 2.6 5 0"/>
+          <text class="e-z" x="64" y="46">z</text><text class="e-z" x="93" y="34">z</text><text class="e-z" x="104" y="18">z</text>
+        </svg>
+        <h2 class="mk-h2" id="extension-silent-title">{{ 'extension.page.silent.title'|trans }}</h2>
+        <p class="mk-text">{{ 'extension.page.silent.text'|trans }}</p>
+        <form class="mk-joined" data-action="extension-settings#addDomain" data-turbo="false">
+          <label class="mk-sr" for="extension-excluded-domain">{{ 'extension.page.silent.label'|trans }}</label>
+          <input id="extension-excluded-domain" class="mk-input" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
+                 placeholder="{{ 'extension.page.silent.placeholder'|trans }}" data-extension-settings-target="domain">
+          <button type="submit" class="mk-btn mk-btn--quiet" data-extension-settings-target="domainSubmit">{{ 'extension.page.silent.add'|trans }}</button>
+        </form>
+        <ul class="extension-silent" data-extension-settings-target="silent"></ul>
+        <p class="mk-help" data-extension-settings-target="nobody">{{ 'extension.page.silent.empty'|trans }}</p>
+      </section>
     </div>
 
-    <div class="extension-mode-grid" role="radiogroup" aria-label="{{ 'extension.page.configuration.aria'|trans }}" data-guide="extension-modes">
-      <label class="extension-mode-card" data-extension-settings-target="card">
-        <input type="radio" name="extension-display-mode" value="default"
-               data-extension-settings-target="mode"
-               data-action="change->extension-settings#selectMode">
-        <span class="extension-mode-card__selector" aria-hidden="true"><i></i></span>
-        <span class="extension-mode-card__copy">
-          <strong>{{ 'extension.page.configuration.modes.default.title'|trans }}</strong>
-          <small>{{ 'extension.page.configuration.modes.default.description'|trans }}</small>
-        </span>
-
-        <span class="extension-preview extension-preview--default" aria-hidden="true">
-          <span class="extension-preview__browser-bar"><i></i><i></i><i></i><b></b></span>
-          <span class="extension-preview__page-lines"><i></i><i></i><i></i></span>
-          <span class="extension-preview__popup"><b><img src="{{ asset('images/mykeynest-dot-mark.svg') }}" alt=""></b><i></i><i></i><em></em></span>
-        </span>
-      </label>
-
-      <label class="extension-mode-card" data-extension-settings-target="card">
-        <input type="radio" name="extension-display-mode" value="inline"
-               data-extension-settings-target="mode"
-               data-action="change->extension-settings#selectMode">
-        <span class="extension-mode-card__selector" aria-hidden="true"><i></i></span>
-        <span class="extension-mode-card__badge">{{ 'extension.page.configuration.recommended'|trans }}</span>
-        <span class="extension-mode-card__copy">
-          <strong>{{ 'extension.page.configuration.modes.inline.title'|trans }}</strong>
-          <small>{{ 'extension.page.configuration.modes.inline.description'|trans }}</small>
-        </span>
-
-        <span class="extension-preview extension-preview--inline" aria-hidden="true">
-          <span class="extension-preview__browser-bar"><i></i><i></i><i></i><b></b></span>
-          <span class="extension-preview__form">
-            <i></i><i class="is-focused"><b><img src="{{ asset('images/mykeynest-dot-mark.svg') }}" alt=""></b></i>
-            <em><b><img src="{{ asset('images/mykeynest-dot-mark.svg') }}" alt=""></b><span></span><strong>&rarr;</strong></em>
-          </span>
-        </span>
-      </label>
-
-      <label class="extension-mode-card" data-extension-settings-target="card">
-        <input type="radio" name="extension-display-mode" value="off"
-               data-extension-settings-target="mode"
-               data-action="change->extension-settings#selectMode">
-        <span class="extension-mode-card__selector" aria-hidden="true"><i></i></span>
-        <span class="extension-mode-card__copy">
-          <strong>{{ 'extension.page.configuration.modes.off.title'|trans }}</strong>
-          <small>{{ 'extension.page.configuration.modes.off.description'|trans }}</small>
-        </span>
-
-        <span class="extension-preview extension-preview--off" aria-hidden="true">
-          <span class="extension-preview__browser-bar"><i></i><i></i><i></i><b></b></span>
-          <span class="extension-preview__quiet-page"><i></i><i></i><i></i></span>
-          <span class="extension-preview__quiet-badge"><b><img src="{{ asset('images/mykeynest-dot-mark.svg') }}" alt=""></b><i></i></span>
-        </span>
-      </label>
-    </div>
-
-    <div class="extension-order-panel">
-      <div class="extension-order-panel__intro">
-        <span class="extension-order-panel__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M8 6h12M8 12h9M8 18h6M4 5v14m0 0-2.5-2.5M4 19l2.5-2.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <span>
-          <strong>{{ 'extension.page.configuration.order.title'|trans }}</strong>
-          <small>{{ 'extension.page.configuration.order.description'|trans }}</small>
-        </span>
-      </div>
-
-      <div class="extension-order-options" role="radiogroup" aria-label="{{ 'extension.page.configuration.order.aria'|trans }}">
-        {% for mode in ['recent', 'domain', 'custom'] %}
-          <label class="extension-order-option" data-extension-settings-target="sortCard">
-            <input type="radio" name="extension-sort-mode" value="{{ mode }}"
-                   data-extension-settings-target="sort"
-                   data-action="change->extension-settings#selectSort">
-            <span class="extension-order-option__visual extension-order-option__visual--{{ mode }}" aria-hidden="true">
-              <i></i><i></i><i></i>
-            </span>
-            <span>
-              <strong>{{ ('extension.page.configuration.order.modes.' ~ mode ~ '.title')|trans }}</strong>
-              <small>{{ ('extension.page.configuration.order.modes.' ~ mode ~ '.description')|trans }}</small>
-            </span>
-            <span class="extension-order-option__check" aria-hidden="true">
-              <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="m4.5 9 3 3 6-6"/></svg>
-            </span>
-          </label>
-        {% endfor %}
-      </div>
-
-      <p class="extension-order-panel__hint">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 5h9M7 10h9M7 15h9M3.5 5h.01M3.5 10h.01M3.5 15h.01" stroke-linecap="round"/></svg>
-        {{ 'extension.page.configuration.order.custom_hint'|trans }}
-      </p>
-    </div>
-
-    <div class="extension-exclusions-panel">
-      <div class="extension-exclusions-panel__intro">
-        <span class="extension-order-panel__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3c2.2 2.4 3.3 5.4 3.3 9S14.2 18.6 12 21M12 3C9.8 5.4 8.7 8.4 8.7 12s1.1 6.6 3.3 9"/>
-          </svg>
-        </span>
-        <span>
-          <strong>{{ 'extension.page.configuration.exclusions.title'|trans }}</strong>
-          <small>{{ 'extension.page.configuration.exclusions.description'|trans }}</small>
-        </span>
-      </div>
-
-      <form class="extension-exclusions-form" data-action="submit->extension-settings#addExclusion">
-        <label class="sr-only" for="extension-excluded-domain">{{ 'extension.page.configuration.exclusions.label'|trans }}</label>
-        <input id="extension-excluded-domain"
-               type="text"
-               inputmode="url"
-               autocomplete="off"
-               placeholder="{{ 'extension.page.configuration.exclusions.placeholder'|trans }}"
-               data-extension-settings-target="exclusionInput">
-        <button type="submit" data-extension-settings-target="exclusionSubmit">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke-linecap="round"/></svg>
-          {{ 'extension.page.configuration.exclusions.add'|trans }}
-        </button>
-      </form>
-
-      <div class="extension-exclusions-list" data-extension-settings-target="exclusionsList"></div>
-      <p class="extension-exclusions-empty" data-extension-settings-target="exclusionsEmpty">
-        {{ 'extension.page.configuration.exclusions.empty'|trans }}
-      </p>
-      <p class="extension-exclusions-note">{{ 'extension.page.configuration.exclusions.note'|trans }}</p>
-    </div>
-
-    <div class="extension-configuration__footer">
-      <span class="extension-save-status" data-extension-settings-target="feedback" aria-live="polite">
-        {{ 'extension.page.status.ready'|trans }}
-      </span>
-      <span>{{ 'extension.page.configuration.local_note'|trans }}</span>
-    </div>
-  </section>
+    <p class="extension-local"><i class="fas fa-laptop" aria-hidden="true"></i>{{ 'extension.page.local'|trans }}</p>
+  </div>
 </div>
 {% endblock %}

@@ -2,70 +2,41 @@
 
 namespace App\Tests\Controller\Front\Resources;
 
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-
-final class BusinessInternalLinksTest extends WebTestCase
+final class BusinessInternalLinksTest extends PublicPageTestCase
 {
     /**
      * @dataProvider pageProvider
      */
-    public function testBusinessPagesExposeStrategicInternalLinks(string $path, array $expectedHrefs): void
+    public function testPublicPagesLeadToTheirNextPages(string $path, array $expectedHrefs): void
     {
-        $client = static::createClient();
+        $client = $this->visitor();
         $crawler = $client->request('GET', $path);
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('#seo-links-title');
+        self::assertSelectorExists('#next-title');
+        self::assertSame($expectedHrefs, $crawler->filter('section.next a')->extract(['href']));
 
         foreach ($expectedHrefs as $href) {
-            self::assertGreaterThan(
-                0,
-                $crawler->filter(sprintf('a[href="%s"]', $href))->count(),
-                sprintf('Missing expected internal link "%s" on page "%s".', $href, $path)
-            );
+            $client->request('GET', $href);
+            self::assertResponseIsSuccessful($href);
+        }
+    }
+
+    public function testEnglishPagesKeepEnglishLinks(): void
+    {
+        $client = $this->visitor('en');
+        $crawler = $client->request('GET', '/gestionnaire-mot-de-passe-entreprise?lang=en');
+
+        foreach ($crawler->filter('section.next a')->extract(['href']) as $href) {
+            self::assertStringEndsWith('?lang=en', $href);
         }
     }
 
     public static function pageProvider(): iterable
     {
-        yield 'password manager page' => [
-            '/gestionnaire-mot-de-passe-entreprise',
-            [
-                '/solution-cybersecurite-pme',
-                '/comparatif-password-manager-entreprise',
-                '/audit-cybersecurite-pme',
-                '/help/center',
-            ],
-        ];
-
-        yield 'solution page' => [
-            '/solution-cybersecurite-pme',
-            [
-                '/gestionnaire-mot-de-passe-entreprise',
-                '/comparatif-password-manager-entreprise',
-                '/audit-cybersecurite-pme',
-                '/help/center',
-            ],
-        ];
-
-        yield 'comparison page' => [
-            '/comparatif-password-manager-entreprise',
-            [
-                '/gestionnaire-mot-de-passe-entreprise',
-                '/solution-cybersecurite-pme',
-                '/audit-cybersecurite-pme',
-                '/fr/blog',
-            ],
-        ];
-
-        yield 'audit page' => [
-            '/audit-cybersecurite-pme',
-            [
-                '/gestionnaire-mot-de-passe-entreprise',
-                '/solution-cybersecurite-pme',
-                '/help/center',
-                '/fr/blog',
-            ],
-        ];
+        yield 'small companies' => ['/gestionnaire-mot-de-passe-entreprise', ['/partage-mot-de-passe', '/changer-de-gestionnaire', '/solution-cybersecurite-pme']];
+        yield 'thirty-day plan' => ['/solution-cybersecurite-pme', ['/audit-cybersecurite-pme', '/gestionnaire-mot-de-passe-entreprise', '/generator']];
+        yield 'ten-question check' => ['/audit-cybersecurite-pme', ['/solution-cybersecurite-pme', '/gestionnaire-mot-de-passe-entreprise', '/tester-mot-de-passe']];
+        yield 'switching' => ['/changer-de-gestionnaire', ['/extension-navigateur', '/securite', '/partage-mot-de-passe']];
     }
 }

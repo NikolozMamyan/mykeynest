@@ -2,6 +2,7 @@
 
 namespace App\Controller\Front;
 
+use App\Entity\SharedAccess;
 use App\Repository\UserRepository;
 use App\Repository\SharedAccessRepository;
 use App\Service\SharedAccessValidityManager;
@@ -13,6 +14,7 @@ use App\Service\SessionManager;
 use App\Service\OrganizationSeatManager;
 use App\Service\TokenCleaner;
 use App\Service\GoogleOAuthService;
+use App\Service\UserLoginService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -51,10 +53,10 @@ class AuthPageController extends AbstractController
             return $response;
         }
 
-        $next = $request->query->get('next');
+        $next = UserLoginService::safeNext($request->query->all()['next'] ?? null);
         $response = null;
 
-        if (is_string($next) && $next !== '' && str_starts_with($next, '/')) {
+        if ($next !== null) {
             $response = $this->redirect($next);
         } elseif (in_array('ROLE_ADMIN', $user->getRoles(), true)) {
             $response = $this->redirectToRoute('app_admin');
@@ -158,7 +160,7 @@ class AuthPageController extends AbstractController
             $installPlatform = 'ios';
         }
 
-        return $this->render('auth/install_app.html.twig', [
+        return $this->render('site/install.html.twig', [
             'install_platform' => $installPlatform,
             'is_mobile_device' => $isMobileDevice,
         ]);
@@ -173,6 +175,7 @@ class AuthPageController extends AbstractController
         SessionManager $sessionManager,
         OrganizationSeatManager $organizationSeats,
         SharedAccessValidityManager $shareValidity,
+        SharedAccessRepository $sharedAccesses,
     ): Response {
         $token = $request->query->get('token');
         $email = $request->query->get('email');
@@ -184,17 +187,19 @@ class AuthPageController extends AbstractController
         $user = $userRepository->findOneBy(['apiToken' => $token]);
 
         if (!$user) {
-            throw $this->createNotFoundException('Token invalide');
+            $this->addFlash('error', 'guest_register.token.invalid');
+
+            return $this->redirectToRoute('show_login');
         }
 
         if (!in_array('ROLE_GUEST', $user->getRoles(), true)) {
-            $this->addFlash('error', 'Invitation deja utilisee.');
+            $this->addFlash('error', 'guest_register.token.already_used');
 
             return $this->redirectToRoute('show_login');
         }
 
         if ($user->getTokenExpiresAt() && $user->getTokenExpiresAt() < new \DateTimeImmutable()) {
-            $this->addFlash('error', 'Lien expire. Demandez une nouvelle invitation.');
+            $this->addFlash('error', 'guest_register.token.expired');
 
             return $this->redirectToRoute('show_login');
         }
@@ -206,6 +211,16 @@ class AuthPageController extends AbstractController
         if ($request->isMethod('POST')) {
             $plainPassword = (string) $request->request->get('password');
             $company = (string) $request->request->get('company');
+            $passwordError = match (true) {
+                mb_strlen($plainPassword) < 8 => 'guest_register.validation.password_too_short',
+                $plainPassword !== (string) $request->request->get('password_confirm') => 'guest_register.validation.passwords_not_match',
+                default => null,
+            };
+            if ($passwordError !== null) {
+                $this->addFlash('error', $passwordError);
+
+                return $this->redirectToRoute('app_guest_register', array_filter(['token' => $token, 'email' => $email]));
+            }
 
             $user->setPassword($hasher->hashPassword($user, $plainPassword));
             $user->setCompany($company);
@@ -240,6 +255,10 @@ class AuthPageController extends AbstractController
         return $this->render('guest/register.html.twig', [
             'user' => $user,
             'token' => $token,
+            'shares' => array_values(array_filter(
+                $sharedAccesses->findBy(['guest' => $user], ['createdAt' => 'DESC']),
+                static fn (SharedAccess $share): bool => !$share->isExpired() && $share->getCredential() && $share->getOwner(),
+            )),
         ]);
     }
 
@@ -268,11 +287,13 @@ class AuthPageController extends AbstractController
         $user = $userRepository->findOneBy(['apiToken' => $token]);
 
         if (!$user) {
-            throw $this->createNotFoundException('Token invalide');
+            $this->addFlash('error', 'guest_register.token.invalid');
+
+            return $this->redirectToRoute('show_login');
         }
 
         if (!in_array('ROLE_GUEST', $user->getRoles(), true)) {
-            $this->addFlash('error', 'Invitation deja utilisee.');
+            $this->addFlash('error', 'guest_register.token.already_used');
 
             return $this->redirectToRoute('show_login');
         }

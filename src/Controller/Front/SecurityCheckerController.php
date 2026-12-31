@@ -50,9 +50,12 @@ if ($score < 40) {
     
 }
 
+        $lists = $this->checker->sortByAction($report['items']);
+
         return $this->render('security_checker/index.html.twig', [
-            'report' => $report,
-            'rotationDays' => SecurityCheckerService::ROTATION_DAYS_DEFAULT,
+            'score' => $this->checker->scoreOf($lists),
+            'lists' => $lists,
+            'months' => intdiv(SecurityCheckerService::ROTATION_DAYS_DEFAULT, 30),
         ]);
     }
 
@@ -85,7 +88,7 @@ if ($score < 40) {
         $cred->setUpdatedAt(new \DateTimeImmutable());
         $this->em->flush();
 
-        $this->addFlash('success', 'Mot de passe marqué comme changé.');
+        $this->addFlash('success', 'security_checker.marked');
 
         return $this->redirectToRoute('app_security_checker');
     }

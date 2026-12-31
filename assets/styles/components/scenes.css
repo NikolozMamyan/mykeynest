@@ -1,0 +1,124 @@
+/* ===== Drawn scenes: at rest they show how the story ends ===== */
+.scene {
+  --line: color-mix(in srgb, var(--mk-ink) 78%, var(--state));
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:where(.scene) text {
+  fill: var(--mk-ink);
+  stroke: none;
+  font-family: var(--mk-mono);
+  font-size: 18px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+:where(.scene) :is(g, path, rect, circle, text) {
+  transform-box: fill-box;
+}
+
+/* Placed by the drawing itself, not by an animation */
+.scene [transform] {
+  transform-box: view-box;
+}
+
+/* ===== Pages with nothing in them yet: what they will hold ===== */
+.empty-scene {
+  --state: var(--mk-leaf);
+  width: 250px;
+  max-width: 100%;
+  margin: -8px 0 8px;
+  overflow: visible;
+}
+
+.empty-scene :is(path, circle, rect) { vector-effect: non-scaling-stroke; }
+.empty-scene :is(.is-full, .is-slot, .is-lit) { transform-origin: 50% 50%; }
+.empty-scene .is-full { fill: var(--state); }
+.empty-scene .is-paper { fill: var(--mk-surface); }
+.empty-scene .is-honey { fill: var(--mk-honey); }
+/* What is drawn on a lit cell stays dark, in both themes. */
+.empty-scene :is(.is-full, .is-honey, .is-lit) ~ path:not(.is-ring) { stroke: #10291f; }
+.empty-scene .is-soft { fill: color-mix(in srgb, var(--state) 26%, var(--mk-surface)); }
+.empty-scene .is-slot { stroke: var(--mk-line-strong); stroke-width: 1.8; stroke-dasharray: 5 6; }
+.empty-scene .is-way { stroke: var(--mk-line-strong); stroke-width: 2; stroke-dasharray: 1 8; }
+.empty-scene .is-ring { stroke: var(--state); opacity: 0; transform-origin: 50% 50%; animation: scene-ring .9s ease-out var(--at); }
+.empty-scene .is-drawn { stroke-dasharray: 1; animation: scene-draw .42s var(--mk-ease) var(--at) backwards; }
+.empty-scene .is-popping { transform-origin: 50% 50%; animation: scene-pop .62s var(--mk-spring) var(--at) backwards; }
+
+/* A password folds into a cell */
+.empty-scene__field { opacity: 0; transform-origin: 50% 50%; animation: scene-fold 1.5s var(--mk-ease) .3s backwards; }
+.empty-scene__field circle { fill: var(--line); stroke: none; opacity: 0; animation: scene-type 1.4s linear calc(.42s + var(--i) * .11s) backwards; }
+.empty-scene--vault .is-slot { animation: scene-wave .8s ease calc(1.62s + var(--i) * .07s) backwards; }
+
+/* An access goes to someone: one group for each direction gives the curve */
+.empty-scene__across { animation: scene-across .95s cubic-bezier(.45, 0, .4, 1) .5s backwards; }
+.empty-scene__up { animation: scene-up .95s linear .5s; }
+.empty-scene--received .empty-scene__across { --from: -92px; }
+.empty-scene--share .empty-scene__across { --from: -86px; }
+.empty-scene__grow { transform-origin: 50% 50%; animation: scene-grow .95s cubic-bezier(.5, 0, .6, 1) .5s backwards; }
+.empty-scene__nod { transform-origin: 50% 100%; animation: scene-nod .5s var(--mk-spring) 1.38s; }
+
+/* The cells of a group light up for each person who joins */
+.empty-scene .is-lit { fill: var(--state); animation: scene-light .4s ease var(--at) backwards; }
+
+/* Lines being written */
+.empty-scene__pen { animation: scene-pen 2.1s ease-in-out .4s backwards; }
+
+/* A bell that has nothing more to say */
+.empty-scene__bell { transform-origin: 50% 4%; animation: scene-swing 1.25s ease-in-out .35s; }
+.empty-scene__bell .empty-scene__clapper { animation: scene-clapper 1.25s ease-in-out .35s; }
+.empty-scene__wave { stroke: var(--state); opacity: 0; animation: scene-sound .42s ease-out calc(.35s + var(--i) * .09s) 3; }
+
+/* No room left */
+.empty-scene__extra { transform: rotate(17deg); transform-origin: 50% 50%; animation: scene-bounce 1.15s .4s backwards; }
+
+@keyframes scene-ring { from { opacity: .9; } to { opacity: 0; transform: scale(2.1); } }
+@keyframes scene-draw { from { opacity: 0; stroke-dashoffset: 1; } 6% { opacity: 1; } }
+@keyframes scene-pop { from { opacity: 0; transform: scale(.2) rotate(-30deg); } }
+@keyframes scene-fold {
+  0% { opacity: 0; transform: scale(.9); }
+  12%, 68% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scale(.34, .9); }
+}
+@keyframes scene-type { from { opacity: 0; } 1%, 99% { opacity: 1; } }
+@keyframes scene-wave { 40% { stroke: var(--state); transform: scale(1.07); } }
+@keyframes scene-across { from { transform: translateX(var(--from)); } }
+@keyframes scene-up {
+  0% { transform: none; animation-timing-function: cubic-bezier(.2, .6, .5, 1); }
+  46% { transform: translateY(-34px); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  100% { transform: none; }
+}
+@keyframes scene-grow { from { transform: scale(.42); } }
+@keyframes scene-nod { 40% { transform: scale(1.07, .95); } }
+@keyframes scene-light { from { fill: var(--mk-surface); } }
+@keyframes scene-pen {
+  0% { transform: none; }
+  14%, 22% { transform: translate(40px, 0); }
+  36% { transform: translate(0, 28px); }
+  50%, 58% { transform: translate(33px, 28px); }
+  72% { transform: translate(0, 56px); }
+  86%, 100% { transform: translate(25px, 56px); }
+}
+@keyframes scene-swing {
+  0%, 100% { transform: none; }
+  14%, 42% { transform: rotate(15deg); }
+  28%, 56% { transform: rotate(-13deg); }
+  72% { transform: rotate(6deg); }
+  86% { transform: rotate(-3deg); }
+}
+@keyframes scene-clapper { 14%, 42% { transform: translateX(-9px); } 28%, 56% { transform: translateX(9px); } 80% { transform: none; } }
+@keyframes scene-sound { 30% { opacity: .85; } }
+@keyframes scene-bounce {
+  0% { opacity: 0; transform: translate(-26px, -46px); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  34% { opacity: 1; transform: translate(-26px, 2px) rotate(3deg); animation-timing-function: cubic-bezier(.2, .6, .5, 1); }
+  58% { transform: translate(-10px, -20px) rotate(28deg); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  80% { transform: translate(0, 0) rotate(13deg); }
+  100% { transform: rotate(17deg); }
+}

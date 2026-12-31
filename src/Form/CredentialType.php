@@ -29,15 +29,15 @@ class CredentialType extends AbstractType
 
         $builder
             ->add('name', TextType::class, [
-                'label' => 'Nom du credential',
-                'attr' => ['placeholder' => 'Ex : Gmail, Facebook, etc.'],
+                'label' => 'vault.form.name',
+                'attr' => ['placeholder' => 'vault.form.name_placeholder'],
             ])
             ->add('domain', TextType::class, [
                 'label' => 'credential.form.site.label',
                 'attr' => ['placeholder' => 'credential.form.site.placeholder'],
                 'constraints' => [
                     new Callback(function (mixed $value, ExecutionContextInterface $context): void {
-                        if (!is_string($value) || $this->credentialUrls->parseSite($value) === null) {
+                        if (trim((string) $value) !== '' && $this->credentialUrls->parseSite((string) $value) === null) {
                             $context->buildViolation('credential.form.site.invalid')->addViolation();
                         }
                     }),
@@ -48,15 +48,16 @@ class CredentialType extends AbstractType
                 'required' => false,
             ])
             ->add('username', TextType::class, [
-                'label' => "Nom d'utilisateur",
-                'attr' => ['placeholder' => 'Votre identifiant'],
+                'label' => 'vault.form.username',
+                'attr' => ['placeholder' => 'vault.form.username_placeholder'],
             ])
             ->add('password', PasswordType::class, [
-                'label' => 'Mot de passe',
+                'label' => 'vault.form.password',
                 'required' => !$isEdit,
                 'mapped' => !$isEdit, // 👈 Non mappé en mode édition
+                'always_empty' => false, // an error in another field must not lose a password just typed or generated
                 'attr' => [
-                    'placeholder' => $isEdit ? 'Laissez vide pour conserver le mot de passe actuel' : '********'
+                    'placeholder' => $isEdit ? 'vault.form.keep_password' : 'vault.form.password_placeholder',
                 ],
             ]);
 

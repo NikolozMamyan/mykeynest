@@ -44,7 +44,21 @@ final class GeneratorRequestController extends AbstractController
             return $this->json(['error' => 'Nom ou mot de passe manquant'], 400);
         }
 
-        $this->draftManager->create($password, $name, $user);
+        $draft = $this->draftManager->create($password, $name, $user);
+
+        return $this->json(['success' => true, 'id' => $draft->getId()]);
+    }
+
+    #[Route('/api/generator/delete-draft', name: 'app_generator_delete_draft', methods: ['POST'])]
+    public function deleteDraft(Request $request, EntityManagerInterface $em): Response
+    {
+        $data = json_decode($request->getContent(), true);
+        $draft = is_array($data) ? $em->getRepository(DraftPassword::class)->find((int) ($data['draftId'] ?? 0)) : null;
+        if (!$draft || $draft->getUser() !== $this->getUser()) {
+            return $this->json(['error' => 'Brouillon introuvable'], 404);
+        }
+
+        $this->draftManager->delete($draft);
 
         return $this->json(['success' => true]);
     }

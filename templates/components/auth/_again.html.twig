@@ -1,0 +1,6 @@
+{# The same password a second time. Params: field (id), name, label, errors (optional) #}
+<div class="mk-field{{ errors|default('') ? ' has-error' }}">
+  <label for="{{ field }}">{{ label }}</label>
+  <div class="mk-inside"><input class="mk-input" type="password" id="{{ field }}" name="{{ name }}" autocomplete="new-password" data-door-target="again" data-action="door#tell" required>{% include 'components/auth/_eye.html.twig' with {field: field} only %}</div>
+  {{ errors|default('')|raw }}
+</div>

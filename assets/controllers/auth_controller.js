@@ -6,15 +6,30 @@ export default class extends Controller {
 
   get messages() {
     return this.localeValue === 'en'
-      ? { login: 'Signing in…', verify: 'Check your email to approve this sign-in.', loggedIn: 'Signed in. Redirecting…', loginError: 'Unable to sign in.', network: 'Network error. Please try again.', register: 'Creating your account…', registered: 'Account created. Redirecting…', registerError: 'Unable to create your account.' }
-      : { login: 'Connexion en cours…', verify: 'Vérifiez votre e-mail pour valider cette connexion.', loggedIn: 'Connexion réussie. Redirection…', loginError: 'Connexion impossible.', network: 'Erreur réseau. Veuillez réessayer.', register: 'Création du compte en cours…', registered: 'Compte créé. Redirection…', registerError: 'Création du compte impossible.' }
+      ? { login: 'Signing in…', verify: 'Check your email to approve this sign-in.', loggedIn: 'Signed in. Redirecting…', loginError: 'Unable to sign in.', network: 'No connection. Check your network and try again.', badLogin: 'Wrong email or password. Check them and try again.', tooMany: 'Too many attempts. Wait a few minutes, then try again.', missing: 'Enter your email and password.', register: 'Creating your account…', registered: 'Account created. Redirecting…', registerError: 'Unable to create your account.' }
+      : { login: 'Connexion en cours…', verify: 'Vérifiez votre e-mail pour valider cette connexion.', loggedIn: 'Connexion réussie. Redirection…', loginError: 'Connexion impossible.', network: 'Pas de connexion. Vérifiez votre réseau, puis réessayez.', badLogin: 'Adresse e-mail ou mot de passe incorrect. Vérifiez-les, puis réessayez.', tooMany: 'Trop de tentatives. Attendez quelques minutes, puis réessayez.', missing: 'Entrez votre adresse e-mail et votre mot de passe.', register: 'Création du compte en cours…', registered: 'Compte créé. Redirection…', registerError: 'Création du compte impossible.' }
   }
 
-  showFeedback(message, error = false) {
-    const notice = document.createElement('div')
-    notice.className = error ? 'flash-error' : 'auth-feedback'
+  // state: busy, error or open. The door shows it; the words are for screen readers, and for errors.
+  showFeedback(message, state = 'busy') {
+    const notice = document.createElement('p')
+    notice.className = state === 'error' ? 'mk-note mk-note--bad' : 'mk-sr'
     notice.textContent = message
     this.resultTarget.replaceChildren(notice)
+    this.element.dataset.state = state
+  }
+
+  // While the answer is on its way, the button turns and cannot be pressed twice.
+  wait(form, waiting) {
+    form.toggleAttribute('aria-busy', waiting)
+    if (waiting) form.setAttribute('aria-busy', 'true')
+    form.querySelector('button[type="submit"]').disabled = waiting
+  }
+
+  // The API answers these cases in English, for the extension and other clients.
+  loginError(status, data) {
+    return { 400: this.messages.missing, 401: this.messages.badLogin, 429: this.messages.tooMany }[status]
+      || data.message || data.error || this.messages.loginError
   }
 
   connect() {
@@ -60,13 +75,14 @@ export default class extends Controller {
   async login(event) {
     event.preventDefault()
 
-    const submitButton = event.currentTarget.querySelector('button[type="submit"]')
-    submitButton.disabled = true
+    const form = event.currentTarget
+    this.wait(form, true)
 
     const email = this.emailTarget.value.trim()
     const password = this.passwordTarget.value
 
     this.showFeedback(this.messages.login)
+    let leaving = false
 
     try {
       const response = await fetch('/api/login', {
@@ -83,33 +99,29 @@ export default class extends Controller {
 
       if (response.status === 202 && data.status === 'email_verification_required') {
         this.showFeedback(this.messages.verify)
-
-        setTimeout(() => {
-          window.location.href = '/app/security/pending-login'
-        }, 900)
+        leaving = true
+        window.location.href = '/app/security/pending-login'
 
         return
       }
 
       if (response.ok) {
-        this.showFeedback(this.messages.loggedIn)
+        this.showFeedback(this.messages.loggedIn, 'open')
 
-        const nextUrl = this.getNextUrl() || data.redirectUrl || '/app/credential'
-
-        setTimeout(() => {
-          window.location.href = nextUrl
-        }, 1200)
+        leaving = true
+        window.location.href = this.getNextUrl() || data.redirectUrl || '/app/credential'
 
         return
       }
 
-      this.showFeedback(data.message || data.error || this.messages.loginError, true)
+      this.showFeedback(this.loginError(response.status, data), 'error')
+      if (response.status === 401) this.passwordTarget.select()
     } catch (error) {
       console.error('Erreur login:', error)
 
-      this.showFeedback(this.messages.network, true)
+      this.showFeedback(this.messages.network, 'error')
     } finally {
-      submitButton.disabled = false
+      this.wait(form, leaving)
     }
   }
 
@@ -117,8 +129,8 @@ export default class extends Controller {
     event.preventDefault()
     if (!this.validateCompany()) return
 
-    const submitButton = event.currentTarget.querySelector('button[type="submit"]')
-    submitButton.disabled = true
+    const form = event.currentTarget
+    this.wait(form, true)
 
     const company = this.companyTarget.disabled ? '' : this.companyTarget.value.trim()
     const accountType = this.accountTypeTargets.find(input => input.checked)?.value || 'personal'
@@ -126,6 +138,7 @@ export default class extends Controller {
     const password = this.passwordTarget.value
 
     this.showFeedback(this.messages.register)
+    let leaving = false
 
     try {
       const response = await fetch('/api/register', {
@@ -141,24 +154,21 @@ export default class extends Controller {
       const data = await response.json().catch(() => ({}))
 
       if (response.ok) {
-        this.showFeedback(this.messages.registered)
+        this.showFeedback(this.messages.registered, 'open')
 
-        const nextUrl = this.getNextUrl() || data.redirectUrl || '/app/credential'
-
-        setTimeout(() => {
-          window.location.href = nextUrl
-        }, 1500)
+        leaving = true
+        window.location.href = this.getNextUrl() || data.redirectUrl || '/app/credential'
 
         return
       }
 
-      this.showFeedback(data.error || this.messages.registerError, true)
+      this.showFeedback(response.status === 429 ? this.messages.tooMany : data.error || this.messages.registerError, 'error')
     } catch (error) {
       console.error('Erreur register:', error)
 
-      this.showFeedback(this.messages.network, true)
+      this.showFeedback(this.messages.network, 'error')
     } finally {
-      submitButton.disabled = false
+      this.wait(form, leaving)
     }
   }
 

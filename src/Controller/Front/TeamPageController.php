@@ -13,7 +13,7 @@ use App\Form\OrganizationInviteMemberType;
 use App\Form\TeamAddCredentialsType;
 use App\Form\TeamAddMemberType;
 use App\Form\TeamType;
-use App\Repository\CredentialRepository;
+use App\Repository\TeamCredentialPermissionRepository;
 use App\Repository\TeamMemberRepository;
 use App\Repository\TeamRepository;
 use App\Service\MailerService;
@@ -37,6 +37,8 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use function Symfony\Component\Translation\t;
+
 #[Route('/app/teams', name: 'app_team_')]
 class TeamPageController extends AbstractController
 {
@@ -49,6 +51,7 @@ class TeamPageController extends AbstractController
     private function sendTeamGuestInvitationEmail(
         MailerService $mailer,
         UrlGeneratorInterface $urlGenerator,
+        TranslatorInterface $translator,
         User $guest,
         Team $team,
         \DateTimeImmutable $expiresAt
@@ -61,7 +64,7 @@ class TeamPageController extends AbstractController
 
         $mailer->send(
             $guest->getEmail(),
-            'Vous avez été invité dans une équipe MYKEYNEST',
+            $translator->trans('sharing.team_title', ['%team%' => $team->getName()], 'emails', $guest->getLocale()),
             'emails/team_invitation.html.twig',
             [
                 'user' => $guest,
@@ -100,7 +103,7 @@ class TeamPageController extends AbstractController
             $organizationInviteForm = $this->createForm(OrganizationInviteMemberType::class, null, [
                 'action' => $this->generateUrl('app_team_company_member_invite'),
                 'method' => 'POST',
-            ])->createView();
+            ]);
         }
 
         return $this->render('team/index.html.twig', [
@@ -153,7 +156,7 @@ class TeamPageController extends AbstractController
         $countTeams = $em->getRepository(Team::class)->count(['owner' => $user]);
 
         if ($teamLimit !== null && $countTeams >= $teamLimit) {
-            $this->addFlash('warning', sprintf('Limite atteinte : %d équipes maximum avec votre plan.', $teamLimit));
+            $this->addFlash('warning', t('team.flash.limit', ['%limit%' => $teamLimit]));
 
             return $this->redirectToRoute('app_team_index');
         }
@@ -188,7 +191,7 @@ class TeamPageController extends AbstractController
                     $teamNotifier->notifyMemberAdded($team, $assignment['user'], $user, $assignment['member']->getRole());
                     if ($assignment['invitationExpiresAt'] instanceof \DateTimeImmutable) {
                         try {
-                            $this->sendTeamGuestInvitationEmail($mailer, $urlGenerator, $assignment['user'], $team, $assignment['invitationExpiresAt']);
+                            $this->sendTeamGuestInvitationEmail($mailer, $urlGenerator, $translator, $assignment['user'], $team, $assignment['invitationExpiresAt']);
                         } catch (\Throwable $exception) {
                             $logger->warning('Unable to send team invitation email.', ['team_id' => $team->getId(), 'exception' => $exception->getMessage()]);
                             $this->addFlash('warning', $translator->trans('teams.wizard.invitation_warning'));
@@ -197,12 +200,12 @@ class TeamPageController extends AbstractController
                 }
                 $this->addFlash('success', $translator->trans('teams.wizard.success'));
 
-                return $this->redirectToRoute('app_team_index');
+                return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
             }
         }
 
         return $this->render('team/new.html.twig', [
-            'form' => $form->createView(),
+            'form' => $form,
             'companyTeam' => $isCompanyTeam,
             'teamOwnerEmail' => $isCompanyTeam ? $organization->getOwner()?->getEmail() : $user->getEmail(),
             'currentUserEmail' => $user->getEmail(),
@@ -225,6 +228,7 @@ class TeamPageController extends AbstractController
         TeamNotifier $teamNotifier,
         TeamMemberAssignmentManager $memberAssignments,
         TeamCredentialPermissionManager $permissionManager,
+        TeamCredentialPermissionRepository $permissions,
         TranslatorInterface $translator,
     ): Response {
         $this->denyAccessUnlessGranted('TEAM_VIEW', $team);
@@ -234,8 +238,8 @@ class TeamPageController extends AbstractController
             throw $this->createAccessDeniedException();
         }
 
-        $addMemberFormView = null;
-        $addCredentialsFormView = null;
+        $memberForm = null;
+        $credentialsForm = null;
 
         if ($this->isGranted('TEAM_MANAGE', $team)) {
             $memberForm = $this->createForm(TeamAddMemberType::class);
@@ -254,11 +258,12 @@ class TeamPageController extends AbstractController
                         $user,
                     );
                 } catch (\DomainException|\InvalidArgumentException|\LogicException $exception) {
-                    $this->addFlash('warning', $translator->trans($exception->getMessage()));
-
-                    return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
+                    // Shown next to the address, in the dialog where it was typed.
+                    $memberForm->get('email')->addError(new FormError($translator->trans($exception->getMessage())));
                 }
+            }
 
+            if (isset($assignment)) {
                 $member = $assignment['member'];
                 $memberUser = $assignment['user'];
                 $guestInvitationExpiresAt = $assignment['invitationExpiresAt'];
@@ -266,18 +271,18 @@ class TeamPageController extends AbstractController
 
                 if ($guestInvitationExpiresAt instanceof \DateTimeImmutable) {
                     try {
-                        $this->sendTeamGuestInvitationEmail($mailer, $urlGenerator, $memberUser, $team, $guestInvitationExpiresAt);
-                        $this->addFlash('success', 'Invitation envoyee et membre ajoute a l equipe.');
+                        $this->sendTeamGuestInvitationEmail($mailer, $urlGenerator, $translator, $memberUser, $team, $guestInvitationExpiresAt);
+                        $this->addFlash('success', t('team.flash.person_invited', ['%email%' => $memberUser->getEmail()]));
                     } catch (\Throwable $exception) {
                         $logger->warning('Unable to send team invitation email.', [
                             'guest_email' => $memberUser->getEmail(),
                             'team_id' => $team->getId(),
                             'exception' => $exception->getMessage(),
                         ]);
-                        $this->addFlash('warning', 'Membre ajoute, mais impossible d envoyer l invitation email.');
+                        $this->addFlash('warning', t('team.flash.person_not_mailed', ['%email%' => $memberUser->getEmail()]));
                     }
                 } else {
-                    $this->addFlash('success', 'Membre ajoute avec succes a l equipe.');
+                    $this->addFlash('success', t('team.flash.person_added', ['%email%' => $memberUser->getEmail()]));
                 }
 
                 return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
@@ -304,23 +309,21 @@ class TeamPageController extends AbstractController
                 }
 
                 $em->flush();
-                if ($user instanceof User) {
-                    $teamNotifier->notifyCredentialsAdded($team, $user, $addedCredentials);
-                }
+                $teamNotifier->notifyCredentialsAdded($team, $user, $addedCredentials);
 
-                $this->addFlash('success', 'Credentials ajoutes avec succes a l equipe.');
+                $this->addFlash(...($addedCredentials === []
+                    ? ['warning', t('team.flash.passwords_none')]
+                    : ['success', t('team.flash.passwords_added', ['%count%' => count($addedCredentials)])]));
 
                 return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
             }
-
-            $addMemberFormView = $memberForm->createView();
-            $addCredentialsFormView = $credentialsForm->createView();
         }
 
         return $this->render('team/show.html.twig', [
             'team' => $team,
-            'add_member_form' => $addMemberFormView,
-            'add_credentials_form' => $addCredentialsFormView,
+            'add_member_form' => $memberForm,
+            'add_credentials_form' => $credentialsForm,
+            'hiddenPasswords' => $permissions->findHiddenPairs([$team]),
             'seatSummary' => $team->getOrganization() ? $this->organizationSeats->getSeatSummary($team->getOrganization()) : null,
         ]);
     }
@@ -369,7 +372,7 @@ class TeamPageController extends AbstractController
                 $this->addFlash('warning', $translator->trans('teams.organization.invite.mail_warning'));
             }
         } catch (\DomainException|\InvalidArgumentException|\LogicException $exception) {
-            $this->addFlash('warning', $exception->getMessage());
+            $this->addFlash('warning', $translator->trans($exception->getMessage()));
         }
 
         return $this->redirectToRoute('app_team_index');
@@ -389,15 +392,16 @@ class TeamPageController extends AbstractController
         }
 
         if (!$this->isCsrfTokenValid('remove_company_member_' . $membership->getId(), (string) $request->request->get('_token'))) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('error', t('team.flash.expired'));
 
             return $this->redirectToRoute('app_team_index');
         }
 
+        $email = $membership->getUser()?->getEmail();
         try {
             $this->organizationSeats->removeMembership($membership);
             $entityManager->flush();
-            $this->addFlash('success', 'Le membre a été retiré de l’entreprise et de ses équipes.');
+            $this->addFlash('success', t('team.flash.company_removed', ['%email%' => $email]));
         } catch (\DomainException $exception) {
             $this->addFlash('warning', $exception->getMessage());
         }
@@ -420,7 +424,7 @@ class TeamPageController extends AbstractController
         }
 
         if (!$this->isCsrfTokenValid('update_company_role_' . $membership->getId(), (string) $request->request->get('_token'))) {
-            $this->addFlash('danger', $translator->trans('teams.organization.invalid_csrf'));
+            $this->addFlash('error', t('team.flash.expired'));
 
             return $this->redirectToRoute('app_team_index');
         }
@@ -456,7 +460,7 @@ class TeamPageController extends AbstractController
         }
 
         if (!$this->isCsrfTokenValid('update_company_seats_' . $organization->getId(), (string) $request->request->get('_token'))) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('error', t('team.flash.expired'));
 
             return $this->redirectToRoute('app_team_index');
         }
@@ -465,7 +469,7 @@ class TeamPageController extends AbstractController
         try {
             $this->organizationSeats->assertQuantityCanBeReducedTo($organization, $quantity);
             $updatedQuantity = $stripeBilling->updateTeamSeatQuantity($owner, $quantity);
-            $this->addFlash('success', sprintf('Votre abonnement Team comprend maintenant %d licences.', $updatedQuantity));
+            $this->addFlash('success', t('team.seats.updated', ['%count%' => $updatedQuantity]));
         } catch (\LogicException|\RuntimeException $exception) {
             $this->addFlash('warning', $exception->getMessage());
         } catch (\Throwable $exception) {
@@ -494,7 +498,7 @@ class TeamPageController extends AbstractController
 
         $token = $request->request->get('_token');
         if (!$this->isCsrfTokenValid('remove_member_' . $memberId, $token)) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('error', t('team.flash.expired'));
 
             return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
         }
@@ -502,13 +506,13 @@ class TeamPageController extends AbstractController
         $member = $teamMemberRepository->find($memberId);
 
         if (!$member || $member->getTeam()->getId() !== $team->getId()) {
-            $this->addFlash('danger', 'Membre introuvable dans cette equipe.');
+            $this->addFlash('error', t('team.flash.person_missing'));
 
             return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
         }
 
         if ($member->getRole() === TeamRole::OWNER) {
-            $this->addFlash('warning', 'Vous ne pouvez pas supprimer le proprietaire de l equipe.');
+            $this->addFlash('warning', t('team.flash.owner_stays'));
 
             return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
         }
@@ -521,7 +525,7 @@ class TeamPageController extends AbstractController
             $teamNotifier->notifyMemberRemoved($team, $removedUser, $actor);
         }
 
-        $this->addFlash('success', 'Membre supprime de l equipe.');
+        $this->addFlash('success', t('team.flash.person_removed', ['%email%' => $removedUser?->getEmail()]));
 
         return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
     }
@@ -540,7 +544,7 @@ class TeamPageController extends AbstractController
 
         $token = $request->request->get('_token');
         if (!$this->isCsrfTokenValid('leave_team_' . $team->getId(), $token)) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('error', t('team.flash.expired'));
 
             return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
         }
@@ -557,24 +561,22 @@ class TeamPageController extends AbstractController
         ]);
 
         if (!$member) {
-            $this->addFlash('warning', 'Vous n etes pas membre de cette equipe.');
+            $this->addFlash('warning', t('team.flash.person_missing'));
 
             return $this->redirectToRoute('app_team_index');
         }
 
         if ($member->getRole() === TeamRole::OWNER) {
-            $this->addFlash('warning', 'Le proprietaire ne peut pas quitter l equipe. Supprimez-la pour la fermer.');
+            $this->addFlash('warning', t('team.flash.owner_leaves'));
 
             return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
         }
-
-        $teamName = $team->getName() ?? 'cette equipe';
 
         $memberAssignments->removeAssignment($member);
         $em->flush();
         $teamNotifier->notifyMemberLeft($team, $user);
 
-        $this->addFlash('success', sprintf('Vous avez quitte l equipe "%s".', $teamName));
+        $this->addFlash('success', t('team.flash.left', ['%name%' => $team->getName()]));
 
         return $this->redirectToRoute('app_team_index');
     }
@@ -590,7 +592,7 @@ class TeamPageController extends AbstractController
 
         $token = $request->request->get('_token');
         if (!$this->isCsrfTokenValid('delete_team_' . $team->getId(), $token)) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('error', t('team.flash.expired'));
 
             return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
         }
@@ -604,9 +606,47 @@ class TeamPageController extends AbstractController
         $em->remove($team);
         $em->flush();
 
-        $this->addFlash('success', sprintf('L equipe "%s" a ete supprimee avec succes.', $teamName));
+        $this->addFlash('success', t('team.flash.deleted', ['%name%' => $teamName]));
 
         return $this->redirectToRoute('app_team_index');
+    }
+
+    #[Route('/{id}/credentials/{credentialId}/access', name: 'credential_access', methods: ['POST'])]
+    public function updateCredentialAccess(
+        Team $team,
+        int $credentialId,
+        Request $request,
+        EntityManagerInterface $em,
+        TeamCredentialPermissionManager $permissionManager,
+    ): Response {
+        $this->denyAccessUnlessGranted('TEAM_MANAGE', $team);
+
+        if (!$this->isCsrfTokenValid('team_credential_access_' . $credentialId, (string) $request->request->get('_token'))) {
+            $this->addFlash('error', t('team.flash.expired'));
+
+            return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
+        }
+
+        $credential = $this->findTeamCredential($team, $credentialId);
+        if (!$credential instanceof Credential) {
+            $this->addFlash('warning', t('team.flash.password_missing'));
+
+            return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
+        }
+
+        // Only the person who owns a password decides who may see it.
+        $user = $this->getUser();
+        if (!$user instanceof User || $credential->getUser()?->getId() !== $user->getId()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $canReveal = $request->request->getBoolean('reveal');
+        $permissionManager->setPasswordReveal($team, $credential, $canReveal);
+        $em->flush();
+
+        $this->addFlash('success', t($canReveal ? 'team.flash.reveal_on' : 'team.flash.reveal_off', ['%name%' => $credential->getName()]));
+
+        return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
     }
 
     #[Route('/{id}/credentials/{credentialId}/remove', name: 'remove_credential', methods: ['POST'])]
@@ -614,7 +654,6 @@ class TeamPageController extends AbstractController
         Team $team,
         int $credentialId,
         Request $request,
-        CredentialRepository $credentialRepository,
         EntityManagerInterface $em,
         TeamCredentialPermissionManager $permissionManager,
     ): Response {
@@ -622,21 +661,14 @@ class TeamPageController extends AbstractController
 
         $token = $request->request->get('_token');
         if (!$this->isCsrfTokenValid('remove_credential_' . $credentialId, $token)) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('error', t('team.flash.expired'));
 
             return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
         }
 
-        $credential = $credentialRepository->find($credentialId);
-
+        $credential = $this->findTeamCredential($team, $credentialId);
         if (!$credential instanceof Credential) {
-            $this->addFlash('danger', 'Credential introuvable.');
-
-            return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
-        }
-
-        if (!$team->getCredentials()->contains($credential)) {
-            $this->addFlash('warning', 'Ce credential n est pas partage avec cette equipe.');
+            $this->addFlash('warning', t('team.flash.password_missing'));
 
             return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
         }
@@ -645,8 +677,15 @@ class TeamPageController extends AbstractController
         $team->removeCredential($credential);
         $em->flush();
 
-        $this->addFlash('success', 'Credential retire de l equipe avec succes.');
+        $this->addFlash('success', t('team.flash.password_removed', ['%name%' => $credential->getName()]));
 
         return $this->redirectToRoute('app_team_show', ['id' => $team->getId()]);
+    }
+
+    private function findTeamCredential(Team $team, int $credentialId): ?Credential
+    {
+        return $team->getCredentials()->findFirst(
+            static fn (int $key, Credential $credential): bool => $credential->getId() === $credentialId,
+        );
     }
 }

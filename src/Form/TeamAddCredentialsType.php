@@ -23,7 +23,7 @@ class TeamAddCredentialsType extends AbstractType
         $builder->add('credentials', EntityType::class, [
             'class'         => Credential::class,
             'choice_label'  => 'name',
-            'label'         => 'teams.form.select_credentials_label',
+            'label'         => 'team.form.passwords',
             'multiple'      => true,
             'expanded'      => true,
             'required'      => false,
@@ -50,11 +50,12 @@ class TeamAddCredentialsType extends AbstractType
             },
         ])
         ->add('canRevealPassword', CheckboxType::class, [
-            'label' => 'credential_access.reveal_label',
-            'help' => 'credential_access.reveal_help',
+            'label' => 'team.access.reveal',
             'mapped' => false,
             'required' => false,
             'data' => false,
+            // The page offers two choices, and "0" means that the password stays hidden.
+            'false_values' => [null, '0'],
         ]);
     }
 

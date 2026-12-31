@@ -1,0 +1,17 @@
+{# Three pages to read next. Params: pages (keys of the table below) #}
+{% trans_default_domain 'site' %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% set all = {
+  share: ['share', 'site_share'], extension: ['puzzle', 'site_extension'], security: ['shield', 'app_security'],
+  teams: ['team', 'business_password_manager'], agencies: ['case', 'site_agencies'], switch: ['swap', 'site_switch'],
+  generator: ['wand', 'app_public_generator'], passphrase: ['words', 'site_passphrase'], tester: ['gauge', 'site_tester'],
+  check: ['list', 'business_audit'], plan: ['calendar', 'business_solution']
+} %}
+<section class="wrap band--tight next" aria-labelledby="next-title">
+  <h2 class="site-h3" id="next-title">{{ 'next.title'|trans }}</h2>
+  <div class="doors">
+    {% for key in pages %}
+      <a href="{{ path(all[key][1], l) }}">{% include 'components/mk/_icon.html.twig' with {name: all[key][0]} only %}<strong>{{ ('link.' ~ key ~ '.title')|trans }}</strong><span>{{ ('link.' ~ key ~ '.text')|trans }}</span></a>
+    {% endfor %}
+  </div>
+</section>

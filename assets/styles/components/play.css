@@ -1,0 +1,839 @@
+/* ===== The four gestures: one picture, the same nest from beginning to end.
+   Everything in it is sized from its own width (1em = 1/50 of it). ===== */
+.play {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 50 / 42;
+  --nx: 25;
+  --ny: 21;
+  --ns: 1.12;
+}
+
+.play[data-chapter="2"] { --ny: 40; --ns: 1.04; }
+.play[data-chapter="1"].is-done { --ns: 1.5; }
+.play[data-chapter="3"] { --nx: 11.5; --ny: 14.6; --ns: .95; }
+.play[data-chapter="4"] { --ny: 15.2; --ns: 1.26; }
+.play[data-chapter="5"] { --ns: 1.5; }
+
+.play__world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* What touches the lower edge fades out. */
+  -webkit-mask: linear-gradient(#000 calc(100% - 26px), transparent);
+  mask: linear-gradient(#000 calc(100% - 26px), transparent);
+  color: #eaf4ef;
+  font-size: calc(100cqw / 50);
+  line-height: 1.35;
+  user-select: none;
+}
+
+.play__world > * {
+  position: absolute;
+}
+
+/* ----- The nest ----- */
+.play__nest {
+  top: 0;
+  left: 0;
+  transform: translate(calc(var(--nx) * 1em), calc(var(--ny) * 1em)) scale(var(--ns));
+  transition: transform 1s var(--mk-ease), opacity .5s ease;
+}
+
+.play__nest > b {
+  position: absolute;
+  top: 5em;
+  left: -8em;
+  width: 16em;
+  color: #cfe4d9;
+  font-size: 1.8em;
+  font-weight: 700;
+  text-align: center;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+
+.play[data-chapter="3"] .play__nest > b {
+  opacity: 1;
+  transition-delay: .4s;
+}
+
+.play__cell {
+  position: absolute;
+  width: 5.6em;
+  height: 6.466em;
+  margin: -3.233em 0 0 -2.8em;
+  transform: translate(calc(var(--x) * 1em), calc(var(--y) * 1em));
+}
+
+.play__cell::before {
+  content: '';
+  position: absolute;
+  inset: .12em;
+  background: rgba(169, 205, 188, .42);
+  -webkit-mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+  transition: opacity .3s ease;
+}
+
+.play__cell.is-in::before {
+  opacity: 0;
+}
+
+.play__cell > i,
+.play__logo > i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--state, #2f9d72);
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  transition: background-color .4s ease, transform .3s ease, opacity .3s ease;
+}
+
+/* The site sits inside the cell: the rim keeps the colour of its state. */
+.play__cell > i::before,
+.play__logo > i::before {
+  content: '';
+  position: absolute;
+  inset: 9.5%;
+  background: var(--tone);
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+.play__cell > i > svg,
+.play__logo svg {
+  position: relative;
+  width: 58%;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.play__cell > i {
+  opacity: 0;
+  transform: scale(.2) rotate(-60deg);
+}
+
+.play__cell:is(.is-in, .is-given) > i {
+  opacity: 1;
+  transform: none;
+  transition: background-color .4s ease, transform .62s var(--mk-spring), opacity .12s ease;
+}
+
+/* A ring opens around a cell that has just been filled. */
+.play__cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #8ff0c4;
+  -webkit-mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+  opacity: 0;
+}
+
+.play__cell.is-in::after {
+  animation: play-ring .8s ease-out .08s;
+}
+
+.play__halo {
+  top: 50%;
+  left: 50%;
+  width: 40em;
+  height: 40em;
+  margin: -20em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(99, 223, 176, .34), rgba(99, 223, 176, .1) 55%, transparent);
+  opacity: .35;
+  transform: scale(.8);
+  transition: opacity 1s ease, transform 1.2s var(--mk-ease);
+}
+
+.play.is-done .play__halo,
+.play[data-chapter="5"] .play__halo {
+  opacity: 1;
+  transform: none;
+}
+
+/* ----- 1. Papers that become cells ----- */
+.play__scrap {
+  --px: calc(var(--l) + var(--w) / 2);
+  --py: calc(var(--t) + var(--h) / 2);
+  top: calc(var(--t) * 1em);
+  left: calc(var(--l) * 1em);
+  z-index: 2;
+  width: calc(var(--w) * 1em);
+  height: calc(var(--h) * 1em);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #3b3000;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  filter: drop-shadow(0 .9em 1em rgba(3, 18, 12, .5));
+  transform: rotate(var(--r));
+  transition: transform .45s var(--mk-spring), opacity .3s ease, visibility 0s linear .3s;
+  animation: play-drift 5s ease-in-out var(--d) infinite alternate;
+}
+
+/* Its outline has six points from the start, so it can fold into a cell. */
+.play__scrap > span {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 50% 100%, 0 100%);
+  transition: clip-path .42s cubic-bezier(.6, 0, .3, 1), background-color .16s ease, color .1s ease;
+}
+
+.play__scrap--note { --l: 2.6; --t: 3; --w: 13.6; --h: 12.4; --r: -6deg; --d: 0s; --tx: 28.36; --ty: 15.18; }
+.play__scrap--chat { --l: 30.6; --t: 2.2; --w: 16.8; --h: 11.2; --r: 4deg; --d: -1.6s; --tx: 31.72; --ty: 21; }
+.play__scrap--sheet { --l: 3.2; --t: 28.4; --w: 20; --h: 11; --r: 3deg; --d: -3.1s; --tx: 21.64; --ty: 26.82; }
+
+.play__scrap:not(:disabled):hover {
+  transform: rotate(calc(var(--r) * .3)) scale(1.06);
+}
+
+.play__scrap:focus-visible {
+  outline: .3em solid #8ff0c4;
+  outline-offset: .3em;
+}
+
+.play__scrap b,
+.play__scrap em,
+.play__scrap i {
+  display: block;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.play__scrap--note > span {
+  padding: 2.3em 1.5em;
+  background: linear-gradient(168deg, #ffeb9c, #fbd55c 90%);
+}
+
+.play__scrap--note b {
+  font-family: 'Segoe Print', 'Bradley Hand', 'Marker Felt', cursive;
+  font-size: 1.72em;
+  font-weight: 600;
+  line-height: 1.8;
+  white-space: nowrap;
+}
+
+.play__scrap--chat > span {
+  padding: 1.3em;
+  background: #fff;
+  color: #1f2c3a;
+}
+
+.play__scrap--chat :is(b, em) {
+  width: fit-content;
+  padding: .55em .95em;
+  border-radius: 1.2em 1.2em 1.2em .3em;
+  background: #e9edf3;
+  font-size: 1.35em;
+  white-space: nowrap;
+}
+
+.play__scrap--chat b {
+  margin: .6em 0 0 auto;
+  border-radius: 1.2em 1.2em .3em 1.2em;
+  background: #2f62b8;
+  color: #fff;
+}
+
+.play__scrap--sheet > span {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 2.9em 1fr 1fr;
+  background: #fff;
+  color: #1d3327;
+}
+
+.play__scrap--sheet :is(em, i, b) {
+  display: flex;
+  align-items: center;
+  padding: 0 .85em;
+  border-top: .08em solid #cfdbd4;
+  font-size: 1.28em;
+}
+
+.play__scrap--sheet i,
+.play__scrap--sheet b {
+  font-weight: 600;
+}
+
+.play__scrap--sheet b {
+  border-left: .08em solid #cfdbd4;
+}
+
+.play__scrap--sheet em {
+  grid-column: 1 / -1;
+  border: 0;
+  background: #1f7a4d;
+  color: #fff;
+  font-size: 1.2em;
+  font-weight: 700;
+}
+
+/* Encrypted first… */
+.play__scrap:is(.is-coding, .is-kept) {
+  animation: none;
+  cursor: default;
+}
+
+.play__scrap.is-coding > span,
+.play__scrap.is-coding > span :is(b, em, i) {
+  border-color: rgba(143, 240, 196, .2);
+  background: #17483a;
+  color: #8ff0c4;
+  font-family: var(--mk-mono);
+}
+
+/* …then folded into its place */
+.play__scrap.is-kept {
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(calc((var(--tx) - var(--px)) * 1em), calc((var(--ty) - var(--py)) * 1em)) rotate(0deg) scale(calc(6.27 / var(--w)), calc(7.24 / var(--h)));
+  transition: transform .68s cubic-bezier(.62, -.12, .3, 1), opacity .12s ease .6s, visibility 0s linear .72s;
+}
+
+.play__scrap.is-kept > span {
+  clip-path: polygon(0 25%, 50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%);
+}
+
+.play__scrap.is-kept > span > * {
+  opacity: 0;
+  transition: opacity .2s ease .12s;
+}
+
+.play:not([data-chapter="1"]) .play__scrap {
+  opacity: 0;
+  visibility: hidden;
+  transform: rotate(var(--r)) translateY(3em) scale(.8);
+}
+
+/* ----- 2. The browser comes over the nest ----- */
+.play__browser {
+  top: 1.6em;
+  left: 2em;
+  z-index: 1;
+  width: 46em;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(5em) scale(.94);
+  transition: opacity .3s ease, transform .5s var(--mk-ease), visibility 0s linear .5s;
+}
+
+.play[data-chapter="2"] .play__browser {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .35s ease .15s, transform .8s var(--mk-ease) .15s, visibility 0s;
+}
+
+.play .stage__page {
+  height: 29em;
+}
+
+.play .stage__art {
+  height: 29em;
+}
+
+.play__threads {
+  top: 0;
+  left: 0;
+  width: 50em;
+  height: 42em;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.play__threads--front {
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.play__threads--front path {
+  stroke-linejoin: round;
+}
+
+/* A light leaves the nest and wakes the extension. */
+.play__spark {
+  fill: #46c792;
+  stroke: #d6ffeb;
+  stroke-width: 2;
+  offset-path: path('M281 346C330 250 440 210 460 30');
+  offset-rotate: 0deg;
+  opacity: 0;
+}
+
+.play.is-feeding .play__spark {
+  animation: play-travel .95s cubic-bezier(.5, 0, .4, 1) both;
+}
+
+.play[data-chapter="2"] .stage__tool {
+  transition-delay: .1s;
+}
+
+.play .has-panel .stage__tool {
+  background: #d3ebe0;
+  transform: scale(1.14);
+}
+
+/* ----- 3. Two nests and what goes from one to the other ----- */
+.play__nest--lea {
+  --nx: 38.5;
+  opacity: 0;
+  transform: translate(calc((var(--nx) + 9) * 1em), calc(var(--ny) * 1em)) scale(var(--ns));
+}
+
+.play[data-chapter="3"] .play__nest--lea {
+  opacity: 1;
+  transform: translate(calc(var(--nx) * 1em), calc(var(--ny) * 1em)) scale(var(--ns));
+  transition: transform 1s var(--mk-ease) .12s, opacity .5s ease .12s;
+}
+
+.play__cell.is-face::before,
+.play__cell.is-given::before {
+  opacity: 0;
+}
+
+.play__cell.is-face > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+/* The line is drawn while the access travels along it, and is cut when it is taken back. */
+.play__way {
+  stroke: #e9ab2c;
+  stroke-width: 2.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.play.is-giving .play__way {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset .95s cubic-bezier(.5, 0, .4, 1), opacity .1s ease;
+}
+
+.play.is-taken .play__way {
+  stroke: #ea7358;
+  stroke-dashoffset: -1;
+  opacity: 0;
+  transition: stroke-dashoffset .5s cubic-bezier(.5, 0, .4, 1), stroke .1s ease, opacity .15s ease .4s;
+}
+
+.play__courier {
+  offset-path: path('M143.5 96.6C188 6 312 6 356.5 96.6');
+  offset-rotate: 0deg;
+  opacity: 0;
+}
+
+.play.is-giving:not(.is-given) .play__courier {
+  animation: play-carry .98s cubic-bezier(.5, 0, .4, 1) both;
+}
+
+.play__nest--lea .play__cell.is-given > i {
+  --state: #e9ab2c;
+}
+
+.play:not(.is-given) .play__nest--lea .play__cell.is-given > i,
+.play.is-taken .play__nest--lea .play__cell.is-given > i {
+  opacity: 0;
+  transform: scale(.3);
+  transition: opacity .25s ease, transform .3s ease;
+}
+
+.play:not(.is-given) .play__nest--lea .play__cell.is-given::before,
+.play.is-taken .play__nest--lea .play__cell.is-given::before {
+  opacity: 1;
+}
+
+.play.is-given:not(.is-taken) .play__nest--lea .play__cell.is-given::after {
+  background: #f5c573;
+  animation: play-ring .8s ease-out;
+}
+
+/* ----- 4. A wave goes over the nest and gives each cell its colour ----- */
+.play__scan {
+  top: 15.2em;
+  left: 25em;
+  z-index: 1;
+  width: 26em;
+  height: 30em;
+  margin: -15em -13em;
+  background: #8ff0c4;
+  -webkit-mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+  opacity: 0;
+}
+
+.play.is-scanning .play__scan {
+  animation: play-scan 1.35s cubic-bezier(.4, 0, .5, 1) both;
+}
+
+.play.is-judged .play__nest:not(.play__nest--lea) .play__cell[data-site="moon"] > i { --state: #ea5a3c; }
+.play.is-judged .play__nest:not(.play__nest--lea) .play__cell:is([data-site="bank"], [data-site="train"]) > i { --state: #e9ab2c; }
+
+.play.is-judged:not(.is-renewed) .play__cell[data-site="moon"] {
+  z-index: 1;
+  animation: play-worry .5s ease-in-out 2;
+}
+
+.play.is-judged:not(.is-renewed) .play__cell[data-site="moon"]::after {
+  background: #ff9179;
+  animation: play-ring 1.5s ease-out infinite;
+}
+
+.play.is-judged.is-renewed .play__nest:not(.play__nest--lea) .play__cell[data-site] > i {
+  --state: #2f9d72;
+}
+
+.play.is-renewed .play__cell[data-site="bank"] > i { transition-delay: .5s; }
+.play.is-renewed .play__cell[data-site="train"] > i { transition-delay: .75s; }
+
+.play__bar {
+  display: block;
+  height: .75em;
+  margin: .75em 0 .7em;
+  overflow: hidden;
+  border-radius: .4em;
+  background: rgba(214, 255, 235, .16);
+}
+
+.play__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #ea5a3c;
+  transform: translateX(-78%);
+  transition: transform 1.1s var(--mk-ease), background-color .5s ease .4s;
+}
+
+.play.is-rolling .play__bar i {
+  background: #46c792;
+  transform: none;
+}
+
+.play__card--check strong {
+  font-family: var(--mk-mono);
+  font-size: 1.85em;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.play.is-rolling:not(.is-renewed) .play__card--check strong {
+  color: #8ff0c4;
+}
+
+/* ----- 5. Your turn ----- */
+.play__burst {
+  top: 21em;
+  left: 25em;
+}
+
+.play__burst i {
+  position: absolute;
+  width: var(--big);
+  height: calc(var(--big) * 1.1547);
+  background: #8ff0c4;
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  opacity: 0;
+}
+
+.play__burst i:nth-child(3n) { background: #f5c573; }
+
+.play[data-chapter="5"] .play__burst i {
+  animation: play-burst 1.5s cubic-bezier(.12, .7, .3, 1) .35s both;
+}
+
+.play[data-chapter="5"] .play__cell {
+  animation: play-breathe 3.6s ease-in-out calc(var(--i) * .22s) infinite;
+}
+
+/* The next cell is a real one. */
+.play__cell--next {
+  --x: 9;
+  --y: -5.2;
+  display: grid;
+  place-items: center;
+  color: #06281b;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.play__cell--next::before {
+  inset: 0;
+  background: #46c792;
+  -webkit-mask-image: var(--mk-hexagon);
+  mask-image: var(--mk-hexagon);
+  transition: background-color .2s ease;
+}
+
+.play__cell--next::after {
+  background: #8ff0c4;
+  animation: play-ring 2.1s ease-out infinite;
+}
+
+.play__cell--next:hover::before { background: #8ff0c4; }
+
+.play__cell--next:focus-visible {
+  outline: none;
+}
+
+.play__cell--next:focus-visible::before {
+  background: #fff;
+}
+
+.play__cell--next svg {
+  position: relative;
+  width: 44%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.play[data-chapter="5"] .play__cell--next {
+  opacity: 1;
+  visibility: visible;
+  animation: play-land .7s var(--mk-spring) .9s backwards;
+}
+
+/* ----- What is written under the nest ----- */
+.play__card {
+  left: 5em;
+  bottom: 2.6em;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+  width: 40em;
+  min-height: 9.4em;
+  padding: 1.4em 1.7em;
+  border-radius: 2em;
+  background: linear-gradient(120deg, rgba(214, 255, 235, .17), rgba(214, 255, 235, .07));
+  box-shadow: inset 0 0 0 .09em rgba(214, 255, 235, .2), inset 0 .1em 0 rgba(235, 255, 246, .28), 0 2em 3.4em -1.6em rgba(2, 14, 9, .8);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4em);
+  transition: opacity .25s ease, transform .4s ease, visibility 0s linear .4s;
+}
+
+.play[data-chapter="3"] .play__card--share,
+.play.is-judged .play__card--check {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .3s ease .25s, transform .7s var(--mk-spring) .25s, visibility 0s;
+}
+
+.play__logo {
+  position: relative;
+  width: 5em;
+  height: 5.77em;
+  flex-shrink: 0;
+}
+
+.play__card p {
+  flex: 1;
+  min-width: 0;
+}
+
+.play__card strong {
+  display: block;
+  color: #fff;
+  font-size: 1.75em;
+  font-weight: 750;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+
+.play__card small {
+  display: grid;
+  color: #b9d3c6;
+  font-size: 1.3em;
+  font-weight: 550;
+}
+
+/* One sentence replaces the other in the same place. */
+.play__card small > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(.7em);
+  transition: opacity .2s ease, transform .35s var(--mk-ease);
+}
+
+.play:not(.is-given) .play__card--share small > :nth-child(1),
+.play.is-given:not(.is-taken) .play__card--share small > :nth-child(2),
+.play.is-taken .play__card--share small > :nth-child(3),
+.play:not(.is-renewed) .play__card--check small > :nth-child(1),
+.play.is-renewed .play__card--check small > :nth-child(2) {
+  opacity: 1;
+  transform: none;
+  transition-delay: .1s;
+}
+
+.play__act {
+  display: grid;
+  place-items: center;
+}
+
+.play__act > * {
+  grid-area: 1 / 1;
+  transition: opacity .2s ease, transform .4s var(--mk-spring);
+}
+
+.play__act u {
+  padding: .72em 1.3em;
+  border-radius: .75em;
+  background: #46c792;
+  color: #06281b;
+  font-size: 1.45em;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.play__act u[data-spot="revoke"] {
+  background: #ea7358;
+  color: #33100a;
+}
+
+.play__act svg {
+  width: 3.6em;
+  padding: .7em;
+  border-radius: 50%;
+  background: rgba(70, 199, 146, .2);
+  fill: none;
+  stroke: #8ff0c4;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.play__act > :not(:first-child),
+.play:is(.is-giving, .is-given, .is-taken) .play__act u[data-spot="share"],
+.play.is-taken .play__act u[data-spot="revoke"],
+.play.is-rolling .play__act u[data-spot="renew"] {
+  opacity: 0;
+  transform: scale(.7);
+}
+
+.play.is-given:not(.is-taken) .play__act u[data-spot="revoke"],
+.play.is-taken .play__card--share .play__act svg,
+.play.is-renewed .play__card--check .play__act svg {
+  opacity: 1;
+  transform: none;
+}
+
+.play.is-taken .play__card--share .play__act path,
+.play.is-renewed .play__card--check .play__act path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset .4s ease .15s;
+}
+
+/* ----- The place to click ----- */
+.play__spot {
+  z-index: 4;
+  border: 0;
+  border-radius: .95em;
+  background: transparent;
+  cursor: pointer;
+}
+
+.play__spot::before,
+.play__spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: .24em solid #8ff0c4;
+  border-radius: inherit;
+  animation: play-here 1.9s ease-out infinite;
+}
+
+.play__spot::after {
+  animation-delay: .95s;
+}
+
+.play__spot:focus-visible {
+  outline: .3em solid #fff;
+  outline-offset: .3em;
+}
+
+.play[data-chapter="2"] .play__spot::before,
+.play[data-chapter="2"] .play__spot::after {
+  border-color: #087f5b;
+}
+
+.play__cursor {
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 2.7em;
+  opacity: 0;
+  transform: translate(48em, 44em);
+  transition: transform .8s cubic-bezier(.5, 0, .2, 1), opacity .25s ease;
+  pointer-events: none;
+}
+
+.play__cursor.is-here {
+  opacity: 1;
+}
+
+.play__cursor svg {
+  display: block;
+  overflow: visible;
+  fill: #06281b;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 .3em .4em rgba(2, 14, 9, .5));
+  transition: transform .14s ease;
+}
+
+.play__cursor.is-pressing svg {
+  transform: scale(.78);
+}
+
+@keyframes play-travel { 0% { offset-distance: 0%; opacity: 0; } 12%, 86% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes play-carry { 0% { offset-distance: 0%; } 100% { offset-distance: 100%; } 0%, 97% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes play-scan { 0% { opacity: 0; transform: scale(.1); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
+@keyframes play-worry { 25% { rotate: -5deg; } 75% { rotate: 5deg; } }
+@keyframes play-land { from { opacity: 0; scale: .2; rotate: -60deg; } }
+@keyframes play-burst { 0% { opacity: 0; transform: rotate(var(--a)) translateX(4em) scale(.2); } 18% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--far)) rotate(140deg) scale(1); } }
+@keyframes play-breathe { 50% { scale: .955; } }
+@keyframes play-drift { to { translate: 0 -.7em; } }
+@keyframes play-ring { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+@keyframes play-here { from { opacity: .95; inset: 0; } to { opacity: 0; inset: -1.1em; border-radius: 1.8em; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .play *,
+  .play *::before,
+  .play *::after {
+    animation: none !important;
+    transition-duration: .01s !important;
+    transition-delay: 0s !important;
+  }
+
+  .play__spot::before {
+    inset: -.4em;
+  }
+}

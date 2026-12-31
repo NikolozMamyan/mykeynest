@@ -1,0 +1,94 @@
+/* The extension asks whether to remember a new account, and the nest fills up. */
+.keep__scene {
+  display: grid;
+  justify-items: center;
+  gap: 34px;
+  padding: clamp(18px, 3vw, 36px) clamp(16px, 3vw, 36px) clamp(30px, 4vw, 46px);
+  border-radius: 34px;
+  overflow: clip;
+}
+
+.keep__asks { display: grid; width: min(400px, 100%); }
+
+.keep__ask {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px 16px;
+  padding: 20px;
+  border-radius: 26px;
+  background: radial-gradient(280px 130px at 0 0, #c6f0dd, transparent 76%), radial-gradient(220px 120px at 100% 0, #ffedc2, transparent 76%), #fff;
+  box-shadow: 0 30px 50px -24px rgba(0, 0, 0, .8);
+  color: #587067;
+  font-size: 15px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(46px) scale(.94);
+  transition: opacity .2s ease, transform .35s ease, visibility 0s linear .35s;
+}
+
+.keep__ask p { line-height: 1.45; }
+.keep__ask b { display: block; color: #10291f; font-size: 18.5px; letter-spacing: -.02em; }
+.keep__ask .hex { --hex: 56px; }
+.keep__ask [data-brand="notion"] { box-shadow: none; background: #e9eeeb; }
+.keep__ask > div { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.keep__ask .mk-btn { min-height: 48px; }
+.keep__ask .mk-btn--quiet { border-color: #cbd9d1; background: #fff; color: #10291f; }
+.keep__ask .mk-btn:not(.mk-btn--quiet, .mk-btn--mint) { background: #087f5b; color: #fff; }
+.keep__ask.is-kept { transform: translateY(26px) scale(.86); }
+.keep__ask.is-left { transform: translateX(-60px) rotate(-3deg) scale(.94); }
+
+.keep__ask.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .25s ease .12s, transform .6s var(--mk-spring) .12s, visibility 0s;
+}
+
+.keep__full {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  background: none;
+  box-shadow: inset 0 0 0 1px rgba(214, 255, 235, .2);
+  text-align: center;
+}
+
+.keep__full b { color: #fff; font-size: 21px; }
+
+.keep__nest { --hex: 84px; display: grid; justify-items: center; }
+.keep__nest > div { display: flex; gap: 7px; }
+.keep__nest > div + div { margin-top: -15px; }
+
+.keep__slot {
+  position: relative;
+  width: var(--hex);
+  height: calc(var(--hex) * 1.1547);
+}
+
+.keep__slot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(169, 205, 188, .42);
+  -webkit-mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+}
+
+.keep__slot .hex { --hex: 84px; }
+.keep__slot:has(.hex):not(.is-flying)::before { opacity: 0; }
+.keep__slot.is-flying { z-index: 2; }
+
+.keep__slot::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  z-index: -1;
+  background: radial-gradient(circle, rgba(143, 240, 196, .8), transparent 68%);
+  opacity: 0;
+}
+
+.keep__slot.is-lit::after { animation: keep-lit .9s ease-out; }
+
+@keyframes keep-lit { 20% { opacity: 1; } }

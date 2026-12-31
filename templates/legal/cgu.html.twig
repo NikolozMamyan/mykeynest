@@ -1,118 +1,44 @@
-{% extends 'base_auth.html.twig' %}
+{% extends 'legal/_layout.html.twig' %}
 
-{% block title %}{{ page_title }}{% endblock %}
+{% block title %}{{ page_title }} | MYKEYNEST{% endblock %}
 {% block description %}Conditions générales d’utilisation de MYKEYNEST : accès au service, chiffrement, responsabilités des utilisateurs et protection des données.{% endblock %}
+{% block legal_title %}{{ page_title }}{% endblock %}
 
-{% block body %}
+{% block legal %}
+<h2 id="cgu-1">1. Objet</h2>
+<p>Les présentes CGU encadrent l’accès et l’utilisation du service MYKEYNEST (le « Service »). En utilisant le Service, l’Utilisateur accepte les présentes CGU.</p>
 
-  <main class="legal-wrap">
-    <section class="legal-card">
-      <header class="legal-header">
-        <h1 class="legal-title">{{ page_title }}</h1>
-        <p class="legal-meta">Dernière mise à jour : {{ updated_at|date('d/m/Y') }}</p>
+<h2 id="cgu-2">2. Accès au Service</h2>
+<p>Le Service peut être modifié, suspendu ou interrompu à tout moment (maintenance, sécurité, évolution).</p>
 
-        <nav class="legal-toc" aria-label="Sommaire">
-          <strong>Sommaire</strong>
-          <ol>
-            <li><a href="#cgu-1">Objet</a></li>
-            <li><a href="#cgu-2">Accès au Service</a></li>
-            <li><a href="#cgu-3">Sécurité, chiffrement</a></li>
-            <li><a href="#cgu-4">Responsabilité</a></li>
-            <li><a href="#cgu-5">Limitation</a></li>
-            <li><a href="#cgu-6">Données personnelles</a></li>
-            <li><a href="#cgu-7">Droit applicable</a></li>
-          </ol>
-        </nav>
-      </header>
+<h2 id="cgu-3">3. Sécurité, chiffrement, architecture</h2>
+<p>Le Service met en œuvre un chiffrement AES-256-GCM des mots de passe et des notes enregistrés, des contrôles d’accès par utilisateur et des communications protégées pendant le transit.</p>
+<ul>
+<li>Vous êtes responsable de la confidentialité de vos identifiants et secrets.</li>
+<li>En cas d’oubli, utilisez uniquement le parcours officiel de réinitialisation du mot de passe.</li>
+</ul>
 
-      <section class="legal-badge">
-        <div>
-          <strong>Éditeur / Marque</strong>
-          <div>{{ brand_note }}</div>
-          <small>Service opéré par {{ publisher_name }} sous la marque {{ brand_name }}.</small>
-        </div>
-      </section>
+<h2 id="cgu-4">4. Responsabilité de l’Utilisateur</h2>
+<p>L’Utilisateur est seul responsable de l’usage qu’il fait du Service, de la conservation de ses accès, et de toute conséquence liée à une mauvaise manipulation, perte, ou compromission de ses secrets.</p>
 
-      <section class="legal">
-        <h2 id="cgu-1">1. Objet</h2>
-        <p>
-          Les présentes CGU encadrent l’accès et l’utilisation du service MYKEYNEST (le « Service »).
-          En utilisant le Service, l’Utilisateur accepte les présentes CGU.
-        </p>
+<h2 id="cgu-5">5. Limitation de responsabilité</h2>
+<p>Dans les limites autorisées par la loi applicable, le Service est fourni « en l’état », sans garantie d’absence d’erreurs, d’interruption ou d’invulnérabilité. MYKEYNEST ne saurait être tenu responsable des dommages indirects, pertes de données, pertes financières, pertes d’exploitation, ou préjudices résultant de l’utilisation ou de l’impossibilité d’utiliser le Service.</p>
 
-        <h2 id="cgu-2">2. Accès au Service</h2>
-        <p>
-          Le Service peut être modifié, suspendu ou interrompu à tout moment (maintenance, sécurité, évolution).
-        </p>
+<h2 id="cgu-6">6. Données personnelles</h2>
+<p>Le traitement des données personnelles est décrit dans la <a href="{{ path('legal_privacy') }}">Politique de confidentialité</a>.</p>
 
-        <h2 id="cgu-3">3. Sécurité, chiffrement, architecture</h2>
-        <p>
-          Le Service met en œuvre un chiffrement AES-256-GCM des mots de passe enregistrés,
-          des contrôles d’accès par utilisateur et des communications protégées pendant le transit.
-        </p>
-        <ul>
-          <li>Vous êtes responsable de la confidentialité de vos identifiants et secrets.</li>
-          <li>En cas d’oubli, utilisez uniquement le parcours officiel de réinitialisation du mot de passe.</li>
-        </ul>
+<h2 id="cgu-7">7. Droit applicable</h2>
+<p>Les présentes CGU sont soumises au droit applicable du pays d’établissement de l’éditeur, sous réserve des dispositions impératives applicables au consommateur.</p>
 
-        <h2 id="cgu-4">4. Responsabilité de l’Utilisateur</h2>
-        <p>
-          L’Utilisateur est seul responsable de l’usage qu’il fait du Service, de la conservation de ses accès,
-          et de toute conséquence liée à une mauvaise manipulation, perte, ou compromission de ses secrets.
-        </p>
-
-        <h2 id="cgu-5">5. Limitation de responsabilité</h2>
-        <p>
-          Dans les limites autorisées par la loi applicable, le Service est fourni « en l’état »,
-          sans garantie d’absence d’erreurs, d’interruption ou d’invulnérabilité.
-          MYKEYNEST ne saurait être tenu responsable des dommages indirects, pertes de données, pertes financières,
-          pertes d’exploitation, ou préjudices résultant de l’utilisation ou de l’impossibilité d’utiliser le Service.
-        </p>
-
-        <h2 id="cgu-6">6. Données personnelles</h2>
-        <p>
-          Le traitement des données personnelles est décrit dans la
-          <a href="{{ path('legal_privacy') }}">Politique de confidentialité</a>.
-        </p>
-
-        <h2 id="cgu-7">7. Droit applicable</h2>
-        <p>
-          Les présentes CGU sont soumises au droit applicable du pays d’établissement de l’éditeur,
-          sous réserve des dispositions impératives applicables au consommateur.
-        </p>
-      </section>
-
-    <section class="legal-footer">
-  <h2>Éditeur & Hébergement</h2>
-
-  <p>
-    <strong>Service :</strong> {{ brand_name }}
-  </p>
-
-  <p>
-    <strong>Entreprise :</strong><br>
-    OptiWeb Solutions<br>
-    Mamyan Nikoloz – Entrepreneur individuel<br>
-    SIREN : 852 249 408<br>
-    SIRET : 85224940800026
-  </p>
-
-  <p>
-    <strong>Fondateur :</strong> {{ founder_name }}
-  </p>
-
-  <p>
-    <strong>Contact :</strong>
-    <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
-  </p>
-
-  <p>
-    <strong>Hébergement :</strong> {{ hosting_provider }}
-  </p>
-
-  <p class="legal-note">
-    {{ brand_note }}
-  </p>
-</section>
-  </main>
+<h2>Éditeur et hébergement</h2>
+<p>{{ brand_note }} Service opéré par {{ publisher_name }} sous la marque {{ brand_name }}.</p>
+<dl>
+  <dt>Service</dt><dd>{{ brand_name }}</dd>
+  <dt>Entreprise</dt><dd>OptiWeb Solutions<br>Mamyan Nikoloz – Entrepreneur individuel</dd>
+  <dt>SIREN</dt><dd>852 249 408</dd>
+  <dt>SIRET</dt><dd>85224940800026</dd>
+  <dt>Fondateur</dt><dd>{{ founder_name }}</dd>
+  <dt>Contact</dt><dd><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></dd>
+  <dt>Hébergement</dt><dd>{{ hosting_provider }}</dd>
+</dl>
 {% endblock %}

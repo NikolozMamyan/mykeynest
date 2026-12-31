@@ -14,6 +14,7 @@ use App\Service\CredentialAccessPolicy;
 use App\Service\CredentialManager;
 use App\Service\CredentialUrlPolicy;
 use App\Service\ExtensionClientManager;
+use App\Service\SiteIcons;
 use App\Service\SubscriptionPlanService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -34,6 +35,7 @@ final class ApiSharedController extends AbstractController
         private CredentialManager $credentialManager,
         private SubscriptionPlanService $subscriptionPlans,
         private CredentialUrlPolicy $credentialUrls,
+        private SiteIcons $siteIcons,
     ) {
     }
 
@@ -167,6 +169,14 @@ final class ApiSharedController extends AbstractController
         $domain = explode('/', $domain, 2)[0];
 
         return strtolower(trim($domain, " \t\n\r\0\x0B."));
+    }
+
+    /** @return array{path: string, plain: bool}|null the picture the website shows for this account */
+    private function logo(Credential $credential): ?array
+    {
+        $host = $this->siteIcons->host($credential->getDomain());
+
+        return $host === null ? null : $this->siteIcons->known($host);
     }
 
     private function credentialMatchesDomain(Credential $credential, string $domain): bool
@@ -361,6 +371,7 @@ final class ApiSharedController extends AbstractController
             'name' => $credential->getName(),
             'createdAt' => $credential->getCreatedAt()?->format(DATE_ATOM),
             'updatedAt' => $credential->getUpdatedAt()?->format(DATE_ATOM),
+            'logo' => $this->logo($credential),
             'canRevealPassword' => $this->credentialAccessPolicy->canRevealPassword($user, $credential),
             'canEdit' => $this->credentialAccessPolicy->canEdit($user, $credential),
         ];

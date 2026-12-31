@@ -33,7 +33,7 @@ final readonly class VisitorTrackingSubscriber implements EventSubscriberInterfa
         $route = $request->attributes->get('_route');
         if (!$this->enabled || !$request->isMethod('GET') || !$response->isOk()
             || !str_contains($response->headers->get('Content-Type', ''), 'text/html')
-            || (!in_array($route, PublicPageSubscriber::ROUTES, true) && !in_array($route, ['show_register', 'app_install_app'], true))
+            || (!in_array($route, PublicPageSubscriber::ROUTES, true) && $route !== 'show_register')
             || in_array($route, ['sitemap', 'legal_privacy'], true)
             || $request->headers->has('Turbo-Frame') || $request->isXmlHttpRequest()
             || str_contains(strtolower($request->headers->get('Sec-Purpose', '').$request->headers->get('Purpose', '')), 'prefetch')

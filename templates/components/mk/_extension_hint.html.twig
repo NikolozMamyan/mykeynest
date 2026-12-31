@@ -1,0 +1,12 @@
+{# Shown by launcher_controller.js when this browser cannot fill passwords in yet #}
+<div class="mk-note" data-launcher-target="hint" hidden>
+  <i class="fas fa-puzzle-piece" aria-hidden="true"></i>
+  <p class="mk-note__text">
+    <strong data-launcher-target="hintTitle"></strong>
+    <span data-launcher-target="hintText"></span>
+    <a class="mk-link" data-launcher-target="hintLink" data-url="{{ path('app_extention') }}" data-reconnect-url="{{ path('app_extention', {reconnect: 1}) }}"></a>
+  </p>
+  <button type="button" class="mk-btn mk-btn--plain mk-btn--icon" data-action="launcher#dismiss" aria-label="{{ 'common.close'|trans }}">
+    <i class="fas fa-xmark" aria-hidden="true"></i>
+  </button>
+</div>

@@ -4,11 +4,14 @@ namespace App\Tests\Service;
 
 use App\Entity\Credential;
 use App\Entity\DraftPassword;
+use App\Entity\Note;
 use App\Entity\User;
 use App\Repository\CredentialRepository;
 use App\Repository\DraftPasswordRepository;
+use App\Repository\NoteRepository;
 use App\Service\CredentialEncryptionRotationService;
 use App\Service\EncryptionService;
+use App\Service\NoteCipher;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 
@@ -49,6 +52,13 @@ final class CredentialEncryptionRotationServiceTest extends TestCase
             ->with(['user' => $user])
             ->willReturn([$draftPassword]);
 
+        $noteCipher = new NoteCipher($encryptionService);
+        $credential->setDetails($noteCipher->seal('Customer 42', $user));
+        $note = (new Note())->setCreatedBy($user);
+        $note->seal($noteCipher->seal('Renew the domain', $user), 'Written before notes were encrypted');
+        $noteRepository = $this->createMock(NoteRepository::class);
+        $noteRepository->method('findBy')->with(['createdBy' => $user])->willReturn([$note]);
+
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager
             ->expects($this->once())
@@ -58,7 +68,9 @@ final class CredentialEncryptionRotationServiceTest extends TestCase
             $entityManager,
             $credentialRepository,
             $draftPasswordRepository,
-            $encryptionService
+            $encryptionService,
+            $noteRepository,
+            $noteCipher
         );
 
         $oldCredentialCiphertext = $credential->getPassword();
@@ -75,6 +87,11 @@ final class CredentialEncryptionRotationServiceTest extends TestCase
         $encryptionService->setKeyFromUserSecret((string) $user->getCredentialEncryptionKey());
         self::assertSame('top-secret', $encryptionService->decrypt((string) $credential->getPassword()));
         self::assertSame('draft-secret', $encryptionService->decrypt((string) $draftPassword->getPassword()));
+        self::assertSame(1, $result['notes']);
+        self::assertSame('Customer 42', $noteCipher->open((string) $credential->getDetails(), $user));
+        self::assertSame('Renew the domain', $noteCipher->open($note->getSealedTitle(), $user));
+        self::assertTrue($noteCipher->isSealed((string) $note->getSealedContent()));
+        self::assertSame('Written before notes were encrypted', $noteCipher->open((string) $note->getSealedContent(), $user));
     }
 
     public function testRotateUserDryRunDoesNotPersistOrRewriteSecrets(): void
@@ -107,6 +124,10 @@ final class CredentialEncryptionRotationServiceTest extends TestCase
             ->with(['user' => $user])
             ->willReturn([]);
 
+        $noteCipher = new NoteCipher($encryptionService);
+        $noteRepository = $this->createMock(NoteRepository::class);
+        $noteRepository->method('findBy')->willReturn([]);
+
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager
             ->expects($this->never())
@@ -116,7 +137,9 @@ final class CredentialEncryptionRotationServiceTest extends TestCase
             $entityManager,
             $credentialRepository,
             $draftPasswordRepository,
-            $encryptionService
+            $encryptionService,
+            $noteRepository,
+            $noteCipher
         );
 
         $originalKey = $user->getCredentialEncryptionKey();

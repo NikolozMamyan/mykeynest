@@ -1,0 +1,232 @@
+/* ===== Who has access to what ===== */
+.share-person {
+  display: grid;
+  gap: 12px;
+}
+
+.share-person__head,
+.share-edit__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.share-person__head .mk-person {
+  background: var(--mk-plate);
+  box-shadow: inset 0 0 0 1px var(--mk-edge);
+}
+
+.share-person__text {
+  min-width: 0;
+}
+
+.share-person__text .mk-h2,
+.share-person__text .mk-small {
+  overflow-wrap: anywhere;
+}
+
+.share-row.is-ended .mk-cell,
+.share-row.is-ended .mk-row__main {
+  opacity: .55;
+}
+
+/* ===== Give an access ===== */
+.share-new {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  align-items: start;
+  gap: 24px;
+}
+
+.share-new__fields {
+  display: grid;
+  gap: 28px;
+  padding: 26px;
+}
+
+.share-pick {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  border: 0;
+}
+
+.share-pick legend {
+  margin-bottom: 10px;
+}
+
+.mk-list.share-pick__list {
+  max-height: 318px;
+  overflow-y: auto;
+  border-radius: var(--mk-radius);
+}
+
+.share-pick__list li + li {
+  border-top: 1px solid var(--mk-line);
+}
+
+.share-pick__list .mk-row {
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.share-pick__list .mk-row:hover {
+  background: var(--mk-surface-2);
+}
+
+.share-pick__list .mk-row:has(input:checked) {
+  background: var(--mk-green-soft);
+}
+
+.share-pick__list .mk-row:has(input:focus-visible) {
+  outline: 3px solid var(--mk-green);
+  outline-offset: -3px;
+}
+
+.share-pick__list input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--mk-fill);
+}
+
+.share-pick__list :is(.mk-row__title, .mk-row__meta) {
+  display: block;
+}
+
+/* What is about to happen, in one sentence. */
+.share-new .share-summary {
+  position: sticky;
+  top: calc(var(--mk-header) + 24px);
+  display: grid;
+  gap: 18px;
+  padding: 26px 24px 24px;
+}
+
+.share-summary__cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.share-summary__cells:empty {
+  display: none;
+}
+
+.share-summary__cells .mk-cell {
+  --cell: 38px;
+  background: color-mix(in srgb, var(--tone) 40%, #fff);
+  color: #10291f;
+}
+
+.share-summary__text {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.012em;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.share-summary__end,
+.share-summary__note {
+  color: #b9d3c7;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.share-summary__end:not(:empty) {
+  margin-top: 8px;
+}
+
+.share-summary .share-summary__button {
+  background: #fff;
+  color: #10291f;
+}
+
+.share-summary .share-summary__button:hover {
+  background: #e3f1ea;
+}
+
+.share-summary .share-summary__button:focus-visible {
+  outline-color: var(--mk-leaf);
+}
+
+/* ===== Change or take back an access ===== */
+.share-edit__head {
+  flex-wrap: wrap;
+}
+
+.share-edit__head > div {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.share-edit__form {
+  display: grid;
+  gap: 26px;
+}
+
+.share-edit__remove {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  padding: 4px 2px;
+}
+
+.share-edit__remove .mk-text {
+  max-width: 56ch;
+  margin-top: 4px;
+}
+
+@media (max-width: 1080px) {
+  .share-new {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .share-new .share-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .share-new__fields {
+    padding: 20px 16px;
+  }
+}
+
+/* From 769 px, the menu takes its share of the width. */
+@media (max-width: 640px), (min-width: 769px) and (max-width: 900px) {
+  .shares .share-row {
+    flex-wrap: wrap;
+  }
+
+  .shares .share-row .mk-row__main {
+    flex-basis: calc(100% - 52px);
+  }
+
+  .shares .share-row .mk-row__meta {
+    overflow: visible;
+  }
+
+  .shares .share-row .mk-tag {
+    margin-left: 52px;
+  }
+
+  .shares .share-row .mk-row__actions {
+    width: 100%;
+    padding-left: 52px;
+  }
+
+  .shares .share-row .mk-row__actions:empty {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .share-edit__remove {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

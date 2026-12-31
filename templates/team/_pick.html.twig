@@ -1,0 +1,35 @@
+{# Passwords to put in a group. Params: field (the "credentials" form field), legend, emptyText #}
+{% if field|length %}
+  <fieldset class="share-pick" data-controller="pick-list">
+    <legend class="mk-legend">{{ legend }}</legend>
+    {% if field|length > 6 %}
+      <div class="mk-search">
+        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+        <input class="mk-input" type="search" placeholder="{{ 'share.new.search'|trans }}" aria-label="{{ 'share.new.search'|trans }}" autocomplete="off" data-pick-list-target="search" data-action="input->pick-list#search keydown.enter->pick-list#ignore">
+      </div>
+    {% endif %}
+    <ul class="mk-list share-pick__list">
+      {% for key, choice in field %}
+        {% set credential = field.vars.choices[key].data %}
+        <li class="tc-credential" data-team-form-target="item" data-pick-list-target="item" data-name="{{ credential.name }}" data-words="{{ (credential.name ~ ' ' ~ credential.domain ~ ' ' ~ credential.username)|lower }}">
+          <label class="mk-row">
+            {{ form_widget(choice) }}
+            {% include 'components/mk/_cell.html.twig' with {name: credential.name, domain: credential.domain, size: 's'} only %}
+            <span class="mk-row__main">
+              <span class="mk-row__title">{{ credential.name }}</span>
+              <span class="mk-row__meta">{{ credential.username ?: credential.domain }}</span>
+            </span>
+          </label>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="mk-help" data-pick-list-target="empty" hidden>{{ 'share.new.no_result'|trans }}</p>
+    {{ form_errors(field) }}
+  </fieldset>
+{% else %}
+  <div class="mk-field">
+    <span class="mk-legend">{{ legend }}</span>
+    <p class="mk-help">{{ emptyText }}</p>
+  </div>
+{% endif %}
+{% do field.setRendered %}

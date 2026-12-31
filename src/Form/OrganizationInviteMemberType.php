@@ -15,7 +15,7 @@ final class OrganizationInviteMemberType extends AbstractType
     {
         $builder
             ->add('email', EmailType::class, [
-                'label' => 'teams.organization.invite.email_label',
+                'label' => 'team.invite_form.email',
                 'constraints' => [new NotBlank(), new Email()],
             ]);
     }

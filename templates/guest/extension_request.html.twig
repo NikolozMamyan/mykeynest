@@ -1,7 +1,24 @@
-{% extends 'guest/layout.html.twig' %}
-{% block title %}{{ 'share_validity.request_button'|trans }} · MYKEYNEST{% endblock %}
-{% block content %}
-<main class="ga-extension-page"><span class="ga-eyebrow">{{ 'share_validity.eyebrow'|trans }}</span><h1>{{ (share.extensionRequestedAt ? 'share_validity.request_sent' : 'share_validity.request_button')|trans }}</h1><p>{{ share.credential.name }}</p><div class="ga-recipient"><span class="ga-avatar">{{ share.owner.email|slice(0, 1)|upper }}</span><div><span>{{ 'guest_access.shared_by'|trans }}</span><strong>{{ share.owner.email }}</strong></div></div><p>{{ (share.extensionRequestedAt ? 'share_validity.request_sent_help' : 'share_validity.request_help')|trans }}</p>
-{% if not share.extensionRequestedAt %}<form method="post"><input type="hidden" name="_token" value="{{ csrf_token('share_extension_' ~ share.id) }}"><button class="ga-button ga-button-primary" type="submit">{{ 'share_validity.confirm_request'|trans }}</button></form>{% endif %}
-<p class="ga-login">{{ 'share_validity.no_automatic_extension'|trans }}</p></main>
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+{% set secret = true %}
+{% block title %}{{ 'door.more.meta'|trans }}{% endblock %}
+{% block theme_color %}#0b1f17{% endblock %}
+{% block page_styles %}{% include 'components/site/_door_styles.html.twig' only %}{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% set sent = share.extensionRequestedAt is not null %}
+{% embed 'components/site/_door.html.twig' with {dial: sent ? 'check' : 'hourglass', hold: 'data-controller="door"' ~ (sent ? ' data-state="approved"')} %}
+  {% trans_default_domain 'site' %}
+  {% block card %}
+    {% set said = sent ? 'door.more.done' : 'door.more' %}
+    <h1 class="door__title" id="page-title">{{ (said ~ '.title')|trans }}</h1>
+    <p class="door__lead">{{ (said ~ '.text')|trans({'%owner%': share.owner.email|e})|raw }}</p>
+    <ul class="door__gifts"><li>{% include 'components/mk/_cell.html.twig' with {name: share.credential.name, domain: share.credential.domain} only %}<div><strong>{{ share.credential.name }}</strong>{% if share.expiresAt %}<small>{{ 'door.more.until'|trans({'%date%': share.expiresAt|date(app.request.locale == 'en' ? 'm/d/Y H:i' : 'd/m/Y H:i', 'Europe/Paris')}) }}</small>{% endif %}</div></li></ul>
+    {% if not sent %}
+      <form class="door__form" method="post" data-action="submit->door#leave"><input type="hidden" name="_token" value="{{ csrf_token('share_extension_' ~ share.id) }}"><button class="mk-btn mk-btn--l mk-btn--block" type="submit">{{ 'door.more.submit'|trans }}</button></form>
+      <p class="door__small">{{ 'door.more.note'|trans }}</p>
+    {% endif %}
+  {% endblock %}
+{% endembed %}
 {% endblock %}

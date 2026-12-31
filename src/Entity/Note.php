@@ -15,10 +15,17 @@ class Note
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
+    /** What the database holds, encrypted by NoteEncryptionListener. The title is empty while a change waits to be encrypted. */
+    #[ORM\Column(name: 'title', type: 'text')]
+    private string $sealedTitle = '';
+
+    #[ORM\Column(name: 'content', type: 'text', nullable: true)]
+    private ?string $sealedContent = null;
+
+    private bool $unsealed = false;
+
     private ?string $title = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
     private ?string $content = null;
 
     #[ORM\Column(type: 'string', enumType: \App\Enum\NoteStatus::class)]
@@ -63,7 +70,11 @@ class Note
 
     public function setTitle(string $title): static
     {
-        $this->title = $title;
+        if ($this->title !== $title) {
+            $this->title = $title;
+            $this->unseal();
+        }
+
         return $this;
     }
 
@@ -74,8 +85,44 @@ class Note
 
     public function setContent(?string $content): static
     {
-        $this->content = $content;
+        if ($this->content !== $content) {
+            $this->content = $content;
+            $this->unseal();
+        }
+
         return $this;
+    }
+
+    public function getSealedTitle(): string
+    {
+        return $this->sealedTitle;
+    }
+
+    public function getSealedContent(): ?string
+    {
+        return $this->sealedContent;
+    }
+
+    public function isUnsealed(): bool
+    {
+        return $this->unsealed;
+    }
+
+    public function open(string $title, ?string $content): void
+    {
+        [$this->title, $this->content, $this->unsealed] = [$title, $content, false];
+    }
+
+    public function seal(string $title, ?string $content): void
+    {
+        [$this->sealedTitle, $this->sealedContent, $this->unsealed] = [$title, $content, false];
+    }
+
+    /** Emptying the stored title is how Doctrine learns that there is something to save. */
+    private function unseal(): void
+    {
+        $this->sealedTitle = '';
+        $this->unsealed = true;
     }
 
     public function getStatus(): \App\Enum\NoteStatus

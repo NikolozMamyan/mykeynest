@@ -58,7 +58,7 @@ final class SharedAccessValidityControllerTest extends KernelTestCase
         $em->expects(self::never())->method('getConnection');
         $response = $controller->requestExtension($share, $request, $manager);
         self::assertSame(200, $response->getStatusCode());
-        self::assertStringContainsString('Envoyer ma demande', $response->getContent());
+        self::assertStringContainsString('Demander plus de temps', $response->getContent());
         self::assertNull($share->getExtensionRequestedAt());
     }
 

@@ -1,0 +1,18 @@
+{# Questions and answers, with their description for search engines.
+   Params: prefix (translation keys: <prefix>.1.q, <prefix>.1.a), count, parameters (optional), title (optional) #}
+{% trans_default_domain 'site' %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% set items = [] %}
+{% for i in 1..count %}{% set items = items|merge([{q: (prefix ~ '.' ~ i ~ '.q')|trans(parameters|default({})), a: (prefix ~ '.' ~ i ~ '.a')|trans(parameters|default({}))}]) %}{% endfor %}
+<section class="wrap band" id="faq" aria-labelledby="faq-title">
+  <header class="site-head"><h2 class="site-h2" id="faq-title">{{ title|default('faq.title'|trans) }}</h2></header>
+  <div class="faq">
+    <div class="mk-panel">
+      {% for item in items %}
+        <details class="mk-disclosure" name="faq"><summary>{{ item.q }}</summary><p>{{ item.a|raw }}</p></details>
+      {% endfor %}
+    </div>
+    <p class="faq__ask" id="contact">{{ 'home.faq.ask'|trans }} <a href="{{ path('site_contact', l) }}">{{ 'home.faq.write'|trans }}</a></p>
+  </div>
+  <script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items|map(item => {'@type': 'Question', name: item.q, acceptedAnswer: {'@type': 'Answer', text: item.a}})}|json_encode(15)|raw }}</script>
+</section>

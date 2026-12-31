@@ -54,28 +54,32 @@ final class RotateCredentialEncryptionKeyCommand extends Command
         $dryRun = (bool) $input->getOption('dry-run');
         $totalCredentials = 0;
         $totalDraftPasswords = 0;
+        $totalNotes = 0;
 
         foreach ($users as $user) {
             $result = $this->rotationService->rotateUser($user, $dryRun);
             $totalCredentials += $result['credentials'];
             $totalDraftPasswords += $result['draftPasswords'];
+            $totalNotes += $result['notes'];
 
             $io->writeln(sprintf(
-                '%s user #%d <%s>: %d credentials, %d drafts',
+                '%s user #%d <%s>: %d credentials, %d drafts, %d notes',
                 $dryRun ? '[dry-run] Would rotate' : 'Rotated',
                 $user->getId() ?? 0,
                 $user->getEmail() ?? 'unknown',
                 $result['credentials'],
-                $result['draftPasswords']
+                $result['draftPasswords'],
+                $result['notes']
             ));
         }
 
         $io->success(sprintf(
-            '%s %d user(s), %d credential(s), %d draft password(s).',
+            '%s %d user(s), %d credential(s), %d draft password(s), %d note(s).',
             $dryRun ? 'Dry run inspected' : 'Rotation completed for',
             count($users),
             $totalCredentials,
-            $totalDraftPasswords
+            $totalDraftPasswords,
+            $totalNotes
         ));
 
         return Command::SUCCESS;

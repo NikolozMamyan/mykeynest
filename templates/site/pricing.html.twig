@@ -1,0 +1,73 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'pricing.meta.title'|trans({'%pro%': plan_price('pro'), '%team%': plan_price('team')}) }}{% endblock %}
+{% block description %}{{ 'pricing.meta.description'|trans({'%count%': subscription_plan('free').limits.credentials, '%pro%': plan_price('pro'), '%team%': plan_price('team'), '%people%': plan_minimum_people()}) }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/plans.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/range.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/pricing.css') }}">
+{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% set free = subscription_plan('free').limits %}
+{% set start = 6 %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% import _self as draw %}
+<main id="main-content">
+  <section class="wrap band opener" aria-labelledby="page-title">
+    <header class="site-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.pricing.title'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'pricing.title'|trans }}</h1>
+      <p class="site-lead">{{ 'pricing.lead'|trans }}</p>
+    </header>
+
+    <div class="count" data-controller="count" data-plan="team"
+         data-count-pro-value="{{ plan_price('pro')|replace({',': '.'}) }}" data-count-team-value="{{ plan_price('team')|replace({',': '.'}) }}" data-count-minimum-value="{{ plan_minimum_people() }}" data-count-locale-value="{{ app.request.locale }}"
+         data-count-texts-value="{{ {one: 'pricing.count.one'|trans, many: 'pricing.count.many'|trans, each: 'pricing.count.each'|trans, choose: 'pricing.count.choose'|trans, alone: 'pricing.count.alone'|trans({'%limit%': free.credentials}), few: 'pricing.count.few'|trans, spare: 'pricing.count.spare'|trans({'%min%': plan_minimum_people()}), team: 'pricing.count.team'|trans, names: {pro: 'plans.name.pro'|trans({}, 'messages'), team: 'plans.name.team'|trans({}, 'messages')}}|json_encode }}"
+         data-count-links-value="{{ {pro: path('app_public_subscription_checkout_pro'), team: path('app_public_subscription_checkout_team')}|json_encode }}">
+      <div class="count__people">
+        <svg hidden aria-hidden="true"><symbol id="someone" viewBox="0 0 60 70"><circle cx="30" cy="30" r="11.5"/><path d="M8 72c1-18 10-26 22-26s21 8 22 26z"/></symbol></svg>
+        <div class="count__comb" aria-hidden="true">
+          {% for row in 0..4 %}<div>{% for column in 1..10 %}{% set rank = row * 10 + column %}<i class="{{ rank <= start ? 'is-here' }}" data-count-target="cell"><b class="hex" style="--tone:{{ ['#1b7f61', '#2f62b8', '#7d466b', '#13707d', '#b3632b', '#4b6a2c'][(rank * 5) % 6] }}">{% if rank <= 4 %}{% include 'components/site/_face.html.twig' with {who: ['lea', 'karim', 'ines', 'paul'][rank - 1]} only %}{% else %}<svg class="face"><use href="#someone"/></svg>{% endif %}</b></i>{% endfor %}</div>{% endfor %}
+        </div>
+        <div class="count__set">
+          <button type="button" class="mk-btn mk-btn--quiet" aria-label="{{ 'pricing.count.less'|trans }}" data-action="count#step" data-count-by-param="-1">−</button>
+          <label><output data-count-target="people">{{ 'pricing.count.many'|trans({'%count%': start}) }}</output><input class="range" type="range" min="1" max="50" value="{{ start }}" aria-label="{{ 'pricing.count.label'|trans }}" data-count-target="range" data-action="input->count#show"></label>
+          <button type="button" class="mk-btn mk-btn--quiet" aria-label="{{ 'pricing.count.more'|trans }}" data-action="count#step" data-count-by-param="1">+</button>
+        </div>
+      </div>
+      <div class="count__price mk-forest">
+        <p>{{ 'pricing.count.plan'|trans }}<strong data-count-target="plan">{{ 'plans.name.team'|trans({}, 'messages') }}</strong></p>
+        <p class="count__total"><strong>{{ app.request.locale == 'en' ? '€' }}<span data-count-target="total">{{ plan_price('team', start) }}</span>{{ app.request.locale == 'en' ? '' : ' €' }}</strong>{{ 'pricing.count.month'|trans }}</p>
+        <p data-count-target="each">{{ 'pricing.count.each'|trans({'%amount%': plan_price('team')}) }}</p>
+        <a class="mk-btn mk-btn--l mk-btn--mint" href="{{ path('app_public_subscription_checkout_team') }}" data-count-target="choose">{{ 'pricing.count.choose'|trans({'%plan%': 'plans.name.team'|trans({}, 'messages')}) }}</a>
+        <a class="mk-btn mk-btn--l mk-btn--light-line" href="{{ path('show_register', l) }}">{{ 'pricing.count.free'|trans }}</a>
+        <p class="count__note" data-count-target="note">{{ 'pricing.count.team'|trans }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap band--tight price" aria-label="{{ 'plans.compare.title'|trans({}, 'messages') }}">
+    {% include 'components/mk/_plans.html.twig' with {actions: {
+      free: {label: 'plans.action.open_free'|trans({}, 'messages'), href: path('show_register', l), quiet: true},
+      pro: {label: 'plans.action.take_pro'|trans({}, 'messages'), href: path('app_public_subscription_checkout_pro')},
+      team: {label: 'plans.action.take_team'|trans({}, 'messages'), href: path('app_public_subscription_checkout_team')}
+    }, title: 'plans.compare.title'|trans({}, 'messages'), text: 'plans.compare.text'|trans({}, 'messages')} %}
+  </section>
+
+  <section class="wrap band" aria-labelledby="facts-title">
+    <header class="site-head"><h2 class="site-h2" id="facts-title">{{ 'pricing.facts.title'|trans }}</h2></header>
+    <ul class="facts facts--row">
+      {% for icon in ['calendar', 'key', 'card'] %}<li><i class="mk-chip">{{ draw.icon(icon) }}</i><strong>{{ ('pricing.facts.' ~ loop.index ~ '.t')|trans }}</strong><p>{{ ('pricing.facts.' ~ loop.index ~ '.d')|trans }}</p></li>{% endfor %}
+    </ul>
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'pricing.faq', count: 5, parameters: {'%count%': free.credentials, '%shares%': free.shares}} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['teams', 'switch', 'security']} only %}
+  {% include 'components/site/_final.html.twig' only %}
+</main>
+{% endblock %}

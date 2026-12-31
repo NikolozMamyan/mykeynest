@@ -1,14 +1,18 @@
 {
+  "id": "/",
   "name": "MYKEYNEST",
   "short_name": "MYKEYNEST",
-  "description": "Gestionnaire de mots de passe securise et partage d'acces.",
+  "description": "Rangez vos mots de passe et prêtez un accès sans donner le mot de passe.",
   "lang": "fr",
-  "start_url": "/",
+  "start_url": "/login",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f8fafc",
-  "theme_color": "#059669",
+  "background_color": "#eef5f1",
+  "theme_color": "#087f5b",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "/icon-192.png?v=5",
@@ -20,19 +24,18 @@
       "src": "/icon-512.png?v=5",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any"
     },
     {
-      "src": "/apple-touch-icon.png?v=5",
-      "sizes": "180x180",
+      "src": "/icon-512.png?v=5",
+      "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "maskable"
     }
   ],
   "shortcuts": [
     {
-      "name": "Mes acces",
-      "short_name": "Acces",
+      "name": "Mots de passe",
       "url": "/app/credential",
       "icons": [
         {
@@ -43,9 +46,8 @@
       ]
     },
     {
-      "name": "Teams",
-      "short_name": "Teams",
-      "url": "/app/teams",
+      "name": "Partages",
+      "url": "/app/shared-access",
       "icons": [
         {
           "src": "/icon-192.png?v=5",
@@ -55,8 +57,7 @@
       ]
     },
     {
-      "name": "Generateur",
-      "short_name": "Generateur",
+      "name": "Générateur",
       "url": "/app/generator",
       "icons": [
         {

@@ -1,0 +1,56 @@
+{# The door of the nest: a card that hangs from one cell, in the middle of a wall of cells.
+   Used with embed. Blocks: card (what is written on it), under (what comes below it), above (a title on the wall),
+   wheel (cells that come one after the other under the dial: styles/site/lent.css).
+   Params: dial (lock, mark, the name of an icon, or none), hold (attributes of the page: controllers, values),
+   cells (asleep: they are there and wake up; empty: they arrive one by one; none), people (colleagues who can come),
+   digits (two of them, on each side of the dial that is the zero between them), wide, title (id of the heading) #}
+{% set cells = cells|default('none') %}
+{# The order in which the cells light up: the four on top of the card first, a phone only shows these. #}
+{% set places = {gmail: [-1, 0], shopify: [1, 0], canva: [2, 0], notion: [-2, 0], stripe: [2.5, 1], instagram: [-2.5, 1], wordpress: [-3.5, 1], mailchimp: [3, 2], figma: [3.5, 3], linkedin: [-2.5, 3], ovh: [3, 4], drive: [-3, 4]} %}
+{% if cells != 'none' %}{% include 'components/site/_brands.html.twig' with {names: places|keys} only %}{% endif %}
+<main id="main-content" class="door{{ wide|default(false) ? ' door--wide' }}" data-cells="{{ cells }}" {{ hold|default('')|raw }}>
+  {% block above %}{% endblock %}
+  <div class="door__frame">
+    <div class="door__wall night" aria-hidden="true">
+      {% if digits is defined %}
+        {% for at in [[-2, 0], [2, 0], [-2.5, 1], [2.5, 1], [-3.5, 1], [3, 2], [3.5, 3], [-2.5, 3], [-3, 4]] %}<i class="door__spot{{ loop.index > 2 ? ' is-far' }}" style="--a:{{ at[0] }};--b:{{ at[1] }}"></i>{% endfor %}
+        {% for digit in digits %}<i class="hex door__digit" style="--a:{{ loop.first ? -1 : 1 }};--b:0"><b>{{ digit }}</b></i>{% endfor %}
+        {% if dial == 'lock' %}<i class="hex door__key" style="--a:2;--b:0">{% include 'components/mk/_icon.html.twig' with {name: 'key'} only %}</i>{% endif %}
+      {% endif %}
+      {% if cells != 'none' %}
+        {% for name, place in places %}
+          {% set at = '--a:' ~ place[0] ~ ';--b:' ~ place[1] ~ ';--i:' ~ loop.index0 %}
+          {% if cells == 'empty' %}<i class="door__spot{{ loop.index0 > 3 ? ' is-far' }}" style="{{ at }}"></i>{% endif %}<i class="hex{{ loop.index0 > 3 ? ' is-far' }}" data-brand="{{ name }}" data-door-target="cell" style="{{ at }}"><svg><use href="#b-{{ name }}"/></svg></i>
+        {% endfor %}
+        {% if people|default(false) %}
+          {% for who, place in {lea: [-3, 2, -1], karim: [3.5, 1, 1], ines: [2.5, 3, 2], paul: [-3.5, 3, -2]} %}<i class="hex hex--face" style="--a:{{ place[0] }};--b:{{ place[1] }};--k:{{ place[2] }};--i:{{ loop.index0 }}">{% include 'components/site/_face.html.twig' with {who: who} only %}</i>{% endfor %}
+        {% endif %}
+      {% endif %}
+    </div>
+    <i class="door__dawn" aria-hidden="true"></i>
+    {% block wheel %}{% endblock %}
+    <section class="door__card" aria-labelledby="{{ title|default('page-title') }}">
+      <div class="dial" aria-hidden="true">
+        <i class="dial__plate"></i>
+        <svg class="dial__ring" viewBox="0 0 96 110.8" focusable="false">
+          {% set around = 'M48 5.6Q52.8 5.6 57.5 8.4L83.9 23.6Q93.5 29.1 93.5 40.1V70.6Q93.5 81.6 83.9 87.1L57.5 102.4Q48 107.9 38.5 102.4L12.1 87.2Q2.5 81.7 2.5 70.7V40.1Q2.5 29.1 12.1 23.6L38.5 8.4Q43.2 5.6 48 5.6z' %}
+          <mask id="dial-lit"><path class="dial__count" pathLength="12" d="{{ around }}"/></mask>
+          <path class="dial__track" pathLength="12" d="{{ around }}"/>
+          <path class="dial__lit" pathLength="12" d="{{ around }}" mask="url(#dial-lit)"/>
+          <path class="dial__light" pathLength="12" d="{{ around }}"/>
+        </svg>
+        {% if dial != 'none' %}<i class="dial__cell">
+          {%- if dial == 'lock' -%}
+            <svg class="dial__lock" viewBox="-24 -32 48 58" focusable="false"><path class="dial__shackle" d="M-10.5-6v-9.5a10.5 10.5 0 0 1 21 0V-6"/><rect x="-17" y="-7" width="34" height="26" rx="6"/><path class="dial__hole" d="M0 3v6"/></svg>
+          {%- elseif dial == 'mark' -%}
+            {% include 'components/parts/_dot_mark.html.twig' only %}
+          {%- else -%}
+            {% include 'components/mk/_icon.html.twig' with {name: dial} only %}
+          {%- endif -%}
+        </i>{% endif %}
+      </div>
+      <div class="door__words">{% block card %}{% endblock %}</div>
+    </section>
+    {% block under %}{% endblock %}
+  </div>
+</main>

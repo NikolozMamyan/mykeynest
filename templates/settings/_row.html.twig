@@ -1,0 +1,11 @@
+{# One line of the settings page. Params: href, icon, title, text (optional), external (false) #}
+<li>
+  <a class="mk-row settings-row" href="{{ href }}" {% if external|default(false) %}target="_blank" rel="noopener"{% endif %}>
+    {% include 'components/mk/_chip.html.twig' with {icon: icon} only %}
+    <span class="mk-row__main">
+      <span class="mk-row__title">{{ title|trans }}</span>
+      {% if text|default('') %}<span class="mk-row__meta">{{ text }}</span>{% endif %}
+    </span>
+    <i class="fas fa-chevron-right settings-row__go" aria-hidden="true"></i>
+  </a>
+</li>

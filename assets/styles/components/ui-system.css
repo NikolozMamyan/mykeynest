@@ -142,6 +142,7 @@
 }
 
 .ds-table-wrap {
+  position: relative;
   overflow: auto;
 }
 

@@ -1,0 +1,51 @@
+/* ===== A slider that holds a cell. Its page sets --part (0 to 1) ===== */
+.range {
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--mk-fill) calc(var(--part, .5) * 100%), color-mix(in srgb, var(--mk-line-strong) 30%, transparent) 0);
+}
+
+.range::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--mk-fill) calc(var(--part, .5) * 100%), color-mix(in srgb, var(--mk-line-strong) 30%, transparent) 0);
+}
+
+.range::-webkit-slider-thumb {
+  width: 34px;
+  height: 39.3px;
+  margin-top: -15.6px;
+  background: linear-gradient(160deg, #35b98a, #087f5b 60%);
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  transition: transform .25s var(--mk-spring);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.range::-moz-range-thumb {
+  width: 34px;
+  height: 39.3px;
+  border: 0;
+  border-radius: 0;
+  background: #087f5b;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+.range:active::-webkit-slider-thumb { transform: scale(1.14); }
+
+.range:focus-visible {
+  border-radius: 12px;
+  outline: 3px solid var(--mk-green);
+  outline-offset: 4px;
+}

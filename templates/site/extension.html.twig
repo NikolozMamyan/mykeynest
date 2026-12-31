@@ -1,0 +1,89 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'extension.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'extension.meta.description'|trans }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/stage.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/extension-steps.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/keep.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/extension.css') }}">
+{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% set newcomers = {canva: 'Canva', notion: 'Notion', figma: 'Figma', trello: 'Trello', dropbox: 'Dropbox'} %}
+{% set brands = ['stripe', 'gmail']|merge(newcomers|keys) %}
+{% include 'components/site/_brands.html.twig' with {names: brands} only %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% import _self as draw %}
+{# What each link leads to: the letters that match the saved address, those that come before it, those that betray it #}
+{% set links = [
+  {key: 'saved', icon: 'check', safe: true, parts: [['maison-lune.example', 'same']]},
+  {key: 'sub', icon: 'home', safe: true, parts: [['compte.', 'before'], ['maison-lune.example', 'same']]},
+  {key: 'mail', icon: 'mail', safe: false, parts: [['maison-', 'same'], ['1', 'off'], ['une.example', 'same']]},
+  {key: 'sms', icon: 'phone', safe: false, parts: [['maison-lune.example.', 'before'], ['verif-compte.test', 'off']]}
+] %}
+<main id="main-content">
+  <section class="wrap band opener" aria-labelledby="page-title">
+    <header class="site-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.extension.title'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'extension.title'|trans }}</h1>
+      <p class="site-lead">{{ 'extension.lead'|trans }}</p>
+      <div class="site-actions">
+        <a class="mk-btn mk-btn--l" href="{{ store }}" target="_blank" rel="noopener">{{ 'extension.install'|trans }}</a>
+        <a class="mk-btn mk-btn--l mk-btn--quiet" href="{{ path('show_register', l) }}">{{ 'cta.start'|trans }}</a>
+      </div>
+      <p class="site-small">{{ 'extension.note'|trans }}</p>
+    </header>
+    <div class="screen mk-forest">{% include 'components/parts/_extension_stage.html.twig' with {choose: true} only %}</div>
+  </section>
+
+  <section class="night band" aria-labelledby="address-title">
+    <div class="wrap address" data-controller="address">
+      <header class="site-head">
+        <h2 class="site-h2" id="address-title">{{ 'extension.address.title'|trans }}</h2>
+        <p class="site-lead">{{ 'extension.address.lead'|trans }}</p>
+      </header>
+      <fieldset class="address__links">
+        <legend class="mk-sr">{{ 'extension.address.label'|trans }}</legend>
+        {% for link in links %}
+          <label><input type="radio" name="link" value="{{ link.key }}" data-parts="{{ link.parts|json_encode }}" data-text="{{ ('extension.address.' ~ link.key ~ '_text')|trans }}" data-safe="{{ link.safe ? 1 : 0 }}"{{ loop.first ? ' checked' }} data-address-target="link" data-action="address#open">{{ draw.icon(link.icon) }}<span>{{ ('extension.address.' ~ link.key)|trans }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <div class="address__bar">{{ draw.icon('lock') }}<p data-address-target="line" translate="no">{% for letter in 'maison-lune.example'|split('') %}<span class="is-same">{{ letter }}</span>{% endfor %}</p></div>
+      <div class="address__answer" aria-live="polite">
+        <div class="address__offer" data-address-target="offer">
+          <div><i class="hex moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 4.3a8 8 0 1 0 5.1 10.9A6.7 6.7 0 0 1 14.6 4.3z"/></svg></i><p><b>Maison Lune</b>camille@example.com</p><span>{{ 'extension.address.fill'|trans }}</span></div>
+          <p>{{ draw.icon('shield') }}{{ 'extension.address.nothing'|trans }}</p>
+        </div>
+        <p data-address-target="text">{{ 'extension.address.saved_text'|trans }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="keep-title">
+    <div class="duo keep" data-controller="keep" data-keep-said-value="{{ 'extension.keep.said'|trans }}">
+      <div>
+        <h2 class="site-h2" id="keep-title">{{ 'extension.keep.title'|trans }}</h2>
+        <p class="site-lead">{{ 'extension.keep.lead'|trans }}</p>
+        <ul class="facts">
+          {% for icon in ['check', 'bell', 'refresh'] %}<li><i class="mk-chip">{{ draw.icon(icon) }}</i><strong>{{ ('extension.keep.' ~ loop.index ~ '.t')|trans }}</strong><p>{{ ('extension.keep.' ~ loop.index ~ '.d')|trans }}</p></li>{% endfor %}
+        </ul>
+      </div>
+      {% include 'components/site/_keep.html.twig' with {newcomers: newcomers} only %}
+    </div>
+  </section>
+
+  <section class="wrap band--tight" aria-labelledby="steps-title">
+    <header class="site-head"><h2 class="site-h2" id="steps-title">{{ 'extension.steps'|trans }}</h2></header>
+    {% include 'components/parts/_extension_steps.html.twig' with {link: 'extension.link'|trans} only %}
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'extension.faq', count: 6, parameters: {'%count%': subscription_plan('team').limits.extension_installations}} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['share', 'security', 'switch']} only %}
+  {% include 'components/site/_final.html.twig' with {printed: brands, title: 'extension.final.title'|trans, text: 'extension.final.text'|trans} only %}
+</main>
+{% endblock %}

@@ -1,0 +1,12 @@
+{# What the help pages share: their style, and the numbers the guides quote, straight from the plan settings #}
+{% extends 'base_auth.html.twig' %}
+{% set facts = {
+  '%credentials%': subscription_plan('free').limits.credentials,
+  '%shares%': subscription_plan('free').limits.shares,
+  '%installations%': subscription_plan('team').limits.extension_installations,
+  '%pro%': plan_price('pro'),
+  '%team%': plan_price('team'),
+  '%seats%': plan_minimum_people(),
+  '%email%': 'contact@key-nest.com'
+} %}
+{% block page_styles %}<link rel="stylesheet" href="{{ asset('styles/site/help.css') }}">{% endblock %}

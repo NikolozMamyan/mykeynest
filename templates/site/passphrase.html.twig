@@ -1,0 +1,66 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'phrase.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'phrase.meta.description'|trans }}{% endblock %}
+{% block body_class %}site--night{% endblock %}
+{% block theme_color %}#0b1f17{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/range.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/segments.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/maker.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/tools.css') }}">
+{% endblock %}
+
+{% block body %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% import _self as draw %}
+<main id="main-content">
+  <section class="night tool-night" aria-labelledby="page-title">
+    <div class="wrap">
+      <header class="site-head tool-head">
+        {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.passphrase.title'|trans}]} only %}
+        <h1 class="site-h1" id="page-title">{{ 'phrase.title'|trans }}</h1>
+        <p class="site-lead">{{ 'phrase.lead'|trans }}</p>
+      </header>
+
+      <div class="phrase" data-theme="dark" data-controller="phrase" data-phrase-language-value="{{ app.request.locale }}" data-phrase-count-value="{{ 'phrase.words'|trans }}" data-phrase-change-value="{{ 'phrase.change'|trans }}"
+           data-phrase-verdicts-value="{{ [('maker.verdict.1')|trans, ('maker.verdict.2')|trans, ('maker.verdict.3')|trans, ('maker.verdict.4')|trans]|json_encode }}">
+        <div class="phrase__output" role="group" aria-label="{{ 'phrase.result'|trans }}" data-phrase-target="output"></div>
+        <div class="maker">
+          <div class="maker__meter" data-phrase-target="meter"><i></i><p role="status" data-phrase-target="verdict"></p></div>
+          <div class="maker__acts">
+            <button type="button" class="mk-btn mk-btn--l mk-btn--quiet" data-action="phrase#again">{{ draw.icon('refresh') }}{{ 'phrase.again'|trans }}</button>
+            <button type="button" class="mk-btn mk-btn--l mk-btn--mint maker__copy" data-phrase-target="copy" data-action="phrase#copy"><span>{{ draw.icon('copy') }}{{ 'maker.copy'|trans }}</span><b>{{ draw.icon('check') }}{{ 'maker.copied'|trans }}</b></button>
+          </div>
+          <div class="maker__set phrase__set">
+            <label class="maker__length"><span>{{ 'phrase.length'|trans }} <output data-phrase-target="count"></output></span><input class="range" type="range" min="4" max="10" value="7" aria-label="{{ 'phrase.length'|trans }}" data-phrase-target="length" data-action="input->phrase#resize"></label>
+            <div class="phrase__between">
+              <p id="between">{{ 'phrase.between'|trans }}</p>
+              <div class="segments" role="radiogroup" aria-labelledby="between">
+                {% for value in ['-', '.', ' ', ''] %}<label><input type="radio" name="between" value="{{ value }}"{{ loop.first ? ' checked' }} data-phrase-target="separator" data-action="phrase#dress">{{ ('phrase.separator.' ~ loop.index)|trans }}</label>{% endfor %}
+              </div>
+            </div>
+            <div class="maker__kinds">
+              <label class="mk-check"><input type="checkbox" data-phrase-target="capital" data-action="phrase#dress"><span>{{ 'phrase.capital'|trans }}</span></label>
+              <label class="mk-check"><input type="checkbox" data-phrase-target="number" data-action="phrase#dress"><span>{{ 'phrase.number'|trans }}</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="learn-title">
+    <header class="site-head"><h2 class="site-h2" id="learn-title">{{ 'phrase.learn.title'|trans }}</h2></header>
+    {% include 'components/site/_path.html.twig' with {prefix: 'phrase.learn', count: 3, icons: ['book', 'words', 'check']} only %}
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'phrase.faq', count: 5} only %}
+  <p class="wrap tool-source">{{ 'phrase.source'|trans }}</p>
+  {% include 'components/site/_next.html.twig' with {pages: ['generator', 'tester', 'extension']} only %}
+  {% include 'components/site/_final.html.twig' with {title: 'phrase.final.title'|trans} only %}
+</main>
+{% endblock %}

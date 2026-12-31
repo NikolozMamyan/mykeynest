@@ -1,0 +1,20 @@
+{% extends 'base_auth.html.twig' %}
+{% block page_styles %}<link rel="stylesheet" href="{{ asset('styles/site/read.css') }}"><link rel="stylesheet" href="{{ asset('styles/site/legal.css') }}">{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% set route = app.request.attributes.get('_route') %}
+{% set text %}{% block legal %}{% endblock %}{% endset %}
+<main id="main-content">
+  <article class="wrap opener read legal" aria-labelledby="page-title" data-controller="read">
+    <header class="site-head">
+      <nav class="legal__tabs" aria-label="{{ 'footer.legal'|trans({}, 'site') }}">
+        {% for name, label in {legal_mentions: 'mentions', legal_privacy: 'privacy', legal_cgu: 'terms', legal_cgv: 'sales'} %}<a href="{{ path(name, l) }}"{{ route == name ? ' aria-current="page"' }}>{{ ('footer.' ~ label)|trans({}, 'site') }}</a>{% endfor %}
+      </nav>
+      <h1 class="read__title" id="page-title">{% block legal_title %}{% endblock %}</h1>
+      {% block legal_about %}<p class="read__about">Dernière mise à jour : {% include 'components/site/_date.html.twig' with {date: updated_at} only %}</p>{% endblock %}
+    </header>
+    {% include 'components/site/_reading.html.twig' with {text: text|outline} only %}
+  </article>
+</main>
+{% endblock %}

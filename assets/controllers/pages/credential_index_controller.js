@@ -1,570 +1,120 @@
 import { Controller } from "@hotwired/stimulus";
+import { smooth } from "../../lib/fluid.js";
+import { say, text } from "../../lib/vault.js";
 
 export default class extends Controller {
-  faviconCacheKey = "credential-index:favicon-cache:v1";
-  faviconSuccessTtlMs = 7 * 24 * 60 * 60 * 1000;
-  faviconFailureTtlMs = 24 * 60 * 60 * 1000;
-
-  static targets = [
-    "quickShareModal",
-    "quickShareCredentialId",
-    "quickShareName",
-    "quickShareDomain",
-    "quickShareInitials",
-    "quickShareEmail",
-    "launchDialog",
-    "launchName",
-    "launchUsername",
-    "launchInitial",
-    "launchUrl",
-    "launchLink",
-    "launchState",
-    "launchDescription",
-    "launchFill",
-    "launchFeedback",
-    "launchExtension",
-  ];
-
-  static values = { launchMessages: Object, userId: Number };
+  static targets = ["search", "clear", "status", "none", "section", "row"];
 
   connect() {
-    this.activeFilter = this.element.querySelector(".filter-tab.active")?.dataset.filter ?? "all";
-    this.searchInput = this.element.querySelector("#searchInput");
-    this.noResults = this.element.querySelector("#noResults");
-    this.noResultsClear = this.element.querySelector("#noResultsClear");
-    this.searchClear = this.element.querySelector("#searchClear");
-    this.searchMeta = this.element.querySelector("#searchMeta");
-    this.searchTimer = null;
-    this.handleSearchShortcut = this.handleSearchShortcut.bind(this);
-    document.addEventListener("keydown", this.handleSearchShortcut);
-    this.faviconCache = this.readFaviconCache();
-    this.initializeFavicons();
-    this.initializeSiteLinks();
-    this.applySearch();
-    this.extensionRequests = new Map();
-    this.handleExtensionMessage = this.handleExtensionMessage.bind(this);
-    this.handleExtensionFocus = () => this.detectExtension();
-    window.addEventListener("message", this.handleExtensionMessage);
-    window.addEventListener("focus", this.handleExtensionFocus);
-    this.detectExtension();
+    this.filter = this.element.querySelector(".filter-tab.active")?.dataset.filter ?? "all";
+    this.onKey = (event) => this.shortcut(event);
+    document.addEventListener("keydown", this.onKey);
+    const query = new URL(window.location.href).searchParams.get("q");
+    if (query && this.hasSearchTarget) this.searchTarget.value = query;
+    this.apply();
   }
 
   disconnect() {
-    window.clearTimeout(this.searchTimer);
-    window.clearTimeout(this.extensionRetryTimer);
-    document.removeEventListener("keydown", this.handleSearchShortcut);
-    window.removeEventListener("message", this.handleExtensionMessage);
-    window.removeEventListener("focus", this.handleExtensionFocus);
-    this.extensionRequests.forEach(({ reject, timeout }) => {
-      window.clearTimeout(timeout);
-      reject(new Error("Controller disconnected"));
-    });
-    this.extensionRequests.clear();
-    if (this.hasLaunchDialogTarget && this.launchDialogTarget.open) {
-      this.launchDialogTarget.close();
-    }
-    if (this.hasQuickShareModalTarget && this.quickShareModalTarget.open) {
-      this.quickShareModalTarget.close();
-    }
-    document.body.classList.remove("credential-launch-open");
-    document.body.classList.remove("quick-share-open");
-  }
-
-  siteUrl(value) {
-    const raw = (value || "").trim();
-    if (!raw || /[\s\\]/u.test(raw)) return null;
-
-    try {
-      const url = new URL(raw.includes("://") ? raw : `https://${raw}`);
-      const loopback = ["localhost", "127.0.0.1", "[::1]", "::1"].includes(url.hostname.toLowerCase());
-      if ((url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) || url.username || url.password) return null;
-      if (!url.hostname.includes(".") && url.hostname !== "localhost" && !url.hostname.startsWith("[")) return null;
-      return url.href;
-    } catch {
-      return null;
-    }
-  }
-
-  initializeSiteLinks() {
-    this.element.querySelectorAll("[data-site-domain]").forEach((link) => {
-      const url = this.siteUrl(link.dataset.loginUrl || link.dataset.siteDomain);
-      if (url) {
-        link.href = url;
-        link.removeAttribute("aria-disabled");
-      } else {
-        link.removeAttribute("href");
-        link.setAttribute("aria-disabled", "true");
-      }
-    });
-  }
-
-  openLaunch(event) {
-    const card = event.currentTarget.closest(".cred-card");
-    this.launchCard = card;
-    this.launchNameTarget.textContent = card.querySelector(".site-name").textContent;
-    this.launchUsernameTarget.textContent = card.querySelector(".cred-field-value").textContent;
-    this.launchInitialTarget.textContent = this.launchNameTarget.textContent.trim().slice(0, 1).toUpperCase();
-    const siteLink = card.querySelector("[data-site-domain]");
-    this.launchUrlTarget.value = this.siteUrl(siteLink.dataset.loginUrl || siteLink.dataset.siteDomain) || "";
-    this.launchFeedbackTarget.textContent = "";
-    this.updateLaunchUrl();
-    this.launchDialogTarget.showModal();
-    document.body.classList.add("credential-launch-open");
-  }
-
-  closeLaunch() {
-    this.launchDialogTarget.close();
-  }
-
-  launchClosed() {
-    document.body.classList.remove("credential-launch-open");
-  }
-
-  dismissLaunch(event) {
-    if (event.target !== this.launchDialogTarget) return;
-    const bounds = this.launchDialogTarget.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
-      this.closeLaunch();
-    }
-  }
-
-  updateLaunchUrl() {
-    const url = this.siteUrl(this.launchUrlTarget.value);
-    this.launchLinkTarget.setAttribute("aria-disabled", String(!url));
-    if (url) {
-      this.launchLinkTarget.href = url;
-    } else {
-      this.launchLinkTarget.removeAttribute("href");
-    }
-    this.launchFillTarget.disabled = !url || this.extensionState !== "ready" || this.launchBusy === true;
-  }
-
-  openLaunchSite(event) {
-    if (!this.siteUrl(this.launchUrlTarget.value)) {
-      event.preventDefault();
-    }
-  }
-
-  handleExtensionMessage(event) {
-    const message = event.data;
-    if (event.source !== window || event.origin !== window.location.origin
-        || message?.source !== "MYKEYNEST_EXTENSION" || message?.type !== "MYKEYNEST_EXTENSION_RESPONSE") return;
-    const pending = this.extensionRequests.get(message.requestId);
-    if (!pending) return;
-    window.clearTimeout(pending.timeout);
-    this.extensionRequests.delete(message.requestId);
-    pending.resolve(message.response);
-  }
-
-  requestExtension(payload, timeoutMs = 1200) {
-    return new Promise((resolve, reject) => {
-      const requestId = crypto.randomUUID();
-      const timeout = window.setTimeout(() => {
-        this.extensionRequests.delete(requestId);
-        reject(new Error("Extension unavailable"));
-      }, timeoutMs);
-      this.extensionRequests.set(requestId, { resolve, reject, timeout });
-      window.postMessage({ source: "MYKEYNEST_WEB", type: "MYKEYNEST_EXTENSION_REQUEST", requestId, payload }, window.location.origin);
-    });
-  }
-
-  async detectExtension(attempt = 0) {
-    if (this.detectingExtension || this.launchBusy) return;
-    window.clearTimeout(this.extensionRetryTimer);
-    this.detectingExtension = true;
-    this.setExtensionState("checking");
-    try {
-      const response = await this.requestExtension({ type: "MYKEYNEST_EXTENSION_PING" });
-      if (!response?.ok) throw new Error("Extension unavailable");
-      this.setExtensionState(!response.paired ? "unpaired" : response.capabilities?.launchCredential === true ? "ready" : "outdated");
-    } catch {
-      if (!this.element.isConnected) return;
-      this.setExtensionState("missing");
-      if (attempt < 2) this.extensionRetryTimer = window.setTimeout(() => this.detectExtension(attempt + 1), 600);
-    } finally {
-      this.detectingExtension = false;
-    }
-  }
-
-  setExtensionState(state) {
-    this.extensionState = state;
-    this.launchStateTarget.textContent = this.launchMessagesValue[state];
-    this.launchDescriptionTarget.textContent = this.launchMessagesValue[state + "_description"];
-    this.launchFillTarget.hidden = state !== "ready";
-    this.launchExtensionTarget.hidden = state === "ready";
-    this.launchExtensionTarget.href = state === "unpaired" ? this.launchExtensionTarget.dataset.reconnectUrl : this.launchExtensionTarget.dataset.settingsUrl;
-    this.launchExtensionTarget.textContent = this.launchMessagesValue[state === "unpaired" ? "reconnect" : "extension"];
-    this.element.querySelectorAll(".credential-launch-button").forEach((button) => {
-      button.querySelector("[data-launch-label]").textContent = this.launchMessagesValue[state === "ready" ? "button" : "open_site"];
-      button.querySelector(".credential-launch-badge").hidden = state !== "ready";
-      button.querySelector(".credential-launch-badge").textContent = this.launchMessagesValue.ready;
-    });
-    this.updateLaunchUrl();
-  }
-
-  async launchAndFill() {
-    const url = this.siteUrl(this.launchUrlTarget.value);
-    if (!url || this.extensionState !== "ready" || this.launchBusy) return;
-    this.launchBusy = true;
-    this.launchFillTarget.disabled = true;
-    this.launchFeedbackTarget.textContent = this.launchMessagesValue.opening;
-    try {
-      const response = await this.requestExtension({
-        type: "MYKEYNEST_EXTENSION_LAUNCH_CREDENTIAL",
-        credentialId: Number(this.launchCard.dataset.credentialId),
-        userId: this.userIdValue,
-        url,
-      }, 20000);
-      if (!response?.ok) {
-        if (response?.code === "extension_account_mismatch") this.setExtensionState("unpaired");
-        this.launchFeedbackTarget.textContent = this.launchMessagesValue[response?.code] || this.launchMessagesValue.launch_error;
-        return;
-      }
-      this.launchFeedbackTarget.textContent = this.launchMessagesValue.opened;
-      window.dispatchEvent(new CustomEvent('mykeynest:credential-launched'));
-    } catch {
-      this.launchFeedbackTarget.textContent = this.launchMessagesValue.launch_error;
-    } finally {
-      this.launchBusy = false;
-      this.updateLaunchUrl();
-    }
+    document.removeEventListener("keydown", this.onKey);
+    window.clearTimeout(this.timer);
   }
 
   search() {
-    window.clearTimeout(this.searchTimer);
-    this.searchTimer = window.setTimeout(() => this.applySearch(), 140);
+    window.clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => this.apply(), 120);
   }
 
-  setFilter(event) {
-    this.activeFilter = event.currentTarget.dataset.filter ?? "all";
-    this.element.querySelectorAll(".filter-tab").forEach((button) => {
-      button.classList.toggle("active", button === event.currentTarget);
+  clear(event) {
+    event?.preventDefault();
+    window.clearTimeout(this.timer);
+    this.searchTarget.value = "";
+    this.searchTarget.focus();
+    this.apply();
+  }
+
+  shortcut(event) {
+    if (event.key !== "/" || !this.hasSearchTarget || event.target.closest?.("input, textarea, select, [contenteditable], dialog")) return;
+    event.preventDefault();
+    this.searchTarget.focus();
+  }
+
+  setFilter({ currentTarget }) {
+    this.filter = currentTarget.dataset.filter;
+    this.element.querySelectorAll(".filter-tab").forEach((tab) => {
+      const active = tab === currentTarget;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-pressed", String(active));
     });
-    this.applySearch();
+    smooth(() => this.apply());
   }
 
-  handleFaviconError(event) {
-    const image = event.currentTarget;
-    image.classList.remove("is-loaded");
-    image.removeAttribute("src");
+  apply() {
+    if (!this.hasSearchTarget) return;
+    const words = this.simplify(this.searchTarget.value).split(/\s+/u).filter(Boolean);
+    let shown = 0;
 
-    const domain = this.normalizeDomain(image.dataset.domain);
-    if (domain) {
-      this.writeFaviconCacheEntry(domain, "error");
-    }
-  }
+    this.rowTargets.forEach((row) => {
+      const haystack = this.simplify(row.dataset.search);
+      const visible = (this.filter === "all" || row.dataset.section === this.filter)
+        && words.every((word) => haystack.includes(word));
+      row.hidden = !visible;
+      if (visible) shown += 1;
+    });
+    this.sectionTargets.forEach((section) => {
+      section.hidden = !section.querySelector("[data-credential-index-target='row']:not([hidden])");
+    });
 
-  handleFaviconLoad(event) {
-    const image = event.currentTarget;
-    image.classList.add("is-loaded");
-
-    const domain = this.normalizeDomain(image.dataset.domain);
-    if (domain) {
-      this.writeFaviconCacheEntry(domain, "ok");
-    }
-  }
-
-  confirmDelete(event) {
-    const message = event.currentTarget.dataset.confirmMessage;
-    if (message && !window.confirm(message)) {
-      event.preventDefault();
-    }
+    this.noneTarget.hidden = shown > 0;
+    this.clearTarget.hidden = this.searchTarget.value === "";
+    const { one, many } = this.statusTarget.dataset;
+    this.statusTarget.textContent = words.length === 0 ? "" : (shown === 1 ? one : many.replace("__COUNT__", String(shown)));
+    const url = new URL(window.location.href);
+    if (words.length) url.searchParams.set("q", this.searchTarget.value.trim());
+    else url.searchParams.delete("q");
+    window.history.replaceState(window.history.state, "", url);
   }
 
   async togglePin(event) {
     const button = event.currentTarget;
-    const card = button.closest(".cred-card");
-    if (!button || !card || button.classList.contains("is-loading")) {
-      return;
-    }
-
-    const url = button.dataset.toggleUrl;
-    const token = button.dataset.toggleToken;
-
-    if (!url || !token) {
-      return;
-    }
-
-    button.classList.add("is-loading");
-
+    const row = button.closest("[data-credential-index-target='row']");
+    if (button.disabled) return;
+    button.disabled = true;
     try {
-      const body = new URLSearchParams({ _token: token });
-      const response = await fetch(url, {
+      const response = await fetch(button.dataset.url, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
-          "X-Requested-With": "XMLHttpRequest",
-          Accept: "application/json",
-        },
-        body: body.toString(),
         credentials: "same-origin",
+        headers: { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
+        body: new URLSearchParams({ _token: button.dataset.token }),
       });
+      const result = await response.json();
+      if (!response.ok || !result?.success) throw new Error("Pin request failed");
 
-      const payload = await response.json();
-      if (!response.ok || !payload?.success) {
-        throw new Error(payload?.message || "Pin request failed");
-      }
-
-      this.updatePinnedCard(card, button, payload);
-      this.reorderMineCards();
-      this.applySearch();
-    } catch (error) {
-      console.error(error);
+      smooth(() => {
+        row.classList.toggle("is-pinned", result.pinned);
+        row.dataset.pinPosition = result.pinPosition ?? "";
+        button.querySelector("span").textContent = result.pinned ? button.dataset.unpin : button.dataset.pin;
+        this.sortOwnRows();
+      });
+      say(result.pinned ? button.dataset.pinned : button.dataset.unpinned);
+    } catch {
+      say(text("reveal_failed"), "error");
     } finally {
-      button.classList.remove("is-loading");
+      button.disabled = false;
     }
   }
 
-  openQuickShare(event) {
-    if (!this.hasQuickShareModalTarget) {
-      return;
-    }
-
-    const button = event.currentTarget;
-    this.quickShareModalTarget.querySelector("form")?.reset();
-    this.quickShareCredentialIdTarget.value = button.dataset.credentialId ?? "";
-    this.quickShareNameTarget.textContent = button.dataset.credentialName ?? "-";
-    this.quickShareDomainTarget.textContent = button.dataset.credentialDomain ?? "-";
-    this.quickShareInitialsTarget.textContent = button.dataset.credentialInitials ?? "--";
-    this.quickShareEmailTarget.value = "";
-
-    if (!this.quickShareModalTarget.open) {
-      this.quickShareModalTarget.showModal();
-    }
-    document.body.classList.add("quick-share-open");
-
-    window.setTimeout(() => this.quickShareEmailTarget.focus(), 0);
+  sortOwnRows() {
+    const position = (row) => (row.dataset.pinPosition ? Number(row.dataset.pinPosition) : Infinity);
+    const rows = this.rowTargets.filter((row) => row.dataset.section === "mine");
+    const list = rows[0]?.parentElement;
+    rows
+      .sort((a, b) => (position(a) === position(b) ? 0 : position(a) - position(b))
+        || Number(b.dataset.createdAt) - Number(a.dataset.createdAt)
+        || Number(b.dataset.credentialId) - Number(a.dataset.credentialId))
+      .forEach((row) => list.append(row));
   }
 
-  clearSearch(event) {
-    event?.preventDefault();
-    window.clearTimeout(this.searchTimer);
-    if (this.searchInput) {
-      this.searchInput.value = "";
-      this.searchInput.focus();
-    }
-    this.applySearch();
-  }
-
-  handleSearchShortcut(event) {
-    const tagName = event.target?.tagName?.toLowerCase();
-    const isTyping = tagName === "input" || tagName === "textarea" || event.target?.isContentEditable;
-    if (event.key === "/" && !isTyping && this.searchInput) {
-      event.preventDefault();
-      this.searchInput.focus();
-    }
-  }
-
-  closeQuickShare() {
-    if (!this.hasQuickShareModalTarget) {
-      return;
-    }
-
-    if (this.quickShareModalTarget.open) {
-      this.quickShareModalTarget.close();
-    }
-  }
-
-  dismissQuickShare(event) {
-    if (event.target !== this.quickShareModalTarget) {
-      return;
-    }
-
-    const bounds = this.quickShareModalTarget.getBoundingClientRect();
-    const outside = event.clientX < bounds.left
-      || event.clientX > bounds.right
-      || event.clientY < bounds.top
-      || event.clientY > bounds.bottom;
-
-    if (outside) {
-      this.closeQuickShare();
-    }
-  }
-
-  quickShareClosed() {
-    document.body.classList.remove("quick-share-open");
-  }
-
-  initializeFavicons() {
-    const images = this.element.querySelectorAll("[data-favicon-url][data-domain]");
-
-    images.forEach((image) => {
-      const domain = this.normalizeDomain(image.dataset.domain);
-      const faviconUrl = image.dataset.faviconUrl;
-
-      if (!domain || !faviconUrl) {
-        return;
-      }
-
-      const cachedState = this.getCachedFaviconState(domain);
-      if (cachedState === "error") {
-        image.classList.remove("is-loaded");
-        return;
-      }
-
-      image.src = faviconUrl;
-    });
-  }
-
-  readFaviconCache() {
-    try {
-      const rawCache = window.localStorage.getItem(this.faviconCacheKey);
-      return rawCache ? JSON.parse(rawCache) : {};
-    } catch {
-      return {};
-    }
-  }
-
-  persistFaviconCache() {
-    try {
-      window.localStorage.setItem(this.faviconCacheKey, JSON.stringify(this.faviconCache));
-    } catch {
-      // Ignore storage failures and continue without persistent caching.
-    }
-  }
-
-  getCachedFaviconState(domain) {
-    const cacheEntry = this.faviconCache[domain];
-    if (!cacheEntry?.state || !cacheEntry?.updatedAt) {
-      return null;
-    }
-
-    const now = Date.now();
-    const ttl = cacheEntry.state === "ok" ? this.faviconSuccessTtlMs : this.faviconFailureTtlMs;
-
-    if ((now - cacheEntry.updatedAt) > ttl) {
-      delete this.faviconCache[domain];
-      this.persistFaviconCache();
-      return null;
-    }
-
-    return cacheEntry.state;
-  }
-
-  writeFaviconCacheEntry(domain, state) {
-    this.faviconCache[domain] = {
-      state,
-      updatedAt: Date.now(),
-    };
-    this.persistFaviconCache();
-  }
-
-  normalizeDomain(domain) {
-    return (domain || "").trim().toLowerCase();
-  }
-
-  updatePinnedCard(card, button, payload) {
-    const pinned = Boolean(payload.pinned);
-    const pinPosition = payload.pinPosition ?? "";
-
-    card.classList.toggle("is-pinned", pinned);
-    card.dataset.pinPosition = pinPosition === null ? "" : String(pinPosition);
-
-    button.classList.toggle("is-active", pinned);
-    button.setAttribute("aria-pressed", pinned ? "true" : "false");
-    button.title = pinned ? "Retirer des epingles" : "Epingler en haut";
-  }
-
-  reorderMineCards() {
-    const grid = this.element.querySelector("#grid-mine");
-    if (!grid) {
-      return;
-    }
-
-    const cards = Array.from(grid.querySelectorAll(".cred-card"));
-    cards
-      .sort((left, right) => this.compareCards(left, right))
-      .forEach((card) => grid.appendChild(card));
-  }
-
-  compareCards(left, right) {
-    const leftPinned = this.readPinPosition(left);
-    const rightPinned = this.readPinPosition(right);
-
-    if (leftPinned !== null && rightPinned !== null) {
-      return leftPinned - rightPinned;
-    }
-
-    if (leftPinned !== null) {
-      return -1;
-    }
-
-    if (rightPinned !== null) {
-      return 1;
-    }
-
-    const createdCompare = Number(right.dataset.createdAt || 0) - Number(left.dataset.createdAt || 0);
-    if (createdCompare !== 0) return createdCompare;
-
-    return Number(right.dataset.credentialId || 0) - Number(left.dataset.credentialId || 0);
-  }
-
-  readPinPosition(card) {
-    const rawValue = card.dataset.pinPosition;
-    if (!rawValue) {
-      return null;
-    }
-
-    const parsedValue = Number.parseInt(rawValue, 10);
-    return Number.isNaN(parsedValue) ? null : parsedValue;
-  }
-
-  applySearch() {
-    const query = this.normalizeSearchText(this.searchInput?.value ?? "");
-    const tokens = query.split(/\s+/u).filter(Boolean);
-    const cards = this.element.querySelectorAll(".cred-card");
-    let visible = 0;
-
-    cards.forEach((card) => {
-      const inFilter = this.activeFilter === "all" || card.dataset.section === this.activeFilter;
-      const haystack = this.normalizeSearchText(card.dataset.search || [
-        card.dataset.name,
-        card.dataset.domain,
-        card.dataset.username,
-      ].join(" "));
-      const inSearch = tokens.length === 0 || tokens.every((token) => haystack.includes(token));
-
-      const show = inFilter && inSearch;
-      card.style.display = show ? "" : "none";
-      if (show) visible += 1;
-    });
-
-    this.element.querySelectorAll("[id^='section-']").forEach((label) => {
-      const section = label.id.replace("section-", "");
-      const grid = this.element.querySelector(`#grid-${section}`);
-      if (!label) return;
-
-      const anyVisible = Array.from(grid?.querySelectorAll(".cred-card") ?? []).some((card) => card.style.display !== "none");
-      label.style.display = anyVisible ? "" : "none";
-      if (grid) {
-        grid.style.display = anyVisible ? "" : "none";
-      }
-    });
-
-    if (this.noResults) {
-      this.noResults.style.display = visible === 0 ? "block" : "none";
-    }
-
-    if (this.noResultsClear) {
-      this.noResultsClear.hidden = tokens.length === 0;
-    }
-
-    if (this.searchClear) {
-      this.searchClear.hidden = tokens.length === 0;
-    }
-
-    if (this.searchMeta) {
-      this.searchMeta.textContent = tokens.length === 0
-        ? this.searchMeta.dataset.idleText
-        : this.searchMeta.dataset.resultsTemplate.replace("__COUNT__", String(visible));
-    }
-  }
-
-  normalizeSearchText(value) {
-    return String(value || "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/gu, "")
-      .toLocaleLowerCase()
-      .trim();
+  simplify(value) {
+    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/gu, "").toLocaleLowerCase().trim();
   }
 }

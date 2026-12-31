@@ -8,12 +8,10 @@ use App\Repository\CredentialRepository;
 use App\Repository\SharedAccessRepository;
 use App\Repository\UserRepository;
 use App\Service\CredentialAccessPolicy;
-use App\Service\CredentialManager;
 use App\Service\MailerService;
 use App\Service\SharedAccessNotifier;
 use App\Service\SharedAccessValidityManager;
 use App\Service\SubscriptionPlanService;
-use App\Service\ProductGuide;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -27,11 +25,13 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 class SharedAccessController extends AbstractController
 {
+    /** What was typed in the form, given back when the share could not be made. */
+    private const ENTERED_FLASH = 'share_entered';
+
     public function __construct(
         private RateLimiterFactory $shareInvitationLimiter,
         private SubscriptionPlanService $subscriptionPlans,
         private TranslatorInterface $translator,
-        private ProductGuide $productGuide,
         private SharedAccessValidityManager $validity,
     ) {
     }
@@ -68,21 +68,37 @@ class SharedAccessController extends AbstractController
     }
 
     #[Route('/app/shared-access', name: 'shared_access_index', methods: ['GET'])]
-    public function index(SharedAccessRepository $sharedAccessRepository): Response
+    public function index(Request $request, SharedAccessRepository $sharedAccessRepository): Response
     {
         $user = $this->getUser();
         if (!$user instanceof User) {
             throw $this->createAccessDeniedException();
         }
 
-        $sharedByMe = $sharedAccessRepository->findBy(['owner' => $user]);
-        $sharedWithMe = $sharedAccessRepository->findBy(['guest' => $user]);
+        $sharedByMe = $sharedAccessRepository->findGivenBy($user);
+        $sharedWithMe = $sharedAccessRepository->findReceivedBy($user);
         $shareLimit = $this->subscriptionPlans->getLimit($user, SubscriptionPlanService::LIMIT_SHARES);
 
+        $people = [];
+        foreach ($sharedByMe as $share) {
+            $people[$share->getGuest()->getId()][] = $share;
+        }
+
+        $extensionUrls = [];
+        foreach ($sharedWithMe as $share) {
+            if ($share->getExpiresAt() !== null) {
+                $extensionUrls[$share->getId()] = $this->validity->extensionRequestUrl($share);
+            }
+        }
+
+        $view = (string) $request->query->get('view', $sharedByMe === [] && $sharedWithMe !== [] ? 'received' : 'given');
+
         return $this->render('shared_access/index.html.twig', [
-            'sharedByMe' => $sharedByMe,
+            'people' => $people,
+            'givenCount' => count($sharedByMe),
             'sharedWithMe' => $sharedWithMe,
-            'heading' => 'Partages',
+            'extensionUrls' => $extensionUrls,
+            'received' => $view === 'received',
             'shareLimit' => $shareLimit,
             'canCreateShare' => $shareLimit === null || count($sharedByMe) < $shareLimit,
         ]);
@@ -124,15 +140,14 @@ class SharedAccessController extends AbstractController
                 $credentialRepository,
                 $notifier,
                 $planLimit,
-                'shared_access_index'
+                $this->generateUrl('shared_access_index', ['view' => 'given']),
+                $this->generateUrl('shared_access_new')
             );
         }
 
-        $credentials = $credentialRepository->findBy(['user' => $owner]);
-
         return $this->render('shared_access/new.html.twig', [
-            'credentials' => $credentials,
-            'heading' => 'Partages',
+            'credentials' => $credentialRepository->findBy(['user' => $owner], ['name' => 'ASC']),
+            'entered' => $request->getSession()->getFlashBag()->get(self::ENTERED_FLASH)[0] ?? [],
         ]);
     }
 
@@ -163,6 +178,9 @@ class SharedAccessController extends AbstractController
 
         $credentialId = $request->request->getInt('credential_id');
         $request->request->set('credentials', $credentialId > 0 ? [$credentialId] : []);
+        $returnUrl = $credentialId > 0 && $request->request->getBoolean('back_to_credential')
+            ? $this->generateUrl('credential_show', ['id' => $credentialId])
+            : $this->generateUrl('app_credential');
 
         return $this->handleShareSubmission(
             $request,
@@ -175,7 +193,7 @@ class SharedAccessController extends AbstractController
             $credentialRepository,
             $notifier,
             $this->subscriptionPlans->getLimit($owner, SubscriptionPlanService::LIMIT_SHARES),
-            'app_credential'
+            $returnUrl
         );
     }
 
@@ -202,40 +220,42 @@ class SharedAccessController extends AbstractController
                 $notifier->notifyShareRevoked($guest, $owner, $credential);
             }
 
-            $this->addFlash('success', 'Acces partage revoque avec succes.');
+            $this->addFlash('success', $this->translator->trans('share.flash.removed', [
+                '%email%' => $guest?->getEmail(),
+                '%name%' => $credential?->getName(),
+            ]));
         }
 
-        return $this->redirectToRoute('shared_access_index');
+        return $this->redirectToRoute('shared_access_index', ['view' => 'given']);
     }
 
     #[Route('/app/shared-access/view/{id}', name: 'shared_access_view_credential', methods: ['GET'])]
     public function viewSharedCredential(
         SharedAccess $sharedAccess,
         CredentialAccessPolicy $accessPolicy,
-        CredentialManager $credentialManager,
     ): Response {
         $user = $this->getUser();
 
-        if ($sharedAccess->getGuest() !== $user || $sharedAccess->isExpired()) {
+        if ($sharedAccess->getGuest() !== $user) {
             throw $this->createAccessDeniedException('Vous n\'etes pas autorise a voir cet identifiant.');
+        }
+
+        if ($sharedAccess->isExpired()) {
+            $this->addFlash('info', 'share.flash.ended');
+
+            return $this->redirectToRoute('shared_access_index', ['view' => 'received']);
         }
 
         $credential = $sharedAccess->getCredential();
         $owner = $sharedAccess->getOwner();
 
-        $canRevealPassword = $user instanceof User
-            && $credential !== null
-            && $accessPolicy->canRevealPassword($user, $credential);
-        $decryptedPassword = $canRevealPassword && $credential !== null
-            ? $credentialManager->decryptPassword($credential)
-            : '';
-
         return $this->render('shared_access/view_credential.html.twig', [
+            'share' => $sharedAccess,
             'credential' => $credential,
-            'decryptedPassword' => $decryptedPassword,
-            'canRevealPassword' => $canRevealPassword,
+            'canRevealPassword' => $user instanceof User
+                && $credential !== null
+                && $accessPolicy->canRevealPassword($user, $credential),
             'owner' => $owner,
-            'heading' => 'Partages',
         ]);
     }
 
@@ -250,7 +270,8 @@ class SharedAccessController extends AbstractController
         CredentialRepository $credentialRepository,
         SharedAccessNotifier $notifier,
         ?int $planLimit,
-        string $redirectRoute
+        string $successUrl,
+        ?string $retryUrl = null
     ): RedirectResponse {
         $email = strtolower(trim((string) $request->request->get('email')));
         $credentialIds = array_unique(array_map('intval', $request->request->all('credentials')));
@@ -258,22 +279,25 @@ class SharedAccessController extends AbstractController
         $limitKey = sprintf('%s|%s', $owner->getId() ?? 0, $email);
         $rateLimit = $this->shareInvitationLimiter->create($limitKey)->consume(1);
 
-        if (!$rateLimit->isAccepted()) {
-            $this->addFlash('warning', 'Trop de tentatives de partage. Reessayez plus tard.');
+        $retry = function (string $type, string $message, array $parameters = []) use ($email, $credentialIds, $canRevealPassword, $successUrl, $retryUrl): RedirectResponse {
+            $this->addFlash($type, $this->translator->trans($message, $parameters));
+            if ($retryUrl !== null) {
+                $this->addFlash(self::ENTERED_FLASH, ['email' => $email, 'credentials' => $credentialIds, 'reveal' => $canRevealPassword]);
+            }
 
-            return $this->redirectToRoute($redirectRoute);
+            return $this->redirect($retryUrl ?? $successUrl);
+        };
+
+        if (!$rateLimit->isAccepted()) {
+            return $retry('warning', 'share.flash.too_many');
         }
 
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->addFlash('error', 'Veuillez renseigner une adresse email valide.');
-
-            return $this->redirectToRoute($redirectRoute);
+            return $retry('error', 'share.flash.bad_email');
         }
 
         if ($credentialIds === []) {
-            $this->addFlash('error', 'Aucun identifiant n\'a ete selectionne pour le partage.');
-
-            return $this->redirectToRoute($redirectRoute);
+            return $retry('error', 'share.new.pick_one');
         }
 
         $guest = $userRepository->findOneBy(['email' => $email]);
@@ -281,9 +305,7 @@ class SharedAccessController extends AbstractController
         try {
             $expiresAt = $this->validity->parseExpiry((string) $request->request->get('expires_at', ''));
         } catch (\DomainException $exception) {
-            $this->addFlash('error', $this->translator->trans($exception->getMessage()));
-
-            return $this->redirectToRoute($redirectRoute);
+            return $retry('error', $exception->getMessage());
         }
         $invitationNeeded = !$guest || in_array('ROLE_GUEST', $guest->getRoles(), true);
 
@@ -298,9 +320,7 @@ class SharedAccessController extends AbstractController
         }
 
         if ($guest === $owner) {
-            $this->addFlash('error', 'Vous ne pouvez pas partager des identifiants avec vous-meme.');
-
-            return $this->redirectToRoute($redirectRoute);
+            return $retry('error', 'share.flash.self');
         }
 
         if ($planLimit !== null) {
@@ -327,16 +347,11 @@ class SharedAccessController extends AbstractController
 
             if (($existingCount + $newToCreate) > $planLimit) {
                 $remaining = max(0, $planLimit - $existingCount);
-                $this->addFlash(
-                    'warning',
-                    sprintf(
-                        'Limite atteinte : %d partages maximum avec votre plan. Il vous reste %d partage(s) possible(s).',
-                        $planLimit,
-                        $remaining
-                    )
-                );
 
-                return $this->redirectToRoute($redirectRoute);
+                return $retry('warning', $remaining > 0 ? 'share.flash.limit' : 'share.flash.limit_full', [
+                    '%limit%' => $planLimit,
+                    '%remaining%' => $remaining,
+                ]);
             }
         }
 
@@ -381,16 +396,15 @@ class SharedAccessController extends AbstractController
         }
 
         if ($createdCount === 0 && $updatedCount === 0) {
-            $this->addFlash('info', 'Aucun nouvel identifiant n\'a ete partage.');
-
-            return $this->redirectToRoute($redirectRoute);
+            return $retry('info', 'share.flash.nothing');
         }
 
-        $this->productGuide->advanceAfter($owner, 3);
         $entityManager->flush();
+        $invited = false;
         if ($invitationNeeded) {
             try {
                 $this->sendGuestInvitationEmail($mailer, $urlGenerator, $guest, $expiresAt ?? new \DateTimeImmutable('+7 days'));
+                $invited = true;
             } catch (\Throwable $exception) {
                 $logger->warning('Unable to send guest sharing invitation.', ['guest_id' => $guest->getId(), 'exception' => $exception]);
                 $this->addFlash('warning', $this->translator->trans('teams.wizard.invitation_warning'));
@@ -400,14 +414,18 @@ class SharedAccessController extends AbstractController
             $notifier->notifyCredentialsShared($guest, $owner, $sharedCredentials);
         }
 
+        $parameters = ['%email%' => $email, '%count%' => $createdCount, '%name%' => ($sharedCredentials[0] ?? null)?->getName()];
         $messageParts = [];
         if ($createdCount > 0) {
-            $messageParts[] = $createdCount . ' identifiant(s) partage(s)';
+            $messageParts[] = $this->translator->trans($createdCount === 1 ? 'share.flash.shared_one' : 'share.flash.shared_many', $parameters);
         }
         if ($updatedCount > 0) {
-            $messageParts[] = $updatedCount . ' permission(s) mise(s) a jour';
+            $messageParts[] = $this->translator->trans('share.flash.updated', $parameters);
         }
-        $this->addFlash('success', implode(' et ', $messageParts) . ' avec succes.');
+        if ($invited) {
+            $messageParts[] = $this->translator->trans('share.flash.invited');
+        }
+        $this->addFlash('success', implode(' ', $messageParts));
 
         $isActiveUser = in_array('ROLE_USER', $guest->getRoles(), true)
             && !in_array('ROLE_GUEST', $guest->getRoles(), true);
@@ -425,7 +443,7 @@ class SharedAccessController extends AbstractController
                         'expiresAt' => $expiresAt,
                         'app_url' => $urlGenerator->generate(
                             'shared_access_index',
-                            [],
+                            ['view' => 'received'],
                             UrlGeneratorInterface::ABSOLUTE_URL
                         ),
                     ]
@@ -439,6 +457,6 @@ class SharedAccessController extends AbstractController
             }
         }
 
-        return $this->redirectToRoute($redirectRoute);
+        return $this->redirect($successUrl);
     }
 }

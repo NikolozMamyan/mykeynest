@@ -1,0 +1,29 @@
+{# One password of the security check. Params: item (SecurityCheckerService::sortByAction), kind #}
+<li class="mk-row" data-key="{{ item.id }}" data-cell-of="{{ item.id }}">
+  {% include 'components/mk/_cell.html.twig' with {name: item.name, domain: item.domain} only %}
+  <div class="mk-row__main">
+    <p class="mk-row__title">{% if item.owned %}<a href="{{ path('credential_show', {id: item.id}) }}">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</p>
+    {% if kind == 'shared' %}
+      <p class="mk-row__meta">{{ ('security_checker.lists.shared.' ~ (item.labelKey == 'unknown' ? 'unreadable' : 'weak'))|trans({'%email%': item.owner}) }}</p>
+    {% else %}
+      <p class="mk-row__meta">{{ item.username }}</p>
+    {% endif %}
+    {% if kind == 'old' %}
+      <p class="mk-row__meta">{{ 'security_checker.last_change'|trans({'%date%': item.lastChangedAt|date('common.date'|trans)}) }}</p>
+    {% elseif kind == 'weak' %}
+      <p class="security-why">
+        {%- for issue in item.issues|filter(issue => issue != 'security_checker.issues.reused') %}{{ issue|trans }} {% endfor -%}
+        {%- if item.sameAs|length > 3 -%}
+          {{ 'security_checker.same_as_more'|trans({'%names%': item.sameAs|slice(0, 2)|join(', '), '%count%': item.sameAs|length - 2}) }}
+        {%- elseif item.sameAs is not empty -%}
+          {{ 'security_checker.same_as'|trans({'%names%': item.sameAs|join(', ', ' ' ~ 'common.and'|trans ~ ' ')}) }}
+        {%- endif -%}
+      </p>
+    {% endif %}
+  </div>
+  {% if kind in ['weak', 'reused', 'old'] %}
+    <a class="mk-btn mk-btn--quiet mk-btn--s" data-turbo="false" href="{{ path('credential_change_password', {id: item.id, from: 'check'}) }}" aria-label="{{ 'vault.change.title'|trans({'%name%': item.name}) }}">{{ 'security_checker.change'|trans }}</a>
+  {% elseif kind == 'unreadable' %}
+    <a class="mk-btn mk-btn--quiet mk-btn--s" href="{{ path('credential_edit', {id: item.id}) }}">{{ 'security_checker.save_again'|trans }}</a>
+  {% endif %}
+</li>

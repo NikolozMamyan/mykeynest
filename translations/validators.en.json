@@ -4,5 +4,46 @@
   "reset_password.validation.password_required": "Enter a new password.",
   "reset_password.validation.password_length": "The password must contain at least {{ limit }} characters.",
   "reset_password.validation.password_mismatch": "Both passwords must match.",
-  "credential.form.site.invalid": "Enter a valid domain or HTTPS address."
+  "credential.form.site.invalid": "This address is not recognised. Write it like “netflix.com” or paste an https link.",
+  "credential.form.site.required": "Enter the website or app.",
+  "credential.form.name.required": "Give this password a name.",
+  "credential.form.username.required": "Enter the username you use on this website.",
+  "credential.form.password.required": "Enter the password, or generate one.",
+  "user": {
+    "error": {
+      "firstname_required": "Enter your first name.",
+      "firstname_too_short": "The first name must have at least 2 characters.",
+      "firstname_too_long": "The first name cannot be longer than 50 characters.",
+      "lastname_required": "Enter your last name.",
+      "lastname_too_short": "The last name must have at least 2 characters.",
+      "lastname_too_long": "The last name cannot be longer than 50 characters.",
+      "company_too_long": "The company name cannot be longer than 100 characters.",
+      "email_required": "Enter your email address.",
+      "email_invalid": "This email address is not valid. Example: name@example.com",
+      "email_too_long": "This email address is too long.",
+      "email_used": "This address is already used by another account.",
+      "phone_too_long": "This number is too long.",
+      "phone_invalid": "This number is not valid. Use digits, spaces and the + sign."
+    }
+  },
+  "avatar": {
+    "error": {
+      "too_large": "This image is over 2 MB. Choose a smaller one.",
+      "wrong_type": "This file is not a JPG, PNG, WebP or GIF image."
+    }
+  },
+  "note": {
+    "form": {
+      "title": {
+        "missing": "Give this note a title."
+      }
+    }
+  },
+  "team": {
+    "form": {
+      "name_missing": "Give the group a name.",
+      "email_missing": "Enter an email address.",
+      "email_wrong": "This email address is not valid. Check it, then try again."
+    }
+  }
 }

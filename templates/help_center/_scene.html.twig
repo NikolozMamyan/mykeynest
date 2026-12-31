@@ -1,0 +1,31 @@
+{# The picture that moves at the top of a guide: the same scenes as on the other pages. Params: scene #}
+{% trans_default_domain 'site' %}
+{% set chapters = {nest: 1, share: 3, check: 4} %}
+{% if chapters[scene] is defined %}
+  <div class="guide__play mk-forest" data-controller="play" data-play-chapter-value="{{ chapters[scene] }}" data-play-demo-value="900" data-play-loop-value="true" inert>{% include 'components/parts/_play.html.twig' with {chapter: chapters[scene]} only %}</div>
+{% elseif scene == 'move' %}
+  {% set accounts = ['shopify', 'gmail', 'instagram', 'stripe', 'wordpress', 'netflix', 'sncf'] %}
+  {% include 'components/site/_brands.html.twig' with {names: accounts|merge(['chrome'])} only %}
+  <div data-controller="move">{% include 'components/site/_move.html.twig' with {from: 'chrome', accounts: accounts} only %}</div>
+{% elseif scene == 'keep' %}
+  {% set newcomers = {canva: 'Canva', notion: 'Notion', figma: 'Figma', trello: 'Trello', dropbox: 'Dropbox'} %}
+  {% include 'components/site/_brands.html.twig' with {names: ['stripe', 'gmail']|merge(newcomers|keys)} only %}
+  <div data-controller="keep" data-keep-said-value="{{ 'extension.keep.said'|trans }}">{% include 'components/site/_keep.html.twig' with {newcomers: newcomers} only %}</div>
+{% elseif scene == 'lend' %}
+  {% include 'components/site/_brands.html.twig' with {names: ['instagram', 'shopify', 'canva', 'gmail', 'wordpress', 'stripe', 'notion', 'mailchimp', 'ovh', 'figma']} only %}
+  <div class="guide__lend mk-forest">{% include 'components/site/_lend.html.twig' only %}</div>
+{% elseif scene == 'cipher' %}
+  <div class="guide__cipher mk-forest">{% include 'components/site/_cipher.html.twig' only %}</div>
+{% elseif scene == 'maker' %}
+  {% include 'components/site/_maker.html.twig' with {full: true} only %}
+{% elseif scene == 'fill' %}
+  <div class="guide__play mk-forest">{% include 'components/parts/_extension_stage.html.twig' only %}</div>
+{% elseif scene == 'steps' %}
+  {% include 'components/parts/_extension_steps.html.twig' with {link: 'extension.link'|trans} only %}
+{% elseif scene == 'plans' %}
+  {% include 'components/mk/_plans.html.twig' with {actions: {}, heading: 'h2'} only %}
+{% elseif scene == 'phone' %}
+  <div data-controller="install">{% include 'components/site/_device.html.twig' with {kind: 'ios'} only %}</div>
+{% else %}
+  {% include 'components/site/_sign.html.twig' with {sign: scene, state: 'loop'} only %}
+{% endif %}

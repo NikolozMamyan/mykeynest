@@ -1,42 +1,6 @@
-{% set currentLocale = app.request.locale|default('fr') %}
-
-<div class="lang-switch"
-     role="group"
-     aria-label="{{ 'landing.nav.language'|trans }}"
-     data-controller="locale-switcher">
-  <button
-    type="button"
-    class="lang-switch__btn {{ currentLocale == 'fr' ? 'is-active' : '' }}"
-    data-lang="fr"
-    data-action="click->locale-switcher#switch"
-    aria-pressed="{{ currentLocale == 'fr' ? 'true' : 'false' }}"
-    title="Français"
-  >
-    <img
-      src="{{ asset('images/flags/fr.svg') }}"
-      alt="Français"
-      class="lang-switch__flag"
-      loading="lazy"
-      width="22"
-      height="16"
-    >
-  </button>
-
-  <button
-    type="button"
-    class="lang-switch__btn {{ currentLocale == 'en' ? 'is-active' : '' }}"
-    data-lang="en"
-    data-action="click->locale-switcher#switch"
-    aria-pressed="{{ currentLocale == 'en' ? 'true' : 'false' }}"
-    title="English"
-  >
-    <img
-      src="{{ asset('images/flags/gb.svg') }}"
-      alt="English"
-      class="lang-switch__flag"
-      loading="lazy"
-      width="22"
-      height="16"
-    >
-  </button>
-</div>
+{# The same page in the other language. Params: vm (blog, optional: url_fr, url_en) #}
+{% set other = app.request.locale == 'en' ? 'fr' : 'en' %}
+{% set route = app.request.attributes.get('_route') %}
+{% set params = (app.request.attributes.get('_route_params') ?? {})|merge(app.request.query.all)|merge({lang: other}) %}
+{% set there = vm is defined and vm.url_fr is defined ? vm['url_' ~ other] ~ ('?' in vm['url_' ~ other] ? '&' : '?') ~ 'lang=' ~ other : (route ? path(route, params) : '?lang=' ~ other) %}
+<a class="lang-link" href="{{ there }}" lang="{{ other }}" hreflang="{{ other }}" aria-label="{{ 'nav.other_language'|trans({}, 'site', app.request.locale) }}">{% include 'components/mk/_icon.html.twig' with {name: 'globe'} only %}{{ other|upper }}</a>

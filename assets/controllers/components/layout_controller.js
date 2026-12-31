@@ -1,36 +1,48 @@
 import { Controller } from "@hotwired/stimulus"
+import { findSiteIcons } from "../../lib/site_icons.js"
 
 const CREDENTIAL_COUNT_TTL = 120000
 
 export default class extends Controller {
-  static targets = ["sidebar", "backdrop", "passLength", "mobileMenuButton"]
+  static targets = ["sidebar", "backdrop", "passLength", "mobileMenuButton", "plan", "nav", "pill"]
   static values = { userId: Number }
 
   connect() {
-    this.handleBeforeVisit = this.handleBeforeVisit.bind(this)
-    this.handleVisitError = this.hideContentSkeleton.bind(this)
-    this.handleBeforeCache = this.hideContentSkeleton.bind(this)
+    this.handleBeforeVisit = this.closeSidebar.bind(this)
     this.handleTurboLoad = this.handleTurboLoad.bind(this)
     this.handleNavigationClick = this.handleNavigationClick.bind(this)
+    this.handleScroll = this.handleScroll.bind(this)
+    this.movePill = this.movePill.bind(this)
     document.addEventListener("keydown", this.handleEscape)
     document.addEventListener("turbo:before-visit", this.handleBeforeVisit)
-    document.addEventListener("turbo:fetch-request-error", this.handleVisitError)
-    document.addEventListener("turbo:before-cache", this.handleBeforeCache)
     document.addEventListener("turbo:load", this.handleTurboLoad)
+    document.addEventListener("turbo:render", this.refreshMenu)
+    window.addEventListener("scroll", this.handleScroll, { passive: true })
+    window.addEventListener("resize", this.movePill)
     this.element.addEventListener("click", this.handleNavigationClick, true)
+    this.element.addEventListener("pointermove", this.lightPanel, { passive: true })
     this.syncSidebarState(false)
-    this.updateNavigationState()
-    this.loadCredentialCount()
+    this.handleScroll()
+    this.refreshMenu()
+    this.moveLight()
+    findSiteIcons()
   }
 
   disconnect() {
     document.removeEventListener("keydown", this.handleEscape)
     document.removeEventListener("turbo:before-visit", this.handleBeforeVisit)
-    document.removeEventListener("turbo:fetch-request-error", this.handleVisitError)
-    document.removeEventListener("turbo:before-cache", this.handleBeforeCache)
     document.removeEventListener("turbo:load", this.handleTurboLoad)
+    document.removeEventListener("turbo:render", this.refreshMenu)
+    window.removeEventListener("scroll", this.handleScroll)
+    window.removeEventListener("resize", this.movePill)
     this.element.removeEventListener("click", this.handleNavigationClick, true)
     this.syncSidebarState(false)
+  }
+
+  // During a visit, Turbo puts the menu back in the page just after this controller is connected.
+  refreshMenu = () => {
+    this.updateNavigationState()
+    this.loadCredentialCount()
   }
 
   toggleSidebar() {
@@ -48,15 +60,34 @@ export default class extends Controller {
     }
   }
 
-  handleTurboLoad() {
-    this.hideContentSkeleton()
-    this.updateNavigationState()
-    this.loadCredentialCount()
+  handleTurboLoad(event) {
+    if (!event.detail?.timing?.visitStart) return
+
+    // Not a full load: say where we are, and leave the keyboard at the start of the new content.
+    document.getElementById("app-announcer").textContent = document.title
+    if (document.activeElement === document.body) document.getElementById("main-content")?.focus({ preventScroll: true })
   }
 
-  handleBeforeVisit() {
-    this.closeSidebar()
-    this.showContentSkeleton()
+  handleScroll() {
+    document.documentElement.classList.toggle("is-scrolled", window.scrollY > 6)
+  }
+
+  // The dark panels are lit where the pointer is.
+  lightPanel(event) {
+    const panel = event.target.closest?.(".mk-forest")
+    if (!panel) return
+    const box = panel.getBoundingClientRect()
+    panel.style.setProperty("--x", `${event.clientX - box.left}px`)
+    panel.style.setProperty("--y", `${event.clientY - box.top}px`)
+  }
+
+  // The lamps keep their old place while the page is swapped, then glide to the new one.
+  moveLight() {
+    const light = document.getElementById("app-ambient")
+    if (!light) return
+    const scene = document.body.dataset.scene
+    if (!light.dataset.scene) light.dataset.scene = scene
+    else this.afterDrawing(() => { light.dataset.scene = scene })
   }
 
   handleNavigationClick(event) {
@@ -68,48 +99,10 @@ export default class extends Controller {
     this.updateNavigationState(new URL(link.href).pathname)
   }
 
-  showContentSkeleton() {
-    const main = document.getElementById("main-content")
-    if (!main || main.querySelector(".app-navigation-skeleton")) return
-
-    const skeleton = document.createElement("div")
-    skeleton.className = "app-navigation-skeleton"
-    skeleton.setAttribute("aria-hidden", "true")
-    skeleton.setAttribute("data-turbo-temporary", "")
-    skeleton.innerHTML = `
-      <div class="app-navigation-skeleton__header">
-        <div class="app-navigation-skeleton__heading">
-          <div class="app-navigation-skeleton__line app-navigation-skeleton__line--eyebrow"></div>
-          <div class="app-navigation-skeleton__line app-navigation-skeleton__line--title"></div>
-          <div class="app-navigation-skeleton__line app-navigation-skeleton__line--subtitle"></div>
-        </div>
-        <div class="app-navigation-skeleton__actions">
-          <div class="app-navigation-skeleton__button"></div>
-          <div class="app-navigation-skeleton__button"></div>
-        </div>
-      </div>
-      <div class="app-navigation-skeleton__grid">
-        ${Array.from({ length: 4 }, () => `
-          <div class="app-navigation-skeleton__card">
-            <div class="app-navigation-skeleton__card-line"></div>
-            <div class="app-navigation-skeleton__card-line"></div>
-            <div class="app-navigation-skeleton__card-line"></div>
-          </div>
-        `).join("")}
-      </div>`
-
-    main.setAttribute("aria-busy", "true")
-    main.appendChild(skeleton)
-  }
-
-  hideContentSkeleton() {
-    document.querySelector(".app-navigation-skeleton")?.remove()
-    document.getElementById("main-content")?.removeAttribute("aria-busy")
-  }
-
   syncSidebarState(isOpen) {
     if (!this.hasSidebarTarget || !this.hasBackdropTarget) return
 
+    const wasOpen = this.sidebarTarget.classList.contains("open")
     this.sidebarTarget.classList.toggle("open", isOpen)
     this.backdropTarget.classList.toggle("active", isOpen)
     if (this.hasMobileMenuButtonTarget) {
@@ -117,14 +110,16 @@ export default class extends Controller {
     }
     document.documentElement.classList.toggle("is-sidebar-open", isOpen)
     document.body.classList.toggle("is-sidebar-open", isOpen)
+    if (isOpen && !wasOpen) this.sidebarTarget.querySelector(".sidebar-close")?.focus()
+    if (!isOpen && wasOpen && this.hasMobileMenuButtonTarget) this.mobileMenuButtonTarget.focus({ preventScroll: true })
   }
 
   async loadCredentialCount() {
     if (!this.hasPassLengthTarget) return
 
-    const countFromPage = document.querySelector('[data-controller~="credential-index"] .filter-tab[data-filter="mine"] .tab-count')
+    const countFromPage = document.querySelector("[data-own-credential-count]")
     if (countFromPage) {
-      this.storeCredentialCount(countFromPage.textContent)
+      this.storeCredentialCount(countFromPage.dataset.ownCredentialCount)
       return
     }
 
@@ -153,6 +148,11 @@ export default class extends Controller {
     this.passLengthTargets.forEach((target) => {
       target.textContent = String(count)
     })
+    this.planTargets.forEach((plan) => {
+      plan.querySelector("[data-plan-used]").textContent = String(count)
+      plan.querySelector("progress").value = count
+      plan.hidden = false
+    })
   }
 
   storeCredentialCount(value) {
@@ -178,33 +178,56 @@ export default class extends Controller {
 
   updateNavigationState(pathname = window.location.pathname) {
     const currentPath = this.normalizePath(pathname)
-    const links = this.element.querySelectorAll("#user-sidebar a.nav-item, #mobile-bottom-navigation a.mobile-bottom-nav__item")
-    let bestMatch = ""
 
-    links.forEach((link) => {
-      this.navigationPaths(link).forEach((path) => {
-        if (path && this.pathMatches(currentPath, path) && path.length > bestMatch.length) bestMatch = path
+    // Each menu on its own: the bar of a phone has more precise entries, such as "Add".
+    for (const menu of ["#user-sidebar a.nav-item:not([data-nav-locked])", "#mobile-bottom-navigation a.mobile-bottom-nav__item"]) {
+      const links = this.element.querySelectorAll(menu)
+      let bestMatch = ""
+
+      links.forEach((link) => {
+        this.navigationPaths(link).forEach((path) => {
+          if (path && this.pathMatches(currentPath, path) && path.length > bestMatch.length) bestMatch = path
+        })
       })
-    })
 
-    links.forEach((link) => {
-      const active = this.navigationPaths(link).includes(bestMatch)
-      link.classList.toggle("active", active)
-      if (active) link.setAttribute("aria-current", "page")
-      else link.removeAttribute("aria-current")
-    })
-
-    const more = this.element.querySelector("#user-sidebar .sidebar-more")
-    if (more) {
-      const hasActiveChild = Boolean(more.querySelector("a.nav-item.active"))
-      more.open = hasActiveChild
-      more.querySelector("summary")?.classList.toggle("has-active-child", hasActiveChild)
+      links.forEach((link) => {
+        const active = this.navigationPaths(link).includes(bestMatch)
+        link.classList.toggle("active", active)
+        if (active) link.setAttribute("aria-current", "page")
+        else link.removeAttribute("aria-current")
+      })
     }
+
+    this.movePill()
 
     if (this.hasMobileMenuButtonTarget) {
       const mobileHasActiveLink = Boolean(this.element.querySelector("#mobile-bottom-navigation a.active"))
       this.mobileMenuButtonTarget.classList.toggle("active", !mobileHasActiveLink)
     }
+  }
+
+  movePill() {
+    if (!this.hasPillTarget) return
+
+    const active = this.navTarget.querySelector("a.nav-item.active")
+    this.pillTarget.hidden = !active
+    this.navTarget.classList.toggle("has-pill", Boolean(active))
+    if (!active) return
+
+    const place = () => {
+      const box = active.getBoundingClientRect()
+      const top = box.top - this.navTarget.getBoundingClientRect().top + this.navTarget.scrollTop
+      this.pillTarget.style.setProperty("--pill-y", `${top}px`)
+      this.pillTarget.style.setProperty("--pill-h", `${box.height}px`)
+    }
+    // The menu is put back in the new page: it must be drawn once at its old place to slide from there.
+    if (this.pillTarget.classList.contains("is-ready")) this.afterDrawing(place)
+    else place()
+    this.afterDrawing(() => this.pillTarget.classList.add("is-ready"))
+  }
+
+  afterDrawing(callback) {
+    requestAnimationFrame(() => requestAnimationFrame(callback))
   }
 
   linkPath(link) {

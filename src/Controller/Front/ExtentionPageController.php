@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class ExtentionPageController extends AbstractController
 {
@@ -18,7 +19,8 @@ final class ExtentionPageController extends AbstractController
         private string $extensionId,
         #[Autowire('%env(EXTENSION_WEBSTORE_URL)%')]
         private string $chromeWebStoreUrl,
-        private ExtensionOnboardingPolicy $extensionOnboardingPolicy
+        private ExtensionOnboardingPolicy $extensionOnboardingPolicy,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -63,15 +65,11 @@ final class ExtentionPageController extends AbstractController
             throw $this->createAccessDeniedException('Jeton CSRF invalide.');
         }
 
-        if (!$this->isMobileDevice($request)) {
-            throw $this->createAccessDeniedException('Le report est reserve aux appareils mobiles.');
-        }
-
         $user->deferExtensionOnboarding();
         $entityManager->flush();
-        $this->addFlash('info', 'Installation de l extension a terminer depuis un ordinateur.');
+        $this->addFlash('info', $this->translator->trans('extension_onboarding.skipped'));
 
-        return $this->redirectToRoute('app_credential');
+        return $this->redirectToRoute('app_dashboard');
     }
 
     private function isMobileDevice(Request $request): bool

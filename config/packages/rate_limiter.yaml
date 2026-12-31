@@ -32,6 +32,10 @@ framework:
       policy: sliding_window
       limit: 30
       interval: '1 hour'
+    site_icons:
+      policy: sliding_window
+      limit: 80
+      interval: '10 minutes'
     share_invitation:
       policy: sliding_window
       limit: 20

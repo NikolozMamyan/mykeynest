@@ -1,0 +1,2 @@
+{# An icon in a cell. Params: icon (components/mk/_icon.html.twig), tone ('', 'warn', 'bad', 'off') #}
+<span class="mk-chip{{ tone|default('') ? ' mk-chip--' ~ tone }}" aria-hidden="true">{% include 'components/mk/_icon.html.twig' with {name: icon} only %}</span>

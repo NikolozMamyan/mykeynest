@@ -1,0 +1,20 @@
+{# A password made in the page. Params: full (true: with the kinds of characters) #}
+{% trans_default_domain 'site' %}
+<div class="maker" data-controller="maker" data-maker-count-value="{{ 'maker.characters'|trans }}" data-maker-verdicts-value="{{ [('maker.verdict.1')|trans, ('maker.verdict.2')|trans, ('maker.verdict.3')|trans, ('maker.verdict.4')|trans]|json_encode }}">
+  <p class="maker__output" aria-label="{{ 'maker.result'|trans }}" data-maker-target="output"><span>&nbsp;</span></p>
+  <div class="maker__meter" data-maker-target="meter"><i></i><p role="status" data-maker-target="verdict"></p></div>
+  <div class="maker__acts">
+    <button type="button" class="mk-btn mk-btn--l mk-btn--quiet" data-action="maker#make">{% include 'components/mk/_icon.html.twig' with {name: 'refresh'} only %}{{ 'maker.again'|trans }}</button>
+    <button type="button" class="mk-btn mk-btn--l maker__copy" data-maker-target="copy" data-action="maker#copy"><span>{% include 'components/mk/_icon.html.twig' with {name: 'copy'} only %}{{ 'maker.copy'|trans }}</span><b>{% include 'components/mk/_icon.html.twig' with {name: 'check'} only %}{{ 'maker.copied'|trans }}</b></button>
+  </div>
+  <div class="maker__set">
+    <label class="maker__length"><span>{{ 'maker.length'|trans }} <output data-maker-target="count"></output></span><input class="range" type="range" min="8" max="40" value="20" aria-label="{{ 'maker.length'|trans }}" data-maker-target="length" data-action="input->maker#make"></label>
+    {% if full|default(false) %}
+      <fieldset class="maker__kinds">
+        <legend>{{ 'maker.kinds'|trans }}</legend>
+        {% for kind in ['upper', 'lower', 'digits', 'symbols'] %}<label class="mk-check"><input type="checkbox" value="{{ kind }}" checked data-maker-target="kind" data-action="maker#choose"><span>{{ ('maker.kind.' ~ kind)|trans }}</span></label>{% endfor %}
+        <label class="mk-check"><input type="checkbox" data-maker-target="clear" data-action="maker#make"><span>{{ 'maker.clear'|trans }}</span></label>
+      </fieldset>
+    {% endif %}
+  </div>
+</div>

@@ -1,0 +1,96 @@
+{# Everything about one note. Params: note, status, team, teamUsers #}
+{% set own = note.createdBy and note.createdBy.id == app.user.id %}
+<dialog class="mk-dialog notes-dialog" id="note-{{ note.id }}" data-action="click->note-board#backdrop" aria-labelledby="note-{{ note.id }}-title">
+  <div class="mk-dialog__body" data-note-view>
+    <div class="mk-dialog__head">
+      <div>
+        <h2 id="note-{{ note.id }}-title">{{ note.title }}</h2>
+        <p class="mk-small">
+          {%- if note.dueAt %}{{ 'note.card.due'|trans({'%date%': note.dueAt|date('common.date_time'|trans)}) }}{% endif -%}
+          {%- if not own %}{{ note.dueAt ? '. ' }}{{ 'note.detail.by'|trans({'%email%': note.createdBy.email}) }}{% endif -%}
+        </p>
+      </div>
+      <button type="button" class="mk-btn mk-btn--plain mk-btn--icon" data-action="note-board#close" aria-label="{{ 'common.close'|trans }}"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+    </div>
+
+    <p class="notes-dialog__text{{ note.content ? '' : ' mk-small' }}" data-note-text>{{ note.content ?: 'note.detail.no_text'|trans }}</p>
+
+    <form method="post" data-turbo="true" action="{{ path('app_note_status', {id: note.id}) }}" class="mk-field">
+      <input type="hidden" name="_token" value="{{ csrf_token('status_note_' ~ note.id) }}">
+      <span class="mk-legend" id="note-{{ note.id }}-status">{{ 'note.detail.status'|trans }}</span>
+      <div class="notes-dialog__status" role="group" aria-labelledby="note-{{ note.id }}-status">
+        {% for value in ['todo', 'in_progress', 'done'] %}
+          <button type="submit" name="status" value="{{ value }}" aria-pressed="{{ value == status ? 'true' : 'false' }}">{{ ('note.status.' ~ value)|trans }}</button>
+        {% endfor %}
+      </div>
+    </form>
+
+    {% if team %}
+      <div class="mk-field">
+        <span class="mk-legend">{{ 'note.detail.people'|trans }}</span>
+        {% if note.assignments is empty %}<p class="mk-small">{{ 'note.detail.nobody'|trans }}</p>{% endif %}
+        {% for assignment in note.assignments %}
+          <div class="notes-dialog__person">
+            {% include 'components/mk/_person.html.twig' with {user: assignment.assignee} only %}
+            <span>{{ assignment.assignee.email }}</span>
+            {% if own %}
+              <form method="post" data-turbo="true" action="{{ path('app_note_unassign', {id: note.id, userId: assignment.assignee.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('unassign_note_' ~ note.id) }}">
+                <button type="submit" class="mk-btn mk-btn--plain mk-btn--icon" aria-label="{{ 'note.detail.remove'|trans({'%email%': assignment.assignee.email}) }}"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+        {% set others = teamUsers|filter(person => not note.isAssignedTo(person)) %}
+        {% if own and others is not empty %}
+          <form method="post" data-turbo="true" action="{{ path('app_note_assign', {id: note.id}) }}" class="mk-joined">
+            <input type="hidden" name="_token" value="{{ csrf_token('assign_note_' ~ note.id) }}">
+            <select name="assignee_id" class="mk-input" aria-label="{{ 'note.detail.assign'|trans }}">
+              {% for person in others %}<option value="{{ person.id }}">{{ person.email }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="mk-btn mk-btn--quiet">{{ 'note.detail.assign_action'|trans }}</button>
+          </form>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="mk-dialog__foot notes-dialog__foot">
+      {% if own %}
+        <form method="post" data-turbo="true" action="{{ path('app_note_delete', {id: note.id}) }}"
+              data-confirm="{{ 'note.delete.title'|trans({'%title%': note.title}) }}"
+              data-confirm-text="{{ (note.assignments is empty ? 'note.delete.text' : 'note.delete.text_team')|trans }}"
+              data-confirm-action="{{ 'note.delete.action'|trans }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('delete_note_' ~ note.id) }}">
+          <button type="submit" class="mk-btn mk-btn--danger-quiet">{{ 'note.delete.action'|trans }}</button>
+        </form>
+      {% endif %}
+      {% if note.content %}<button type="button" class="mk-btn mk-btn--quiet" data-action="note-board#copy">{{ 'note.detail.copy'|trans }}</button>{% endif %}
+      {% if own %}<button type="button" class="mk-btn" data-action="note-board#edit">{{ 'note.detail.edit'|trans }}</button>{% endif %}
+    </div>
+  </div>
+
+  {% if own %}
+    <form class="mk-dialog__body" data-note-form data-action="submit->note-board#save" action="{{ path('app_note_update', {id: note.id}) }}" hidden novalidate>
+      <input type="hidden" name="_token" value="{{ csrf_token('update_note_' ~ note.id) }}">
+      <input type="hidden" name="field" value="all">
+      <div class="mk-field">
+        <label for="note-{{ note.id }}-name">{{ 'note.form.title.label'|trans }}</label>
+        <input class="mk-input" id="note-{{ note.id }}-name" type="text" name="title" maxlength="255" value="{{ note.title }}" autocomplete="off">
+      </div>
+      <div class="mk-field">
+        <label for="note-{{ note.id }}-text">{{ 'note.form.content.label'|trans }}</label>
+        <textarea class="mk-input" id="note-{{ note.id }}-text" name="content" rows="7" maxlength="50000" aria-describedby="note-{{ note.id }}-help">{{ note.content }}</textarea>
+        <p class="mk-help" id="note-{{ note.id }}-help">{{ 'note.form.content.help'|trans }}</p>
+      </div>
+      <div class="mk-field">
+        <label for="note-{{ note.id }}-due">{{ 'note.form.due_at.label'|trans }} <span class="mk-optional">({{ 'common.optional'|trans }})</span></label>
+        <input class="mk-input" id="note-{{ note.id }}-due" type="datetime-local" name="dueAt" value="{{ note.dueAt ? note.dueAt|date('Y-m-d\\TH:i') }}">
+      </div>
+      <p class="mk-error" role="alert" data-note-error hidden></p>
+      <div class="mk-dialog__foot">
+        <button type="button" class="mk-btn mk-btn--quiet" data-action="note-board#cancelEdit">{{ 'common.cancel'|trans }}</button>
+        <button type="submit" class="mk-btn">{{ 'note.form.save'|trans }}</button>
+      </div>
+    </form>
+  {% endif %}
+</dialog>

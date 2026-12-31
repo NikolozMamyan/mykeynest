@@ -1,17 +1,23 @@
-# Nouvelle soumission Chrome Web Store — confidentialité
+# Soumission Chrome Web Store — confidentialité
 
 Élément : **MyKeyNest**  
 ID : `llckfoodkfccmibgmpfiodjkpincnfid`  
-Version corrigée : **1.2.3**
+Version : **1.5.0**, fichier `MYKEYNEST-extension-1.5.0.zip`
+
+## Ce qui change depuis la 1.4.8
+
+- L’extension peut mémoriser un compte après une connexion. Elle lit alors l’identifiant et le mot de passe envoyés : c’est une donnée nouvelle, à déclarer.
+- Permissions ajoutées : `favicon`, `alarms`, et `privacy` en option. Chrome n’affiche aucun avertissement nouveau aux utilisateurs.
+- Version minimale : Chrome 123. Les navigateurs plus anciens restent sur la 1.4.8.
 
 ## Ordre de déploiement
 
-1. Déployer d’abord la web app contenant la route `/privacy`.
+1. Déployer d’abord la web app : politique de confidentialité du 30/12/2026 et réglage « Mémoriser mes connexions ».
 2. Ouvrir `https://key-nest.com/privacy` dans une fenêtre privée, sans être connecté.
 3. Vérifier que la page répond directement en `200`, sans redirection vers la connexion, sans erreur et sans consentement requis pour la lire.
 4. Vérifier aussi `https://key-nest.com/privacy?lang=en`.
-5. Mettre ensuite à jour les informations de confidentialité du Chrome Web Store.
-6. Importer le ZIP de l’extension **1.2.3**, puis envoyer cette nouvelle version en examen.
+5. Mettre ensuite à jour les informations de confidentialité du Chrome Web Store avec les textes ci-dessous.
+6. Importer le ZIP de l’extension **1.5.0**, puis envoyer cette nouvelle version en examen.
 
 ## URL à renseigner
 
@@ -23,7 +29,7 @@ Ne pas renseigner la page d’accueil, `/cgu`, une page nécessitant une connexi
 
 ## Finalité unique proposée
 
-> MYKEYNEST permet à l’utilisateur authentifié d’accéder à son coffre de mots de passe et de remplir, à sa demande, les formulaires de connexion sur les sites qu’il consulte. L’extension identifie localement le domaine et la présence d’un formulaire de connexion afin de proposer les identifiants autorisés correspondant à ce site.
+> MYKEYNEST permet à l’utilisateur authentifié d’accéder à son coffre de mots de passe, de remplir, à sa demande, les formulaires de connexion sur les sites qu’il consulte et, s’il l’a activé, d’ajouter à ce coffre les comptes avec lesquels il se connecte. L’extension identifie localement le domaine et la présence d’un formulaire de connexion afin de proposer les identifiants autorisés correspondant à ce site.
 
 ## Justifications des permissions
 
@@ -35,13 +41,21 @@ Ne pas renseigner la page d’accueil, `/cgu`, une page nécessitant une connexi
 
 > Utilisée pour identifier l’onglet actif et son domaine afin de rechercher les identifiants correspondants, envoyer la commande de remplissage à cet onglet et ouvrir les pages MYKEYNEST demandées par l’utilisateur.
 
-### `notifications`
+### `favicon`
 
-> Utilisée uniquement comme solution de secours pour avertir l’utilisateur lorsqu’une étape d’association nécessite son attention et que la fenêtre de l’extension ne peut pas être ouverte automatiquement.
+> Utilisée pour afficher le logo des sites à côté des comptes de l’utilisateur. Ces images viennent du navigateur, restent sur l’appareil et ne sont pas accessibles aux pages web.
+
+### `alarms`
+
+> Utilisée pour effacer à l’heure prévue ce que l’extension ne garde que quelques minutes en mémoire : l’identifiant et le mot de passe d’une connexion que l’utilisateur n’a pas encore choisi de mémoriser. L’effacement a lieu même si l’utilisateur ne répond jamais.
+
+### `privacy` (facultative)
+
+> Demandée uniquement si l’utilisateur clique sur « Laisser faire MYKEYNEST » dans les réglages. Elle sert à une seule chose : lire et modifier `passwordSavingEnabled`, pour que le navigateur ne pose pas la même question que l’extension. Le réglage du navigateur est rétabli dès que l’utilisateur le demande, coupe la fonction ou déconnecte l’extension.
 
 ### Accès aux sites (`<all_urls>`)
 
-> Nécessaire pour détecter localement les formulaires de connexion et remplir les identifiants sur les sites où l’utilisateur choisit d’utiliser MYKEYNEST. L’extension ne lit pas les valeurs saisies par l’utilisateur et n’enregistre pas son historique de navigation.
+> Nécessaire pour détecter localement les formulaires de connexion et remplir les identifiants sur les sites où l’utilisateur choisit d’utiliser MYKEYNEST. Si l’utilisateur a activé « Mémoriser mes connexions », l’extension lit aussi l’identifiant et le mot de passe au moment où il envoie un formulaire de connexion, pour lui proposer de les garder dans son coffre. Elle n’enregistre ni ses frappes, ni son historique de navigation.
 
 ### Accès hôte `https://key-nest.com/*`
 
@@ -54,13 +68,27 @@ Les accès `127.0.0.1` et `localhost` servent uniquement au développement local
 Déclarer au minimum les catégories réellement traitées par l’extension, y compris quand le traitement est uniquement local :
 
 - **Informations personnellement identifiables** : adresse e-mail, nom et informations des membres/partages affichés dans l’extension.
-- **Informations d’authentification** : noms d’utilisateur, mots de passe récupérés sur action explicite, jeton d’accès, code d’association et identifiant d’installation.
+- **Informations d’authentification** : noms d’utilisateur, mots de passe récupérés sur action explicite, jeton d’accès, code d’association et identifiant d’installation. Si l’utilisateur a activé la fonction : l’identifiant et le mot de passe du formulaire de connexion qu’il vient d’envoyer.
 - **Historique Web / activité de navigation** : domaine ou URL de l’onglet actif utilisé pour faire correspondre les identifiants. Préciser que cette donnée n’est pas utilisée pour créer un historique ni à des fins publicitaires.
-- **Contenu de sites Web** : structure des formulaires de connexion détectée localement afin d’effectuer l’auto-remplissage.
+- **Contenu de sites Web** : structure des formulaires de connexion détectée localement afin d’effectuer l’auto-remplissage, et nom du site lorsqu’un compte est mémorisé.
 
-Ne pas cocher les données financières, de santé, de localisation, les communications personnelles ou l’activité utilisateur de type frappes/clics si aucune nouvelle fonctionnalité ne les traite.
+Ne pas cocher les données financières, de santé, de localisation ou les communications personnelles. L’extension n’enregistre pas non plus l’activité de l’utilisateur (frappes, clics) : elle lit deux champs une seule fois, à l’envoi du formulaire, ce que couvrent les informations d’authentification.
 
 Pour chaque catégorie cochée, indiquer que l’usage sert uniquement la fonctionnalité principale, la sécurité du compte et la prévention des abus. Certifier l’absence de vente, de publicité personnalisée, de transfert à des courtiers et d’usage pour le crédit.
+
+## Information et accord dans l’extension
+
+Le règlement demande d’informer l’utilisateur et d’obtenir son accord **avant** de lire ses données, dans l’interface du produit et pas seulement dans la politique de confidentialité. L’extension pose donc la question une seule fois, sous le champ d’un site inconnu ou dans sa fenêtre :
+
+> **Mémoriser vos connexions ?** À chaque connexion, MYKEYNEST lit l’identifiant et le mot de passe que vous envoyez. S’ils sont nouveaux, il vous demande s’il doit les garder. Sans votre accord, il les efface.
+
+Réponses possibles : « Activer » ou « Non merci ». Tant que personne n’a répondu, rien n’est lu. Le choix se change ensuite dans les réglages de l’extension ou sur la page « Extension » du site. Ne pas activer cette fonction d’office dans une prochaine version.
+
+## Description du Store
+
+Ajouter ce paragraphe, et remplacer les captures qui montrent l’ancienne interface :
+
+> Mémorisez vos comptes en vous connectant. Si vous l’activez, MYKEYNEST lit l’identifiant et le mot de passe quand vous vous connectez à un site, puis vous demande s’il doit les garder dans votre coffre. Sans votre accord, il les efface.
 
 ## Déclaration Limited Use
 
@@ -72,7 +100,7 @@ Dans le tableau de bord, accepter les certifications Limited Use uniquement apr�
 
 ## Texte d’accompagnement pour le nouvel examen
 
-> Bonjour, nous avons corrigé le motif Purple Nickel. Le lien « Confidentialité » renvoyait par erreur vers nos CGU. Une politique de confidentialité autonome, publique et directement accessible est désormais disponible à l’adresse https://key-nest.com/privacy. Elle décrit les données traitées par le service et l’extension, la finalité unique, les permissions Chrome, le stockage, les prestataires, la conservation, les droits des utilisateurs et le respect des exigences Limited Use. La version 1.2.3 ajoute également un lien vers cette politique avant l’association du compte et dans les paramètres de l’extension, et supprime la permission `activeTab` devenue redondante ainsi que les ressources publiquement exposées devenues inutiles.
+> Bonjour, la version 1.5.0 renouvelle l’interface et ajoute une fonction : mémoriser un compte après une connexion. Cette fonction reste inactive tant que l’utilisateur n’a pas donné son accord dans l’extension, où nous précisons les données lues et leur usage. L’identifiant et le mot de passe lus restent dix minutes au maximum dans `chrome.storage.session`, ne sont jamais écrits sur le disque et ne sont envoyés au coffre de l’utilisateur, en HTTPS, que s’il choisit de les mémoriser. Permissions ajoutées : `favicon`, `alarms`, et `privacy` en option. La politique de confidentialité https://key-nest.com/privacy décrit ces changements.
 
 ## Contrôle final avant envoi
 
@@ -80,12 +108,14 @@ Dans le tableau de bord, accepter les certifications Limited Use uniquement apr�
 - Le lien du Store est exactement celui de la politique, sans redirection.
 - Les déclarations de données correspondent au comportement du code.
 - Toutes les permissions du manifeste ont une justification.
-- Les captures et la description du Store décrivent clairement le coffre et l’auto-remplissage.
-- Le paquet importé affiche la version `1.2.3`.
+- Les captures et la description du Store décrivent clairement le coffre, l’auto-remplissage et la mémorisation des connexions.
+- Le paquet importé affiche la version `1.5.0`.
 - Aucune clé, aucun token et aucun fichier `.env` ne sont inclus dans le ZIP.
 
 ## Documentation officielle
 
+- https://developer.chrome.com/docs/webstore/program-policies/policies
+- https://developer.chrome.com/docs/webstore/program-policies/disclosure-requirements
 - https://developer.chrome.com/docs/webstore/program-policies/privacy
 - https://developer.chrome.com/docs/webstore/cws-dashboard-privacy
 - https://developer.chrome.com/docs/webstore/program-policies/user-data-faq

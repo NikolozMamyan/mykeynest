@@ -1,0 +1,8 @@
+{#- What fills a cell: the logo of the site, a brand icon or a letter. Params: mark (see site_mark) -#}
+{%- if mark.logo -%}
+  <img src="{{ asset(mark.logo.path) }}"{{ mark.logo.plain ? ' class="is-plain"' }} alt="" decoding="sync">
+{%- elseif mark.icon -%}
+  <i class="fab fa-{{ mark.icon }}" aria-hidden="true"></i>
+{%- else -%}
+  <span aria-hidden="true">{{ mark.letter }}</span>
+{%- endif -%}

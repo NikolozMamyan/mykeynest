@@ -9,8 +9,10 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 final class LocaleSubscriberTest extends TestCase
@@ -30,7 +32,7 @@ final class LocaleSubscriberTest extends TestCase
     }
 
     /** @dataProvider browserLanguages */
-    public function testDetectsSupportedBrowserLanguagesAndFallsBackToEnglish(string $header, string $expected): void
+    public function testDetectsSupportedBrowserLanguages(string $header, string $expected): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT_LANGUAGE' => $header]);
         $request->attributes->set('_route', 'app_landing');
@@ -48,9 +50,22 @@ final class LocaleSubscriberTest extends TestCase
             ['fr;q=0.5,en;q=0.9', 'en'],
             ['fr;q=0,en;q=0.8', 'en'],
             ['de-DE,lb;q=0.9', 'en'],
-            ['', 'en'],
-            ['*', 'en'],
+            ['', 'fr'],
+            ['*', 'fr'],
         ];
+    }
+
+    public function testSearchEnginesFindTheLanguageThatTheAddressAnnounces(): void
+    {
+        foreach (['app_landing' => 'fr', 'business_password_manager' => 'fr', 'app_install_app' => 'fr', 'app_dashboard' => 'en'] as $route => $expected) {
+            foreach (['' => $expected, '?lang=en' => 'en'] as $query => $locale) {
+                $request = Request::create('/page'.$query);
+                $request->headers->remove('Accept-Language');
+                $request->attributes->set('_route', $route);
+                $this->dispatch($request);
+                self::assertSame($locale, $request->getLocale(), $route.$query);
+            }
+        }
     }
 
     public function testManualChoiceIsRememberedAndOverridesBrowserDetection(): void
@@ -139,6 +154,17 @@ final class LocaleSubscriberTest extends TestCase
         $request->attributes->set('_route', 'legal_cgu');
         $this->dispatch($request);
         self::assertSame('fr', $request->getLocale());
+    }
+
+    public function testAnAddressThatLeadsNowhereAnswersInTheLanguageOfTheVisitor(): void
+    {
+        foreach (['fr-FR,fr;q=0.9' => 'fr', 'en-US,en;q=0.9' => 'en'] as $languages => $expected) {
+            $request = Request::create('/nowhere', server: ['HTTP_ACCEPT_LANGUAGE' => $languages]);
+            (new LocaleSubscriber(new RequestStack()))->onKernelException(new ExceptionEvent(
+                $this->createMock(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, new NotFoundHttpException(),
+            ));
+            self::assertSame($expected, $request->getLocale());
+        }
     }
 
     private function dispatch(Request $request): void

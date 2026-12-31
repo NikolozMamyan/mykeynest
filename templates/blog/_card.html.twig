@@ -1,0 +1,15 @@
+{# One article in a list. Params: article, minutes (optional), large (the latest one: its picture is made of cells) #}
+{% trans_default_domain 'site' %}
+{% set isEn = app.request.locale == 'en' %}
+{% set large = large|default(false) %}
+{% set cover = article.coverImage ? blog_image('/uploads/blog/' ~ article.coverImage, large ? 1600 : 960) : null %}
+<article class="post{{ large ? ' post--large' }}">
+  <a href="{{ path('blog_article_show', {_locale: app.request.locale, slug: isEn ? article.slugEn : article.slugFr}) }}">
+    <span class="post__cover{{ large ? ' cover' }}">{% if cover %}<img src="{{ cover.src }}" alt="{{ article.getCoverAlt(app.request.locale) }}"{% if cover.width %} width="{{ cover.width }}" height="{{ cover.height }}"{% endif %} {{ large ? 'fetchpriority="high"' : 'loading="lazy"' }} decoding="async">{% else %}{% include 'components/parts/_dot_mark.html.twig' only %}{% endif %}</span>
+    <div class="post__words">
+      <h2>{{ (isEn ? article.h1En : article.h1Fr)|french_spaces }}</h2>
+      {% if large %}<p>{{ (isEn ? article.metaDescEn : article.metaDescFr)|french_spaces }}</p>{% endif %}
+      <small>{% include 'components/site/_date.html.twig' with {date: article.publishedAt} only %}{% if minutes|default(0) %}, {{ 'blog.minutes'|trans({'%count%': minutes}) }}{% endif %}</small>
+    </div>
+  </a>
+</article>

@@ -1,19 +1,19 @@
 {% extends 'base_auth.html.twig' %}
-
-{% block title %}Paiement annule | MYKEYNEST{% endblock %}
+{% trans_default_domain 'site' %}
+{% set entrance = true %}
+{% block title %}{{ 'door.unpaid.title'|trans }} | MYKEYNEST{% endblock %}
+{% block theme_color %}#0b1f17{% endblock %}
+{% block page_styles %}{% include 'components/site/_door_styles.html.twig' only %}{% endblock %}
 
 {% block body %}
-<section class="public-status-page">
-  <div class="public-status-card">
-    <div class="public-status-icon public-status-icon--cancel">
-      <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
-    </div>
-    <h1>Paiement annule</h1>
-    <p>Aucun paiement n a ete finalise. Vous pouvez relancer le checkout {{ plan|upper }} quand vous voulez.</p>
-    <div class="public-status-actions">
-      <a href="{{ path(retryRoute) }}" class="btn btn-primary">Reessayer</a>
-      <a href="{{ path('app_landing') }}#pricing" class="btn btn-outline">Retour au pricing</a>
-    </div>
-  </div>
-</section>
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% embed 'components/site/_door.html.twig' with {dial: 'card', cells: 'asleep'} %}
+  {% trans_default_domain 'site' %}
+  {% block card %}
+    <h1 class="door__title" id="page-title">{{ 'door.unpaid.title'|trans }}</h1>
+    <p class="door__lead">{{ 'door.unpaid.text'|trans }}</p>
+    <div class="door__actions"><a class="mk-btn mk-btn--l mk-btn--block" href="{{ path(retryRoute) }}">{{ 'door.unpaid.retry'|trans }}</a><a class="mk-btn mk-btn--l mk-btn--quiet mk-btn--block" href="{{ path('show_register', l) }}">{{ 'door.login.create'|trans }}</a></div>
+  {% endblock %}
+  {% block under %}<p class="door__under">{{ 'door.unpaid.other'|trans }} <a href="{{ path('site_pricing', l) }}">{{ 'door.unpaid.plans'|trans }}</a></p>{% endblock %}
+{% endembed %}
 {% endblock %}

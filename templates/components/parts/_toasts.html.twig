@@ -1,68 +1,31 @@
+{# Short messages at the foot of the page: those of the last request, and those sent by the scripts. #}
+{% set icons = {success: 'check', error: 'warn', warning: 'warn', info: 'info'} %}
+{% macro toast(type, icon, message) %}
+  <div class="toast toast--{{ type }}"{% if message and type in ['error', 'warning'] %} role="alert"{% endif %}
+       data-duration="{{ type in ['error', 'warning'] ? 7000 : (message ? 5000 : 3200) }}"
+       data-action="mouseenter->toasts#pause mouseleave->toasts#resume">
+    <i class="toast__icon">{% include 'components/mk/_icon.html.twig' with {name: icon} only %}</i>
+    <div class="toast__content">{{ message ? message|trans }}</div>
+    <button class="toast__close" type="button" aria-label="{{ 'common.close'|trans }}" data-action="click->toasts#close">{% include 'components/mk/_icon.html.twig' with {name: 'close'} only %}</button>
+  </div>
+{% endmacro %}
 <div class="toasts"
-     aria-live="polite"
-     aria-atomic="true"
-     data-controller="toasts">
-  {% for message in app.flashes('success') %}
-    <div class="toast toast--success"
-         role="status"
-         data-duration="4200"
-         data-action="mouseenter->toasts#pause mouseleave->toasts#resume">
-      <div class="toast__icon" aria-hidden="true">
-        <i class="fa-solid fa-circle-check"></i>
-      </div>
-      <div class="toast__content">{{ message }}</div>
-      <button class="toast__close" type="button" aria-label="Fermer" data-action="click->toasts#close">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      <div class="toast__bar" aria-hidden="true"></div>
-    </div>
-  {% endfor %}
-
-  {% for message in app.flashes('error') %}
-    <div class="toast toast--error"
-         role="alert"
-         data-duration="6000"
-         data-action="mouseenter->toasts#pause mouseleave->toasts#resume">
-      <div class="toast__icon" aria-hidden="true">
-        <i class="fa-solid fa-triangle-exclamation"></i>
-      </div>
-      <div class="toast__content">{{ message }}</div>
-      <button class="toast__close" type="button" aria-label="Fermer" data-action="click->toasts#close">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      <div class="toast__bar" aria-hidden="true"></div>
-    </div>
-  {% endfor %}
-
-  {% for message in app.flashes('warning') %}
-    <div class="toast toast--warning"
-         role="alert"
-         data-duration="6000"
-         data-action="mouseenter->toasts#pause mouseleave->toasts#resume">
-      <div class="toast__icon" aria-hidden="true">
-        <i class="fa-solid fa-triangle-exclamation"></i>
-      </div>
-      <div class="toast__content">{{ message }}</div>
-      <button class="toast__close" type="button" aria-label="Fermer" data-action="click->toasts#close">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      <div class="toast__bar" aria-hidden="true"></div>
-    </div>
-  {% endfor %}
-
-  {% for message in app.flashes('info') %}
-    <div class="toast toast--info"
-         role="status"
-         data-duration="5200"
-         data-action="mouseenter->toasts#pause mouseleave->toasts#resume">
-      <div class="toast__icon" aria-hidden="true">
-        <i class="fa-solid fa-circle-info"></i>
-      </div>
-      <div class="toast__content">{{ message }}</div>
-      <button class="toast__close" type="button" aria-label="Fermer" data-action="click->toasts#close">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      <div class="toast__bar" aria-hidden="true"></div>
-    </div>
-  {% endfor %}
+     data-controller="toasts"
+     data-action="mykeynest:toast@window->toasts#show"
+     {% if app.user %}
+       data-vault-config
+       data-reveal-token="{{ csrf_token('credential_reveal') }}"
+       data-messages="{{ {
+         copied_password: 'vault.copied_password'|trans,
+         copied_username: 'vault.copied_username'|trans,
+         copied_note: 'vault.copied_note'|trans,
+         copy_failed: 'vault.copy_failed'|trans,
+         reveal_failed: 'vault.reveal_failed'|trans,
+         session_expired: 'vault.session_expired'|trans
+       }|json_encode|e('html_attr') }}"
+     {% endif %}>
+  <div class="toasts__live" role="status" aria-live="polite" data-toasts-target="list">
+    {% for type, icon in icons %}{% for message in app.flashes(type) %}{{ _self.toast(type, icon, message) }}{% endfor %}{% endfor %}
+  </div>
+  {% for type, icon in icons %}<template data-toasts-target="template" data-type="{{ type }}">{{ _self.toast(type, icon, null) }}</template>{% endfor %}
 </div>

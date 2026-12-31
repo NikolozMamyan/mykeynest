@@ -1,0 +1,12 @@
+{# What a group can do with its passwords. Params: field (the "canRevealPassword" form field) #}
+<fieldset class="mk-choices">
+  <legend class="mk-legend">{{ 'team.access.legend'|trans }}</legend>
+  {% for value, choice in ['connect', 'reveal'] %}
+    <label class="mk-choice">
+      <input type="radio" name="{{ field.vars.full_name }}" value="{{ value }}" data-reveal {{ field.vars.checked == (value == 1) ? 'checked' }}>
+      <strong>{{ ('team.access.' ~ choice)|trans }}</strong>
+      <small>{{ ('team.access.' ~ choice ~ '_help')|trans }}</small>
+    </label>
+  {% endfor %}
+</fieldset>
+{% do field.setRendered %}

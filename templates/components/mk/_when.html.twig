@@ -1,0 +1,3 @@
+{# A past date people can read at a glance. Params: at #}
+{%- set days = date('today').diff(date(at|date('Y-m-d'))).days -%}
+{%- if days == 0 %}{{ 'common.today'|trans }}{% elseif days == 1 %}{{ 'common.yesterday'|trans }}{% elseif days < 7 %}{{ 'common.days_ago'|trans({'%count%': days}) }}{% else %}{{ at|date('common.date'|trans) }}{% endif -%}

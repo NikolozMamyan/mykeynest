@@ -23,8 +23,11 @@ final class SharedAccessValidityController extends AbstractController
             }
             try {
                 $validity->apply($share, $validity->parseExpiry((string) $request->request->get('expires_at', '')));
+                if ($request->request->has('can_reveal_password')) {
+                    $share->setCanRevealPassword($request->request->getBoolean('can_reveal_password'));
+                }
                 $em->flush();
-                $this->addFlash('success', 'share_validity.saved');
+                $this->addFlash('success', 'share.edit.saved');
 
                 return $this->redirectToRoute('shared_access_validity', ['id' => $share->getId()]);
             } catch (\DomainException $exception) {
@@ -32,7 +35,8 @@ final class SharedAccessValidityController extends AbstractController
             }
         }
 
-        return $this->render('shared_access/validity.html.twig', ['share' => $share, 'error' => $error]);
+        return $this->render('shared_access/validity.html.twig', ['share' => $share, 'error' => $error])
+            ->setStatusCode($error === null ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
     #[Route('/guest/shared-access/{id}/extension', name: 'guest_share_extension', methods: ['GET', 'POST'])]

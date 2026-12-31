@@ -2,6 +2,7 @@
 
 namespace App\Controller\Front\Resources;
 
+use App\Entity\Article;
 use App\Repository\ArticleRepository;
 use App\Service\BlogMedia;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -39,26 +40,11 @@ public function index(
     $canonicalBase = $locale === 'fr' ? $urlFr : $urlEn;
     $canonical = $page > 1 ? ($canonicalBase . '?page=' . $page) : $canonicalBase;
 
-    // SEO texte index
-    $seoTitle = $locale === 'fr'
-        ? 'Blog cybersécurité & mots de passe | MyKeyNest'
-        : 'Password security & cybersecurity blog | MyKeyNest';
-    if ($page > 1) {
-        $seoTitle .= ' — Page '.$page;
-    }
-
-    $metaDesc = $locale === 'fr'
-        ? 'Conseils pratiques pour sécuriser vos mots de passe : 2FA, gestionnaire de mots de passe, phishing, bonnes pratiques et guides.'
-        : 'Practical advice to secure your passwords: 2FA, password managers, phishing protection, best practices and guides.';
-
     return $this->render('blog/index.html.twig', [
         'vm' => [
-            'seoTitle' => $seoTitle,
-            'metaDesc' => $metaDesc,
             'url_fr' => $page > 1 ? ($urlFr . '?page=' . $page) : $urlFr,
             'url_en' => $page > 1 ? ($urlEn . '?page=' . $page) : $urlEn,
             'canonical' => $canonical,
-            'ogLocale' => $locale === 'fr' ? 'fr_FR' : 'en_US',
             'page' => $pagination['page'],
             'pages' => $pagination['pages'],
             'total' => $pagination['total'],
@@ -103,21 +89,20 @@ public function index(
             'seoTitle' => $locale === 'fr' ? $article->getSeoTitleFr() : $article->getSeoTitleEn(),
             'metaDesc' => $locale === 'fr' ? $article->getMetaDescFr() : $article->getMetaDescEn(),
             'h1' => $locale === 'fr' ? $article->getH1Fr() : $article->getH1En(),
-            'content' => $content,
+            'article' => $media->article($content),
             'readingMinutes' => $this->calculateReadingMinutes($content),
             'coverImage' => $article->getCoverImage(),
             'cover' => $article->getCoverImage() ? $media->image('/uploads/blog/'.$article->getCoverImage()) : null,
             'coverAlt' => $article->getCoverAlt($locale),
             'publishedAt' => $article->getPublishedAt(),
             'updatedAt' => $article->getUpdatedAt(),
-
-            // OG locale mapping
-            'ogLocale' => $locale === 'fr' ? 'fr_FR' : 'en_US',
         ];
 
+        $others = array_filter($repo->findPaginated(1, 3)['items'], static fn (Article $other): bool => $other !== $article);
+
         return $this->render('blog/article_show.html.twig', [
-            'article' => $article,
             'vm' => $vm,
+            'others' => array_slice($others, 0, 2),
         ]);
     }
 

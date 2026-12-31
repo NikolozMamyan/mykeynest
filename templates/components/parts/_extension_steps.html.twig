@@ -1,0 +1,22 @@
+{# Install, link, open a site: three small scenes that play. Styles: components/extension-steps.css
+   Params: link (what to do to link it, when the page has no button for that) #}
+{% trans_default_domain 'messages' %}
+<ol class="extension-steps">
+  {% for step in ['install', 'link', 'fill'] %}
+    <li class="mk-panel">
+      <svg class="extension-step__scene is-{{ step }}" viewBox="0 0 132 84" aria-hidden="true" focusable="false">
+        <rect class="e-window" x="6" y="8" width="120" height="70" rx="11"/><path class="e-bar" d="M6 27V19A11 11 0 0 1 17 8h98a11 11 0 0 1 11 11v8z"/>
+        {% if step == 'install' %}
+          <circle class="e-socket" cx="110" cy="17.5" r="6"/>
+          <path class="e-piece" d="M54 45h6.5c-1.6-6 9.5-6 8 0H75v6.500c6-1.6 6 9.5 0 8V66H54z"/>
+        {% elseif step == 'link' %}
+          <path class="e-cell" d="M40 38l12 7v14l-12 7-12-7V45z"/><path class="e-cell is-right" d="M92 38l12 7v14l-12 7-12-7V45z"/><path class="e-link" pathLength="1" d="M52 52h28"/>
+        {% else %}
+          <rect class="e-field" x="26" y="37" width="80" height="12" rx="4"/><rect class="e-field" x="26" y="56" width="80" height="12" rx="4"/>
+          <path class="e-typed" pathLength="1" d="M33 43h40"/><path class="e-typed is-late" pathLength="1" d="M33 62h28"/>
+        {% endif %}
+      </svg>
+      <div><strong>{{ ('extension.page.steps.' ~ step ~ '.title')|trans }}</strong><p>{{ step == 'link' and link is defined ? link : ('extension.page.steps.' ~ step ~ '.text')|trans }}</p></div>
+    </li>
+  {% endfor %}
+</ol>

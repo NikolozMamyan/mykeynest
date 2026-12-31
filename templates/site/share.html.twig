@@ -1,0 +1,111 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'share.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'share.meta.description'|trans }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/segments.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/share.css') }}">
+{% endblock %}
+
+{% block body %}
+{% set moon = '<path d="M14.6 4.3a8 8 0 1 0 5.1 10.9A6.7 6.7 0 0 1 14.6 4.3z"/>' %}
+{% set people = {lea: 'Léa', karim: 'Karim', ines: 'Inès'} %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% import _self as draw %}
+<main id="main-content">
+  <section class="wrap band opener" aria-labelledby="page-title">
+    <header class="site-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.share.title'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'share.title'|trans }}</h1>
+      <p class="site-lead">{{ 'share.lead'|trans }}</p>
+    </header>
+
+    <div class="desk" data-controller="desk" data-desk-locale-value="{{ app.request.locale }}">
+      <form class="desk__yours" aria-label="{{ 'share.desk.you'|trans }}">
+        <p class="desk__item"><i class="hex moon"><svg viewBox="0 0 24 24" aria-hidden="true">{{ moon|raw }}</svg></i><span><b>Maison Lune</b>V7!kq-Rm2x#Wd</span></p>
+        <fieldset>
+          <legend>{{ 'share.desk.who'|trans }}</legend>
+          <div class="desk__people">
+            {% for who, name in people %}
+              <label><input type="radio" name="who" value="{{ who }}" data-name="{{ name }}"{{ loop.first ? ' checked' }} data-desk-target="who" data-action="desk#change"><i class="hex">{% include 'components/site/_face.html.twig' with {who: who} only %}</i>{{ name }}</label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{{ 'share.desk.can'|trans }}</legend>
+          <label class="mk-choice"><input type="radio" name="can" value="connect" checked data-desk-target="can" data-action="desk#change"><strong>{{ 'share.desk.connect'|trans }}</strong><small>{{ 'share.desk.connect_help'|trans }}</small></label>
+          <label class="mk-choice"><input type="radio" name="can" value="reveal" data-desk-target="can" data-action="desk#change"><strong>{{ 'share.desk.reveal'|trans }}</strong><small>{{ 'share.desk.reveal_help'|trans }}</small></label>
+        </fieldset>
+        <fieldset>
+          <legend>{{ 'share.desk.for'|trans }}</legend>
+          <div class="segments">
+            {% for key, days in {day: 1, week: 7, month: 30, none: 0} %}<label><input type="radio" name="for" value="{{ days }}"{{ key == 'week' ? ' checked' }} data-desk-target="for" data-action="desk#change"><span>{{ ('share.desk.' ~ key)|trans }}</span></label>{% endfor %}
+          </div>
+        </fieldset>
+        <button type="button" class="desk__take" data-action="desk#take"><span>{{ draw.icon('cut') }}{{ 'share.desk.take'|trans }}</span><span>{{ draw.icon('refresh') }}{{ 'share.desk.again'|trans }}</span></button>
+      </form>
+
+      <div class="desk__way" aria-hidden="true"><i></i><span class="hex moon"><svg viewBox="0 0 24 24">{{ moon|raw }}</svg></span></div>
+
+      <div class="desk__theirs mk-forest" aria-live="polite">
+        <p class="desk__owner"><i class="hex" data-desk-target="face">{% include 'components/site/_face.html.twig' with {who: 'lea'} only %}</i><b data-desk-target="their" data-text="{{ 'share.desk.their'|trans }}">{{ 'share.desk.their'|trans({'%name%': 'Léa'}) }}</b><span>{{ 'share.desk.received'|trans }}</span></p>
+        <div class="desk__card">
+          <p class="desk__item"><i class="hex moon"><svg viewBox="0 0 24 24" aria-hidden="true">{{ moon|raw }}</svg></i><span><b>Maison Lune</b>{{ 'share.desk.from'|trans }}</span></p>
+          <p class="desk__secret"><code data-desk-target="secret" data-secret="V7!kq-Rm2x#Wd">•••••••••••••</code>
+            <span data-desk-target="hidden">{{ draw.icon('eyeoff') }}{{ 'share.desk.hidden'|trans }}</span>
+            <button type="button" data-desk-target="reveal" data-action="desk#reveal" data-show="{{ 'share.desk.show'|trans }}" data-hide="{{ 'share.desk.hide'|trans }}" hidden>{{ draw.icon('eye') }}<span>{{ 'share.desk.show'|trans }}</span></button></p>
+          <p class="desk__end">{{ draw.icon('clock') }}<span data-desk-target="end" data-until="{{ 'share.desk.until'|trans }}" data-none="{{ 'share.desk.no_end'|trans }}">{{ 'share.desk.no_end'|trans }}</span></p>
+          <button type="button" class="mk-btn mk-btn--l mk-btn--mint desk__signin" data-desk-target="signin" data-action="desk#signin"><span>{{ 'share.desk.signin'|trans }}</span><b>{{ draw.icon('check') }}{{ 'share.desk.signed'|trans }}</b></button>
+        </div>
+        <div class="desk__over"><i class="hex hex--empty"></i><b>{{ 'share.desk.ended'|trans }}</b><p data-desk-target="over" data-text="{{ 'share.desk.ended_text'|trans }}"></p></div>
+      </div>
+      <template data-desk-target="faces">{% for who, name in people %}<i data-who="{{ who }}">{% include 'components/site/_face.html.twig' with {who: who} only %}</i>{% endfor %}</template>
+    </div>
+  </section>
+
+  <section class="leak night band" aria-labelledby="leak-title" data-controller="switch">
+    <div class="wrap">
+      <header class="site-head">
+        <h2 class="site-h2" id="leak-title">{{ 'share.leak.title'|trans }}</h2>
+        <p class="site-lead">{{ 'share.leak.lead'|trans }}</p>
+        <div class="site-actions"><button type="button" class="mk-btn mk-btn--l mk-btn--mint leak__leave" aria-pressed="false" data-switch-target="button" data-action="switch#toggle"><span>{{ 'share.leak.leave'|trans }}</span><span>{{ 'share.leak.back'|trans }}</span></button></div>
+      </header>
+      <div class="leak__sides">
+        <div class="leak__side">
+          <h3>{{ 'share.leak.sent'|trans }}</h3>
+          <div class="leak__scene">
+            <i class="hex leak__karim">{% include 'components/site/_face.html.twig' with {who: 'karim'} only %}</i>
+            <ul>
+              {% for i in 1..4 %}<li style="--i:{{ i }}"><b>lune2019</b><span>{{ ('share.leak.place.' ~ i)|trans }}</span><em>{{ 'share.leak.still'|trans }}</em></li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+        <div class="leak__side leak__side--good">
+          <h3>{{ 'share.leak.lent'|trans }}</h3>
+          <div class="leak__scene">
+            <i class="hex leak__karim">{% include 'components/site/_face.html.twig' with {who: 'karim'} only %}</i>
+            <svg class="leak__thread" viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60C60 0 140 120 200 60"/></svg>
+            <i class="hex moon"><svg viewBox="0 0 24 24" aria-hidden="true">{{ moon|raw }}</svg></i>
+            <p><span>{{ 'share.leak.on'|trans }}</span><span>{{ 'share.leak.off'|trans }}</span></p>
+          </div>
+        </div>
+      </div>
+      <p class="site-small leak__note">{{ 'share.leak.note'|trans }}</p>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="facts-title">
+    <header class="site-head"><h2 class="site-h2" id="facts-title">{{ 'share.facts.title'|trans }}</h2></header>
+    <ul class="facts facts--row">
+      {% for icon in ['mail', 'clock', 'bell'] %}<li><i class="mk-chip">{{ draw.icon(icon) }}</i><strong>{{ ('share.facts.' ~ loop.index ~ '.t')|trans }}</strong><p>{{ ('share.facts.' ~ loop.index ~ '.d')|trans }}</p></li>{% endfor %}
+    </ul>
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'share.faq', count: 5, parameters: {'%count%': subscription_plan('free').limits.shares}} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['extension', 'teams', 'agencies']} only %}
+  {% include 'components/site/_final.html.twig' with {title: 'share.final.title'|trans, text: 'share.final.text'|trans} only %}
+</main>
+{% endblock %}

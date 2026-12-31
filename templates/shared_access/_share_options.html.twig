@@ -1,0 +1,35 @@
+{# What the other person can do, and for how long. Params: idPrefix, canReveal (false), expiresAt (null), withAccess (true) #}
+{% if withAccess|default(true) %}
+  <fieldset class="mk-choices">
+    <legend class="mk-legend">{{ 'share.access.legend'|trans }}</legend>
+    <label class="mk-choice">
+      <input type="radio" name="can_reveal_password" value="0" {{ canReveal|default(false) ? '' : 'checked' }}>
+      <strong>{{ 'share.access.connect'|trans }}</strong>
+      <small>{{ 'share.access.connect_help'|trans }}</small>
+    </label>
+    <label class="mk-choice">
+      <input type="radio" name="can_reveal_password" value="1" {{ canReveal|default(false) ? 'checked' : '' }}>
+      <strong>{{ 'share.access.reveal'|trans }}</strong>
+      <small>{{ 'share.access.reveal_help'|trans }}</small>
+    </label>
+  </fieldset>
+{% endif %}
+
+{% set expiresAt = expiresAt|default(null) %}
+<fieldset class="share-duration" data-controller="duration" data-action="change->duration#update">
+  <legend class="mk-legend">{{ 'share.duration.legend'|trans }}</legend>
+  <div class="share-duration__choices">
+    {% for hours, label in {'': 'none', '24': 'day', '168': 'week', '720': 'month', 'custom': 'custom'} %}
+      <label class="share-duration__choice">
+        <input type="radio" name="duration" value="{{ hours }}" data-duration-target="choice" {{ (expiresAt ? hours == 'custom' : loop.first) ? 'checked' }}>
+        <span>{{ ('share.duration.' ~ label)|trans }}</span>
+      </label>
+    {% endfor %}
+  </div>
+  <div class="mk-field" data-duration-target="custom" {{ expiresAt ? '' : 'hidden' }}>
+    <label for="{{ idPrefix }}-date">{{ 'share.duration.date'|trans }}</label>
+    <input class="mk-input" type="datetime-local" id="{{ idPrefix }}-date" data-duration-target="date" value="{{ expiresAt ? expiresAt|date('Y-m-d\\TH:i', 'Europe/Paris') : '' }}">
+  </div>
+  <p class="mk-help" data-duration-target="unlimited" {{ expiresAt ? 'hidden' : '' }}>{{ 'share.duration.none_help'|trans }}</p>
+  <input type="hidden" name="expires_at" value="{{ expiresAt ? expiresAt|date('Y-m-d\\TH:i', 'Europe/Paris') : '' }}" data-duration-target="value">
+</fieldset>

@@ -1,0 +1,21 @@
+{# The end of a page: one thing to do. Params: printed (logos the page has already drawn), title, text, action ({label, href}) #}
+{% trans_default_domain 'site' %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{# Where the cells of the nest are, around the words #}
+{% set places = [[-546, -120], [-478, 0], [-546, 120], [-410, -120], [-410, 120], [-614, 0], [546, -120], [478, 0], [546, 120], [410, -120], [410, 120], [614, 0]] %}
+{# …and above them on narrow screens #}
+{% set near = [[-114, -49], [-57, -49], [0, -49], [57, -49], [114, -49], [-142, 0], [-85, 0], [-28, 0], [28, 0], [85, 0], [142, 0], [0, 49]] %}
+{% set names = ['shopify', 'gmail', 'slack', 'canva', 'stripe', 'wordpress', 'instagram', 'figma', 'drive', 'linkedin', 'notion', 'mailchimp'] %}
+ {%- set missing = names|filter(name => name not in printed|default([])) %}
+{% if missing %}{% include 'components/site/_brands.html.twig' with {names: missing} only %}{% endif %}
+<section class="final night" data-seen aria-labelledby="final-title">
+  <div class="final__cells" aria-hidden="true">
+    {% for place in places %}<i class="hex" data-brand="{{ names[loop.index0] }}" style="--a:{{ place[0] }};--b:{{ place[1] }};--k:{{ near[loop.index0][0] }};--m:{{ near[loop.index0][1] }};--i:{{ loop.index0 }}"><svg><use href="#b-{{ names[loop.index0] }}"/></svg></i>{% endfor %}
+  </div>
+  <div class="wrap">
+    <h2 class="site-h2" id="final-title">{{ title|default('final.title'|trans) }}</h2>
+    <p class="site-lead">{{ text|default('final.text'|trans) }}</p>
+    <div class="site-actions"><a class="mk-btn mk-btn--l mk-btn--mint" href="{{ (action.href)|default(path('show_register', l)) }}">{{ (action.label)|default('cta.start'|trans) }}</a></div>
+    <p class="site-small">{{ 'cta.free'|trans({'%count%': plan_free_passwords|default(subscription_plan('free').limits.credentials)}) }}</p>
+  </div>
+</section>

@@ -1,133 +1,133 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ 'subscription.page_title'|trans }}{% endblock %}
+{% block title %}{{ 'plans.title'|trans }} | MYKEYNEST{% endblock %}
 
-{% block stylesheets %}
-  {{ parent() }}
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/plans.css') }}">
   <link rel="stylesheet" href="{{ asset('styles/pages/subscription.css') }}">
 {% endblock %}
 
 {% block body %}
-{% set currentCode = currentPlan.code|default('free')|lower %}
-{% set ownsSubscription = subscription and subscription.active %}
-{% set stripeManaged = ownsSubscription and subscription.stripeSubscriptionId %}
-{% set ownedPlan = ownsSubscription ? subscription.planCode|lower : null %}
-{% set hasCompanyAccess = currentCode == 'team' and not ownsSubscription %}
+{% set code = currentPlan.code|default('free') %}
+{% set owns = subscription and subscription.active %}
+{% set ownedPlan = owns ? subscription.planCode|lower : null %}
+{% set stripe = owns and subscription.stripeSubscriptionId %}
+{% set ending = stripe and subscription.cancelAtPeriodEnd %}
+{% set byCompany = code == 'team' and not owns %}
+{% set periodEnd = subscription and subscription.currentPeriodEnd ? subscription.currentPeriodEnd|date('common.date'|trans) : null %}
+{% set freeLimit = subscription_plan('free').limits.credentials %}
+{% set full = usage.credentialLimit is not null and usage.credentials >= usage.credentialLimit %}
 
-<main class="subscription-shell">
-  <header class="subscription-heading">
-    <span class="subscription-eyebrow"><i class="fa-solid fa-sparkles"></i> {{ 'subscription.redesign.eyebrow'|trans }}</span>
-    <h1>{{ 'subscription.redesign.title'|trans }}</h1>
-    <p>{{ 'subscription.redesign.subtitle'|trans }}</p>
+{# Pro to Team keeps the same subscription; Team to Pro goes through Stripe #}
+{% set actions = {} %}
+{% if not byCompany %}
+  {% if code == 'free' %}
+    {% set actions = {
+      pro: {label: 'plans.action.to_pro'|trans, href: path('app_subscription_checkout_pro')},
+      team: {label: 'plans.action.to_team'|trans, href: path('app_subscription_checkout_team'), quiet: true}
+    } %}
+  {% elseif ownedPlan == 'pro' and stripe %}
+    {% set actions = {team: {label: 'plans.action.to_team'|trans, dialog: 'to-team'}} %}
+  {% elseif ownedPlan == 'team' and stripe %}
+    {% set actions = {pro: {label: 'plans.action.to_pro'|trans, href: path('app_subscription_portal'), quiet: true}} %}
+  {% endif %}
+{% endif %}
+
+<div class="mk-page plan" data-controller="dialogs">
+  <header class="mk-head">
+    <div>
+      <h1 class="mk-title">{{ 'plans.title'|trans }}</h1>
+      <p class="mk-lead">{{ 'plans.lead'|trans }}</p>
+    </div>
   </header>
 
-  {% if currentCode != 'free' %}
-    <section class="subscription-current {{ subscription and subscription.cancelAtPeriodEnd ? 'is-ending' : '' }}">
-      <div class="subscription-current__icon"><i class="fa-solid {{ currentCode == 'team' ? 'fa-building-shield' : 'fa-crown' }}"></i></div>
-      <div class="subscription-current__content">
-        <span class="subscription-current__label">{{ hasCompanyAccess ? 'subscription.redesign.company_access'|trans : 'subscription.redesign.current_plan'|trans }}</span>
-        <h2>MYKEYNEST {{ currentCode|upper }}</h2>
-        {% if hasCompanyAccess %}
-          <p>{{ 'subscription.redesign.company_access_help'|trans }}</p>
-        {% elseif ownsSubscription and not stripeManaged %}
-          <p><i class="fa-solid fa-user-shield"></i> {{ 'subscription.manage.admin_managed'|trans }}</p>
-        {% elseif subscription.cancelAtPeriodEnd %}
-          <p class="subscription-ending-message"><i class="fa-solid fa-calendar-xmark"></i> {{ 'subscription.manage.ends_on'|trans({'%date%': subscription.currentPeriodEnd ? subscription.currentPeriodEnd|date('d/m/Y') : '—'}) }}</p>
-        {% else %}
-          <p><i class="fa-regular fa-calendar-check"></i> {{ 'subscription.manage.renews_on'|trans({'%date%': subscription and subscription.currentPeriodEnd ? subscription.currentPeriodEnd|date('d/m/Y') : '—'}) }}</p>
+  <section class="mk-forest plan-now" aria-labelledby="plan-now-title">
+    <div class="plan-now__text">
+      <h2 id="plan-now-title">{{ ('plans.now.' ~ (byCompany ? 'company' : code) ~ '_title')|trans }}</h2>
+      {% if code == 'free' %}
+        <ul class="plan-now__use">
+          <li>{{ (usage.credentialLimit is null ? 'plans.now.passwords_open' : 'plans.now.passwords')|trans({'%count%': usage.credentials, '%limit%': usage.credentialLimit}) }}</li>
+          <li>{{ (usage.shareLimit is null ? 'plans.now.shares_open' : 'plans.now.shares')|trans({'%count%': usage.shares, '%limit%': usage.shareLimit}) }}</li>
+        </ul>
+        {% if full %}<p>{{ 'plans.now.full'|trans }}</p>{% endif %}
+      {% elseif byCompany %}
+        <p>{{ 'plans.now.company_text'|trans }}</p>
+      {% elseif not stripe %}
+        <p>{{ 'plans.now.manual_text'|trans({'%email%': '<a href="mailto:contact@key-nest.com">contact@key-nest.com</a>'})|raw }}</p>
+      {% elseif ending %}
+        <p>{{ periodEnd ? 'plans.now.ends'|trans({'%date%': periodEnd}) : 'plans.now.ends_unknown'|trans }}</p>
+      {% else %}
+        <p>
+          {%- if ownedPlan == 'team' %}{{ 'plans.now.licences'|trans({'%count%': subscription.quantity}) }} {% endif -%}
+          {{ periodEnd ? 'plans.now.renews'|trans({'%date%': periodEnd}) : 'plans.now.renews_unknown'|trans }}
+        </p>
+      {% endif %}
+    </div>
+
+    {% if stripe %}
+      <div class="mk-actions plan-now__actions">
+        {% if ending %}
+          <form method="post" action="{{ path('app_subscription_resume') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('subscription_resume') }}">
+            <button class="mk-btn mk-btn--light" type="submit">{{ 'plans.action.keep'|trans }}</button>
+          </form>
+        {% endif %}
+        <a class="mk-btn {{ ending ? 'mk-btn--light-line' : 'mk-btn--light' }}" href="{{ path('app_subscription_portal') }}">{{ 'plans.action.portal'|trans }}</a>
+        {% if not ending %}
+          <form method="post" action="{{ path('app_subscription_cancel_period_end') }}"
+                data-confirm="{{ 'plans.action.stop_title'|trans({'%plan%': ('plans.name.' ~ ownedPlan)|trans}) }}"
+                data-confirm-text="{{ ('plans.action.stop_' ~ ownedPlan)|trans({'%date%': periodEnd ?? 'plans.action.period_end'|trans, '%limit%': freeLimit}) }}"
+                data-confirm-action="{{ 'plans.action.stop'|trans }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('subscription_cancel_period_end') }}">
+            <button class="mk-btn mk-btn--light-line" type="submit">{{ 'plans.action.stop'|trans }}</button>
+          </form>
         {% endif %}
       </div>
+    {% elseif code == 'free' and usage.credentialLimit is not null and usage.credentialLimit <= 42 %}
+      <div class="nest plan-now__nest" aria-hidden="true">
+        <ul>
+          {%- for i in 1..max(usage.credentialLimit, 1) -%}
+            <li><span class="nest__cell {{ i <= usage.credentials ? 'plan-now__used' : 'nest__cell--empty' }}"></span></li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {% endif %}
+  </section>
 
-      {% if stripeManaged %}
-        <div class="subscription-current__actions">
-          <a href="{{ path('app_subscription_portal') }}" class="subscription-action secondary"><i class="fa-solid fa-receipt"></i> {{ 'subscription.manage.billing_portal'|trans }}</a>
-          {% if subscription.cancelAtPeriodEnd %}
-            <form method="post" action="{{ path('app_subscription_resume') }}">
-              <input type="hidden" name="_token" value="{{ csrf_token('subscription_resume') }}">
-              <button class="subscription-action primary" type="submit"><i class="fa-solid fa-rotate-left"></i> {{ 'subscription.manage.resume'|trans }}</button>
-            </form>
-          {% endif %}
+  {% include 'components/mk/_plans.html.twig' with {actions: actions, current: code, title: 'plans.compare.title'|trans, text: 'plans.compare.text'|trans} only %}
+
+  {% if not byCompany %}
+    <section class="plan-facts" aria-label="{{ 'plans.title'|trans }}">
+      {% for fact in ['stop', 'keep', 'pay'] %}
+        <div>
+          <h3>{{ ('plans.facts.' ~ fact ~ '_title')|trans }}</h3>
+          <p>{{ ('plans.facts.' ~ fact ~ '_text' ~ (fact == 'keep' and freeLimit is null ? '_open'))|trans({'%limit%': freeLimit}) }}</p>
         </div>
-      {% elseif ownsSubscription %}
-        <div class="subscription-current__actions">
-          <span class="subscription-action is-static"><i class="fa-solid fa-user-shield"></i> {{ 'subscription.manage.admin_managed'|trans }}</span>
-        </div>
-      {% endif %}
+      {% endfor %}
     </section>
   {% endif %}
 
-  <section class="subscription-offers" aria-labelledby="subscriptionOffersTitle">
-    <div class="subscription-offers__heading">
-      <div><span>{{ 'subscription.redesign.offers_eyebrow'|trans }}</span><h2 id="subscriptionOffersTitle">{{ 'subscription.redesign.offers_title'|trans }}</h2></div>
-      <p><i class="fa-solid fa-calendar-days"></i> {{ 'subscription.redesign.monthly_billing'|trans }}</p>
-    </div>
-
-    <div class="subscription-plan-grid">
-      <article class="subscription-plan-card is-pro {{ ownedPlan == 'pro' ? 'is-current' : '' }}">
-        <div class="subscription-plan-card__top">
-          <span class="subscription-plan-kicker">{{ 'landing.pricing.showcase.pro.eyebrow'|trans }}</span>
-          {% if ownedPlan == 'pro' %}<span class="subscription-plan-state">{{ 'subscription.redesign.active_badge'|trans }}</span>{% endif %}
-          <h3>PRO</h3>
-          <p>{{ 'landing.pricing.showcase.pro.target'|trans }}</p>
-          <div class="subscription-plan-price"><strong>6,99€</strong><span>{{ 'landing.pricing.showcase.per_user_month'|trans }}</span></div>
-          {% if ownedPlan == 'pro' %}
-            <button class="subscription-plan-cta is-disabled" type="button" disabled>{{ 'subscription.redesign.current_offer'|trans }}</button>
-          {% elseif ownedPlan == 'team' and stripeManaged %}
-            <a class="subscription-plan-cta is-secondary" href="{{ path('app_subscription_portal') }}">{{ 'subscription.manage.change_to_pro'|trans }}</a>
-            <small class="subscription-plan-note">{{ 'subscription.manage.downgrade_note'|trans }}</small>
-          {% elseif ownedPlan == 'team' %}
-            <button class="subscription-plan-cta is-disabled" type="button" disabled>{{ 'subscription.manage.admin_managed'|trans }}</button>
-          {% elseif currentCode == 'team' %}
-            <button class="subscription-plan-cta is-disabled" type="button" disabled>{{ 'subscription.redesign.included_in_team'|trans }}</button>
-          {% else %}
-            <a class="subscription-plan-cta" href="{{ path('app_subscription_checkout_pro') }}">{{ 'subscription.plans.pro.cta_upgrade'|trans }}</a>
-          {% endif %}
+  {% if ownedPlan == 'pro' and stripe %}
+    <dialog class="mk-dialog" id="to-team" aria-labelledby="to-team-title" data-action="click->dialogs#backdrop">
+      <form class="mk-dialog__body" method="post" action="{{ path('app_subscription_upgrade_team') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('subscription_upgrade_team') }}">
+        <div class="mk-dialog__head">
+          <h2 id="to-team-title">{{ 'plans.upgrade.title'|trans }}</h2>
+          <button type="button" class="mk-btn mk-btn--plain mk-btn--icon" data-action="dialogs#close" aria-label="{{ 'common.close'|trans }}"><i class="fas fa-xmark" aria-hidden="true"></i></button>
         </div>
-        <div class="subscription-plan-included"><i class="fa-regular fa-user"></i> {{ 'landing.pricing.showcase.pro.included'|trans }}</div>
-        <ul>
-          <li><i class="fa-solid fa-check"></i><span>{{ 'subscription.plans.limits.credentials_unlimited'|trans }}</span></li>
-          <li><i class="fa-solid fa-check"></i><span>{{ 'subscription.plans.limits.shares_unlimited'|trans }}</span></li>
-          <li><i class="fa-solid fa-check"></i><span>{{ 'subscription.plans.features.all_tools'|trans }}</span></li>
-          <li><i class="fa-solid fa-check"></i><span>{{ 'landing.pricing.showcase.pro.support'|trans }}</span></li>
-        </ul>
-      </article>
-
-      <article class="subscription-plan-card is-team {{ currentCode == 'team' ? 'is-current' : '' }}">
-        <div class="subscription-plan-card__top">
-          <span class="subscription-plan-kicker">{{ 'landing.pricing.showcase.team.eyebrow'|trans }}</span>
-          {% if currentCode == 'team' %}<span class="subscription-plan-state">{{ hasCompanyAccess ? 'subscription.redesign.company_badge'|trans : 'subscription.redesign.active_badge'|trans }}</span>{% endif %}
-          <h3>TEAM</h3>
-          <p>{{ 'landing.pricing.showcase.team.target'|trans }}</p>
-          <div class="subscription-plan-price"><strong>5,49€</strong><span>{{ 'landing.pricing.showcase.per_user_month'|trans }}</span></div>
-          {% if ownedPlan == 'pro' and stripeManaged %}
-            <form class="subscription-upgrade-form" method="post" action="{{ path('app_subscription_upgrade_team') }}" onsubmit="return confirm('{{ 'subscription.manage.upgrade_confirm'|trans|e('js') }}');">
-              <input type="hidden" name="_token" value="{{ csrf_token('subscription_upgrade_team') }}">
-              <label for="teamUpgradeQuantity">{{ 'subscription.manage.team_seats'|trans }}</label>
-              <div>
-                <input id="teamUpgradeQuantity" type="number" name="quantity" min="{{ teamMinimumSeats }}" max="{{ teamMaximumSeats }}" value="{{ teamMinimumSeats }}" required>
-                <button class="subscription-plan-cta" type="submit">{{ 'subscription.manage.upgrade_team'|trans }}</button>
-              </div>
-              <small><i class="fa-solid fa-bolt"></i> {{ 'subscription.manage.upgrade_proration'|trans }}</small>
-            </form>
-          {% elseif ownedPlan == 'pro' %}
-            <button class="subscription-plan-cta is-disabled" type="button" disabled>{{ 'subscription.manage.admin_managed'|trans }}</button>
-          {% elseif currentCode == 'team' %}
-            <button class="subscription-plan-cta is-disabled" type="button" disabled>{{ 'subscription.redesign.current_offer'|trans }}</button>
-          {% else %}
-            <a class="subscription-plan-cta" href="{{ path('app_subscription_checkout_team') }}">{{ 'subscription.plans.team.cta_upgrade'|trans }}</a>
-          {% endif %}
+        <p class="mk-text">{{ 'plans.upgrade.text'|trans }}</p>
+        <div class="mk-field">
+          <label for="to-team-seats">{{ 'plans.upgrade.seats'|trans }}</label>
+          <input class="mk-input" id="to-team-seats" type="number" name="quantity" inputmode="numeric" min="{{ teamMinimumSeats }}" max="{{ teamMaximumSeats }}" value="{{ teamMinimumSeats }}" required autofocus aria-describedby="to-team-help">
+          <p class="mk-help" id="to-team-help">{{ 'plans.upgrade.help'|trans({'%min%': teamMinimumSeats, '%max%': teamMaximumSeats, '%price%': 'plans.price.amount'|trans({'%amount%': plan_price('team')})}) }}</p>
         </div>
-        <div class="subscription-plan-included"><i class="fa-solid fa-users"></i> {{ 'landing.pricing.showcase.team.included'|trans }}</div>
-        <ul>
-          <li><i class="fa-solid fa-check"></i><span>{{ 'subscription.plans.limits.credentials_unlimited'|trans }}</span></li>
-          <li><i class="fa-solid fa-check"></i><span>{{ 'subscription.plans.limits.shares_unlimited'|trans }}</span></li>
-          <li><i class="fa-solid fa-check"></i><span>{{ 'subscription.plans.team.centralized_admin'|trans }}</span></li>
-          <li><i class="fa-solid fa-check"></i><span>{{ 'subscription.plans.limits.extension_installations_unlimited'|trans }}</span></li>
-        </ul>
-      </article>
-    </div>
-  </section>
-
-  <div class="subscription-security-note"><i class="fa-brands fa-stripe"></i><span>{{ 'subscription.redesign.stripe_note'|trans }}</span></div>
-</main>
+        <div class="mk-note"><i class="fas fa-credit-card" aria-hidden="true"></i><p class="mk-note__text">{{ 'plans.upgrade.now'|trans }}</p></div>
+        <div class="mk-dialog__foot">
+          <button type="button" class="mk-btn mk-btn--quiet" data-action="dialogs#close">{{ 'common.cancel'|trans }}</button>
+          <button class="mk-btn" type="submit">{{ 'plans.action.to_team'|trans }}</button>
+        </div>
+      </form>
+    </dialog>
+  {% endif %}
+</div>
 {% endblock %}

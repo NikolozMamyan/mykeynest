@@ -1,186 +1,50 @@
-{% extends 'base.blog.html.twig' %}
-
-{% block seo_title %}{{ vm.seoTitle }}{% endblock %}
-{% block seo_description %}{{ vm.metaDesc }}{% endblock %}
-
-{% block seo_hreflang %}
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+{% block title %}{{ vm.page > 1 ? 'blog.meta.page'|trans({'%page%': vm.page}) : 'blog.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'blog.meta.description'|trans }}{% endblock %}
+{% block canonical_url %}{{ vm.canonical }}{% endblock %}
+{% block alternates %}
     <link rel="alternate" hreflang="fr" href="{{ vm.url_fr }}">
     <link rel="alternate" hreflang="en" href="{{ vm.url_en }}">
-    <link rel="alternate" hreflang="x-default" href="{{ vm.url_en }}">
+    <link rel="alternate" hreflang="x-default" href="{{ vm.url_fr }}">
 {% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}"><link rel="stylesheet" href="{{ asset('styles/site/blog.css') }}">{% endblock %}
 
-{% block seo_canonical %}
-    <link rel="canonical" href="{{ vm.canonical }}">
-{% endblock %}
-
-{% block seo_open_graph %}
-    {% set featured = articles|first %}
-    <meta property="og:title" content="{{ vm.seoTitle }}">
-    <meta property="og:description" content="{{ vm.metaDesc }}">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ vm.canonical }}">
-    <meta property="og:locale" content="{{ vm.ogLocale }}">
-    <meta property="og:locale:alternate" content="fr_FR">
-    <meta property="og:locale:alternate" content="en_US">
-    {% if featured and featured.coverImage %}
-        <meta property="og:image" content="{{ absolute_url(blog_image('/uploads/blog/' ~ featured.coverImage).src) }}">
-        <meta property="og:image:alt" content="{{ featured.getCoverAlt(app.request.locale) }}">
-    {% endif %}
-{% endblock %}
-
-{% block seo_twitter %}
-    {% set featured = articles|first %}
-    <meta name="twitter:card" content="{{ featured and featured.coverImage ? 'summary_large_image' : 'summary' }}">
-    <meta name="twitter:title" content="{{ vm.seoTitle }}">
-    <meta name="twitter:description" content="{{ vm.metaDesc }}">
-    {% if featured and featured.coverImage %}
-        <meta name="twitter:image" content="{{ absolute_url(blog_image('/uploads/blog/' ~ featured.coverImage).src) }}">
-        <meta name="twitter:image:alt" content="{{ featured.getCoverAlt(app.request.locale) }}">
-    {% endif %}
-{% endblock %}
-
+{% set isEn = app.request.locale == 'en' %}
 {% block seo_jsonld %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Blog",
-  "name": {{ vm.seoTitle|json_encode(15)|raw }},
-  "description": {{ vm.metaDesc|json_encode(15)|raw }},
-  "url": {{ vm.canonical|json_encode(15)|raw }},
-  "inLanguage": {{ app.request.locale|json_encode(15)|raw }}
-}
-</script>
+<script type="application/ld+json">{{ {
+  '@context': 'https://schema.org', '@type': 'Blog', name: 'blog.title'|trans, description: 'blog.meta.description'|trans, url: vm.canonical, inLanguage: app.request.locale,
+  publisher: {'@id': absolute_url('/') ~ '#organization'},
+  blogPost: articles|map(a => {'@type': 'BlogPosting', headline: app.request.locale == 'en' ? a.h1En : a.h1Fr, datePublished: a.publishedAt|date('c'), url: url('blog_article_show', {_locale: app.request.locale, slug: app.request.locale == 'en' ? a.slugEn : a.slugFr})})
+}|json_encode(15)|raw }}</script>
 {% endblock %}
-
-{% block main_class %}blog-main--index{% endblock %}
 
 {% block body %}
-<div class="blog-home">
-    <header class="blog-header">
-        <div class="blog-header__content">
-            <span class="blog-kicker"><i class="fa-regular fa-newspaper" aria-hidden="true"></i> Blog MYKEYNEST</span>
-            <h1 class="blog-page-title">
-                {% if app.request.locale == 'fr' %}
-                    Cybersécurité et mots de passe : des conseils concrets pour vos équipes
-                {% else %}
-                    Cybersecurity and passwords: practical guidance for your team
-                {% endif %}
-            </h1>
-
-            <p class="blog-subtitle">
-                {% if app.request.locale == 'fr' %}
-                    Mots de passe, partage d’accès et cybersécurité : des guides clairs, conçus pour les PME et leurs équipes.
-                {% else %}
-                    Passwords, access sharing and cybersecurity: clear guides designed for SMBs and their teams.
-                {% endif %}
-            </p>
-
-            <div class="blog-header__meta" aria-label="{{ app.request.locale == 'fr' ? 'Informations sur le blog' : 'Blog information' }}">
-                <span><i class="fa-solid fa-book-open" aria-hidden="true"></i> {{ vm.total }} {{ app.request.locale == 'fr' ? 'guides pratiques' : 'practical guides' }}</span>
-                <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ app.request.locale == 'fr' ? 'Accès et sécurité' : 'Access and security' }}</span>
-            </div>
-        </div>
-
-        <div class="blog-header__visual" aria-hidden="true">
-            <span class="blog-header__orbit blog-header__orbit--one"></span>
-            <span class="blog-header__orbit blog-header__orbit--two"></span>
-            <span class="blog-header__logo">
-                <img src="{{ asset('images/mykeynest-dot-mark.svg') }}" alt="">
-            </span>
-        </div>
+<main id="main-content">
+  <section class="wrap band opener posts" aria-labelledby="page-title">
+    <header class="site-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'blog.crumb'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'blog.title'|trans }}</h1>
+      <p class="site-lead">{{ 'blog.lead'|trans }}</p>
     </header>
 
-    <section class="blog-grid" aria-label="{{ app.request.locale == 'fr' ? 'Articles du blog' : 'Blog posts' }}">
-        {% for a in articles %}
-            {% set url = path('blog_article_show', {
-                _locale: app.request.locale,
-                slug: (app.request.locale == 'fr' ? a.slugFr : a.slugEn)
-            }) %}
-            {% set title = app.request.locale == 'fr' ? a.h1Fr : a.h1En %}
-            {% set desc = app.request.locale == 'fr' ? a.metaDescFr : a.metaDescEn %}
-            {% set cover = a.coverImage ? blog_image('/uploads/blog/' ~ a.coverImage, 960) : null %}
-
-            <article class="post-card {{ loop.first ? 'post-card--featured' : '' }}">
-                <a class="post-card__link" href="{{ url }}" aria-label="{{ title }}">
-                    <div class="post-image">
-                        <img
-                          src="{{ cover ? cover.src : asset('images/seo/gestoinnaire-mots-passes.webp') }}"
-                          alt="{{ a.getCoverAlt(app.request.locale) ?? 'Blog MYKEYNEST' }}"
-                          {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
-                          decoding="async"
-                          {% if cover and cover.width %}width="{{ cover.width }}" height="{{ cover.height }}"{% else %}width="1376" height="768"{% endif %}
-                        >
-                        <span class="post-category">{{ app.request.locale == 'fr' ? 'Guide pratique' : 'Practical guide' }}</span>
-                    </div>
-
-                    <div class="post-card__body">
-                        <div class="post-meta">
-                            <time datetime="{{ a.publishedAt|date('Y-m-d') }}">
-                                {% if app.request.locale == 'fr' %}
-                                    {{ a.publishedAt|date('d/m/Y') }}
-                                {% else %}
-                                    {{ a.publishedAt|date('M d, Y') }}
-                                {% endif %}
-                            </time>
-                            <span class="dot"></span>
-                            <span>{{ app.request.locale == 'fr' ? 'Lecture ' ~ vm.readingMinutes[a.id] ~ ' min' : vm.readingMinutes[a.id] ~ ' min read' }}</span>
-                        </div>
-
-                        <h2 class="post-title">{{ title }}</h2>
-                        <p class="post-excerpt">{{ desc }}</p>
-
-                        <span class="post-action">
-                            {{ app.request.locale == 'fr' ? 'Lire l’article' : 'Read article' }}
-                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                        </span>
-                    </div>
-                </a>
-            </article>
-        {% else %}
-            <div class="blog-empty">
-                <i class="fa-regular fa-newspaper" aria-hidden="true"></i>
-                <p>{{ app.request.locale == 'fr' ? 'Aucun article pour le moment.' : 'No posts yet.' }}</p>
-            </div>
-        {% endfor %}
-    </section>
+    {% for article in articles %}
+      {% if loop.first %}{% include 'blog/_card.html.twig' with {article: article, minutes: vm.readingMinutes[article.id], large: true} only %}<div class="posts__comb">{% else %}{% include 'blog/_card.html.twig' with {article: article, minutes: vm.readingMinutes[article.id]} only %}{% endif %}
+      {% if loop.last %}</div>{% endif %}
+    {% else %}
+      <p class="site-lead posts__none">{{ 'blog.none'|trans }}</p>
+    {% endfor %}
 
     {% if vm.pages > 1 %}
-        <nav class="pagination" aria-label="Pagination">
-            {% set prevPage = vm.page - 1 %}
-            {% set nextPage = vm.page + 1 %}
-
-            <a class="pager {{ vm.page <= 1 ? 'disabled' : '' }}"
-               href="{{ path('blog_index', { _locale: app.request.locale }) }}{% if prevPage > 1 %}?page={{ prevPage }}{% endif %}">
-                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                {{ app.request.locale == 'fr' ? 'Précédent' : 'Previous' }}
-            </a>
-
-            <div class="page-indicator">Page {{ vm.page }} / {{ vm.pages }}</div>
-
-            <a class="pager {{ vm.page >= vm.pages ? 'disabled' : '' }}"
-               href="{{ path('blog_index', { _locale: app.request.locale }) }}?page={{ nextPage }}">
-                {{ app.request.locale == 'fr' ? 'Suivant' : 'Next' }}
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-        </nav>
+      {% set index = path('blog_index', {_locale: app.request.locale}) %}
+      <nav class="posts__pages" aria-label="{{ 'blog.pages'|trans }}">
+        {% if vm.page > 1 %}<a class="mk-btn mk-btn--quiet" rel="prev" href="{{ index }}{{ vm.page > 2 ? '?page=' ~ (vm.page - 1) }}">{{ 'blog.newer'|trans }}</a>{% endif %}
+        <span>{{ 'blog.page'|trans({'%page%': vm.page, '%pages%': vm.pages}) }}</span>
+        {% if vm.page < vm.pages %}<a class="mk-btn mk-btn--quiet" rel="next" href="{{ index }}?page={{ vm.page + 1 }}">{{ 'blog.older'|trans }}</a>{% endif %}
+      </nav>
     {% endif %}
-</div>
-{% endblock %}
+  </section>
 
-{% block footer %}
-<section class="blog-cta-shell" aria-labelledby="blog-cta-title">
-    <div class="cta-container">
-        {% if app.request.locale == 'fr' %}
-            <span class="cta-icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
-            <h2 class="cta-title" id="blog-cta-title">Prêt à sécuriser vos mots de passe ?</h2>
-            <p class="cta-description">Créez votre coffre MYKEYNEST et passez à des mots de passe uniques et robustes.</p>
-            <a href="{{ path('show_register') }}" class="cta-button">Essayer gratuitement <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-        {% else %}
-            <span class="cta-icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
-            <h2 class="cta-title" id="blog-cta-title">Ready to secure your passwords?</h2>
-            <p class="cta-description">Create your MYKEYNEST vault and start using strong, unique passwords.</p>
-            <a href="{{ path('show_register') }}" class="cta-button">Try it free <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-        {% endif %}
-    </div>
-</section>
+  {% include 'components/site/_final.html.twig' with {title: 'blog.final'|trans} only %}
+</main>
 {% endblock %}

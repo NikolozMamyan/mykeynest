@@ -3,6 +3,8 @@
 namespace App\Controller\Front;
 
 use App\Entity\User;
+use App\Repository\SharedAccessRepository;
+use App\Service\CredentialCountProvider;
 use App\Service\StripeBillingService;
 use App\Service\StripePlanCatalog;
 use App\Service\SubscriptionPlanService;
@@ -23,6 +25,8 @@ final class SubscriptionPageController extends AbstractController
         private readonly StripePlanCatalog $stripePlans,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly CredentialCountProvider $credentialCounts,
+        private readonly SharedAccessRepository $shares,
     ) {
     }
 
@@ -31,23 +35,23 @@ final class SubscriptionPageController extends AbstractController
     #[Route('/app/contact', name: 'app_contact')]
     public function index(): Response
     {
-        return $this->render('subscription/index.html.twig', $this->getPlanPageData());
-    }
-
-    /** @return array<string, mixed> */
-    private function getPlanPageData(): array
-    {
         $user = $this->getUser();
+        if (!$user instanceof User) {
+            return $this->redirectToRoute('show_login');
+        }
 
-        return [
-            'freePlan' => $this->subscriptionPlans->getPlan(SubscriptionPlanService::PLAN_FREE),
-            'proPlan' => $this->subscriptionPlans->getPlan(SubscriptionPlanService::PLAN_PRO),
-            'teamPlan' => $this->subscriptionPlans->getPlan(SubscriptionPlanService::PLAN_TEAM),
-            'currentPlan' => $user instanceof User ? $this->subscriptionPlans->getPlanForUser($user) : null,
-            'subscription' => $user instanceof User ? $user->getUserSubscription() : null,
+        return $this->render('subscription/index.html.twig', [
+            'currentPlan' => $this->subscriptionPlans->getPlanForUser($user),
+            'subscription' => $user->getUserSubscription(),
+            'usage' => [
+                'credentials' => $this->credentialCounts->getForUser($user),
+                'credentialLimit' => $this->subscriptionPlans->getLimit($user, SubscriptionPlanService::LIMIT_CREDENTIALS),
+                'shares' => $this->shares->count(['owner' => $user]),
+                'shareLimit' => $this->subscriptionPlans->getLimit($user, SubscriptionPlanService::LIMIT_SHARES),
+            ],
             'teamMinimumSeats' => $this->stripePlans->getTeamMinimumSeats(),
             'teamMaximumSeats' => $this->stripePlans->getTeamMaximumSeats(),
-        ];
+        ]);
     }
 
     #[Route('/app/subscription/manage/cancel', name: 'app_subscription_cancel_period_end', methods: ['POST'])]
@@ -66,10 +70,10 @@ final class SubscriptionPageController extends AbstractController
 
         try {
             $subscription = $this->stripeBilling->setCancellationAtPeriodEnd($user, true);
-            $date = $subscription->getCurrentPeriodEnd()?->format('d/m/Y');
-            $this->addFlash('success', $this->translator->trans('subscription.manage.cancel_scheduled', [
-                '%date%' => $date ?? '—',
-            ]));
+            $date = $subscription->getCurrentPeriodEnd()?->format($this->translator->trans('common.date'));
+            $this->addFlash('success', $date !== null
+                ? $this->translator->trans('subscription.manage.cancel_scheduled', ['%date%' => $date])
+                : $this->translator->trans('plans.now.ends_unknown'));
         } catch (\Throwable $exception) {
             $this->logger->error('Unable to schedule Stripe subscription cancellation.', [
                 'user_id' => $user->getId(),
@@ -123,19 +127,25 @@ final class SubscriptionPageController extends AbstractController
             return $this->redirectToRoute('app_subscription');
         }
 
+        $quantity = $request->request->getInt('quantity');
+        [$minimum, $maximum] = [$this->stripePlans->getTeamMinimumSeats(), $this->stripePlans->getTeamMaximumSeats()];
+        if ($quantity < $minimum || $quantity > $maximum) {
+            $this->addFlash('warning', $this->translator->trans('plans.flash.seats', ['%min%' => $minimum, '%max%' => $maximum]));
+
+            return $this->redirectToRoute('app_subscription');
+        }
+
         try {
-            $result = $this->stripeBilling->upgradeProToTeam($user, $request->request->getInt('quantity'));
+            $result = $this->stripeBilling->upgradeProToTeam($user, $quantity);
             if (!$result['completed'] && is_string($result['paymentUrl'])) {
                 return $this->redirect($result['paymentUrl']);
             }
 
             $this->addFlash('success', $this->translator->trans('subscription.manage.upgrade_success'));
-        } catch (\InvalidArgumentException|\LogicException $exception) {
-            $this->addFlash('warning', $exception->getMessage());
         } catch (\Throwable $exception) {
             $this->logger->error('Unable to upgrade Stripe subscription from PRO to Team.', [
                 'user_id' => $user->getId(),
-                'quantity' => $request->request->getInt('quantity'),
+                'quantity' => $quantity,
                 'message' => $exception->getMessage(),
             ]);
             $this->addFlash('error', $this->translator->trans('subscription.manage.upgrade_error'));
@@ -195,7 +205,10 @@ final class SubscriptionPageController extends AbstractController
             }
         }
 
-        return $this->render('subscription/success.html.twig', ['synchronized' => $synchronized]);
+        return $this->render('subscription/success.html.twig', [
+            'synchronized' => $synchronized,
+            'currentPlan' => $user !== null ? $this->subscriptionPlans->getPlanForUser($user) : null,
+        ]);
     }
 
     #[Route('/app/subscription/status', name: 'app_subscription_status', methods: ['GET'])]
@@ -260,7 +273,7 @@ final class SubscriptionPageController extends AbstractController
                 'user_id' => $user?->getId(),
                 'message' => $exception->getMessage(),
             ]);
-            $this->addFlash('error', 'Le portail de facturation est temporairement indisponible.');
+            $this->addFlash('error', $this->translator->trans('plans.flash.portal'));
             $portalUrl = null;
         }
 
@@ -288,7 +301,7 @@ final class SubscriptionPageController extends AbstractController
                 ]);
             }
 
-            $this->addFlash('info', 'Votre abonnement est deja actif.');
+            $this->addFlash('info', $this->translator->trans('plans.flash.already'));
 
             return $this->redirectToRoute('app_subscription');
         }
@@ -304,10 +317,10 @@ final class SubscriptionPageController extends AbstractController
                 'public_checkout' => $publicCheckout,
                 'message' => $exception->getMessage(),
             ]);
-            $this->addFlash('error', 'Le paiement est temporairement indisponible. Merci de reessayer dans quelques instants.');
+            $this->addFlash('error', $this->translator->trans('plans.flash.checkout'));
 
             return $publicCheckout
-                ? $this->redirect($this->generateUrl('app_landing') . '#pricing')
+                ? $this->redirectToRoute('site_pricing')
                 : $this->redirectToRoute('app_subscription');
         }
     }

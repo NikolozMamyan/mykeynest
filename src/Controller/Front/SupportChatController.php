@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class SupportChatController extends AbstractController
 {
@@ -19,6 +20,7 @@ final class SupportChatController extends AbstractController
         private readonly SupportChatService $supportChatService,
         private readonly RateLimiterFactory $supportChatLimiter,
         private readonly AdminNotificationService $adminNotificationService,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -71,18 +73,18 @@ final class SupportChatController extends AbstractController
     {
         $token = (string) $request->request->get('_token', '');
         if (!$this->isCsrfTokenValid('support_chat_send', $token)) {
-            return $this->json(['error' => 'Session invalide. Recharge la page et reessaie.'], Response::HTTP_FORBIDDEN);
+            return $this->json(['error' => $this->translator->trans('support_chat.errors.expired')], Response::HTTP_FORBIDDEN);
         }
 
         $email = trim((string) $request->request->get('email', ''));
         $message = trim((string) $request->request->get('message', ''));
 
         if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return $this->json(['error' => 'Adresse email invalide.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->json(['error' => $this->translator->trans('support_chat.errors.email')], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         if ($message === '') {
-            return $this->json(['error' => 'Le message est obligatoire.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->json(['error' => $this->translator->trans('support_chat.errors.required')], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $ip = (string) ($request->getClientIp() ?? 'unknown');
@@ -90,7 +92,7 @@ final class SupportChatController extends AbstractController
         $limit = $this->supportChatLimiter->create($key)->consume(1);
 
         if (!$limit->isAccepted()) {
-            return $this->json(['error' => 'Trop de messages envoyes. Reessaie un peu plus tard.'], Response::HTTP_TOO_MANY_REQUESTS);
+            return $this->json(['error' => $this->translator->trans('support_chat.errors.too_many')], Response::HTTP_TOO_MANY_REQUESTS);
         }
 
         try {

@@ -283,10 +283,7 @@ final class AuthController extends AbstractController
 
         if ($request->isMethod(Request::METHOD_GET)) {
             return $this->render('security/challenge_action_confirm.html.twig', [
-                'title' => 'Confirmer la connexion',
-                'message' => 'Confirmez-vous cette tentative de connexion ?',
-                'confirmLabel' => 'Oui, approuver la connexion',
-                'cancelLabel' => 'Annuler',
+                'kind' => 'login_approve',
                 'csrfTokenId' => 'login_challenge_approve_' . $token,
                 'autoSubmit' => true,
             ]);
@@ -323,10 +320,7 @@ final class AuthController extends AbstractController
 
         if ($request->isMethod(Request::METHOD_GET)) {
             return $this->render('security/challenge_action_confirm.html.twig', [
-                'title' => 'Refuser la connexion',
-                'message' => 'Refuser cette tentative bloquera l’appareil concerné. Voulez-vous continuer ?',
-                'confirmLabel' => 'Oui, refuser et bloquer',
-                'cancelLabel' => 'Annuler',
+                'kind' => 'login_reject',
                 'csrfTokenId' => 'login_challenge_reject_' . $token,
                 'autoSubmit' => false,
             ]);

@@ -14,9 +14,9 @@ final class CredentialCsvImporter
 
     /** @var array<string, list<string>> */
     private const HEADER_ALIASES = [
-        'name' => ['name', 'title', 'label', 'nom'],
-        'site' => ['domain', 'url', 'uri', 'website', 'login_uri', 'login_url', 'origin', 'hostname', 'domaine', 'site', 'adresse_web'],
-        'username' => ['username', 'login_username', 'user', 'email', 'login', 'identifiant', 'utilisateur', 'nom_utilisateur', 'nom_d_utilisateur'],
+        'name' => ['name', 'title', 'label', 'nom', 'account'],
+        'site' => ['domain', 'url', 'uri', 'website', 'login_uri', 'login_url', 'origin', 'hostname', 'domaine', 'site', 'adresse_web', 'web_site'],
+        'username' => ['username', 'login_username', 'user', 'email', 'login', 'identifiant', 'utilisateur', 'nom_utilisateur', 'nom_d_utilisateur', 'login_name'],
         'password' => ['password', 'login_password', 'pass', 'mot_de_passe', 'motdepasse'],
     ];
 
@@ -81,6 +81,9 @@ final class CredentialCsvImporter
                 return $result;
             }
 
+            // KeePass writes \" and \\ where the other tools double their quotes.
+            $escape = in_array('login_name', array_map($this->normalizeHeader(...), $headers), true) ? '\\' : '';
+
             /** @var array<string, true> $seen */
             $seen = [];
             foreach ($this->credentialRepository->findIdentityPairsByUser($user) as $identity) {
@@ -88,10 +91,14 @@ final class CredentialCsvImporter
             }
             $rowCount = 0;
 
-            while (($data = fgetcsv($handle, null, $separator, '"', '')) !== false) {
+            while (($data = fgetcsv($handle, null, $separator, '"', $escape)) !== false) {
                 ++$lineNumber;
                 if ($this->isEmptyRow($data)) {
                     continue;
+                }
+
+                if ($escape !== '') {
+                    $data = array_map(static fn (?string $value): string => strtr((string) $value, ['\\\\' => '\\', '\\"' => '"']), $data);
                 }
 
                 ++$rowCount;
@@ -113,7 +120,8 @@ final class CredentialCsvImporter
                 }
 
                 $name = $this->columnValue($data, $columnMap, 'name');
-                $siteValue = $this->columnValue($data, $columnMap, 'site');
+                // Bitwarden writes every address of an account in the same cell: the first one is the login page.
+                $siteValue = preg_split('/,(?=\s*https?:\/\/)/i', $this->columnValue($data, $columnMap, 'site'), 2)[0];
                 $username = $this->columnValue($data, $columnMap, 'username');
                 $password = $this->columnValue($data, $columnMap, 'password', false);
 

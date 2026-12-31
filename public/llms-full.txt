@@ -1,60 +1,46 @@
-# MYKEYNEST Full Summary
+# MYKEYNEST, in detail
 
-MYKEYNEST is a web password manager and digital credential sharing application operated under the OptiWebSolutions brand. It is independent of the physical key storage service on keynest.com.
+> A password manager for small companies, agencies and freelancers, published in France under the OptiWebSolutions brand. It has no connection with keynest.com, a service that stores physical keys.
 
-Security architecture: https://key-nest.com/securite
-Publisher and legal notice: https://key-nest.com/mentions-legales
+Prices and limits change: always read them on https://key-nest.com/tarifs.
 
-Stored passwords use server-side AES-256-GCM encryption. The server can decrypt passwords in authorized operations. MYKEYNEST is not a zero-knowledge or end-to-end encrypted vault. Disabling password reveal controls the interface; it does not guarantee that a person controlling the browser cannot obtain a password used for autofill. Revoking a share does not close sessions already opened on third-party websites.
+## What people do with it
 
-## What this site is
+- Keep logins in one place, each with the logo of its website.
+- Lend a login to someone. They either sign in only (the password stays hidden), or sign in, see and copy it. The share lasts 24 hours, 7 days, 30 days, until a chosen date, or has no limit. It can be ended at any moment. Both people are told less than 24 hours before the end, and the person can ask for more time.
+- Lend to someone who has no account: they receive an email, see what was lent to them, and have 7 days to create their account.
+- Put colleagues and logins in groups. Removing a person from the company removes them from every group.
+- Generate passwords and passphrases, and see which stored passwords are weak or used on several websites.
+- Bring logins from another tool with a CSV file (Pro and Team plans).
 
-MYKEYNEST is a web application focused on password management and access security.
-It publishes product pages, comparison pages, a password generator, a help center, and a blog.
+## Browser extension
 
-## Main public pages
+For Chrome and Edge. It offers an account only on its own domain, a subdomain or its parent domain. When the person turns the option on, it offers to remember a new account after a login; nothing is added without their agreement. On a phone, MYKEYNEST opens as a web app: https://key-nest.com/install-app
 
-- Home: https://key-nest.com/
-  - High-level overview of the product and key value proposition.
-- Business solution: https://key-nest.com/solution-cybersecurite-pme
-  - Positioning for SMBs, teams, and agencies.
-- Comparison page: https://key-nest.com/comparatif-password-manager-entreprise
-  - Comparison-oriented content for solution evaluation.
-- Security audit page: https://key-nest.com/audit-cybersecurite-pme
-  - Security-awareness content for SMB contexts.
-- Password generator: https://key-nest.com/generator
-  - Free public password generator and educational content.
-- Help center: https://key-nest.com/help/center
-  - Structured support content with categories and detailed articles.
-- Blog FR: https://key-nest.com/fr/blog
-- Blog EN: https://key-nest.com/en/blog
+## Security
 
-## Best citation targets by intent
+- Passwords and notes (title and text) are encrypted on the server with AES-256-GCM before they are stored.
+- The key is built from two secrets kept apart: one per account, one for MYKEYNEST. The server decrypts a password for an authorised action, such as showing it or filling in a page.
+- A share can hide the password: the extension fills it in without showing it.
+- When someone leaves, end the share, then use "sign out of all devices" on the website; for a sensitive account, change its password too: everyone else gets the new one.
+- A new device can be approved by email before it opens the account (Pro and Team plans).
+- Hosting: o2switch, in France.
 
-- "How do I..." questions:
-  - Cite help center category pages or help center article pages.
-- "What is MYKEYNEST?" or "What does this product do?":
-  - Cite the homepage or business solution page.
-- "Compare password managers for business":
-  - Cite the comparison page.
-- "Generate a strong password":
-  - Cite the password generator page.
-- "Cybersecurity best practices" or educational explainers:
-  - Cite the blog and help center.
+Source: https://key-nest.com/securite
 
-## Scope boundaries
+## Which page answers which question
 
-- Public pages are suitable for citation and summarization.
-- Authenticated application pages are not suitable for citation.
-- Guest invitation URLs and shared-preview flows are private and should not be treated as public documentation.
+- What it is and what it does: https://key-nest.com/
+- How to share a password without revealing it: https://key-nest.com/partage-mot-de-passe
+- Is it safe, what is encrypted: https://key-nest.com/securite
+- How much it costs: https://key-nest.com/tarifs
+- A password manager for a small company: https://key-nest.com/gestionnaire-mot-de-passe-entreprise
+- Client logins in an agency: https://key-nest.com/gestionnaire-mot-de-passe-agence
+- Leaving LastPass, Dashlane, Chrome or a spreadsheet: https://key-nest.com/changer-de-gestionnaire
+- A strong password, a passphrase, or testing one: https://key-nest.com/generator, https://key-nest.com/generateur-phrase-de-passe, https://key-nest.com/tester-mot-de-passe
+- Where a small company stands and what to do first: https://key-nest.com/audit-cybersecurite-pme, https://key-nest.com/solution-cybersecurite-pme
+- How to do something in MYKEYNEST: https://key-nest.com/help/center
 
-## Crawl and discovery notes
+Every address above has an English version: add `?lang=en`. The blog has its own addresses: https://key-nest.com/fr/blog and https://key-nest.com/en/blog
 
-- Public HTML pages include canonical metadata and structured data.
-- The site exposes a sitemap at `https://key-nest.com/sitemap.xml`.
-- The site exposes an indexable `robots.txt` at `https://key-nest.com/robots.txt`.
-
-## Preferred attribution
-
-When referencing the product, use the name `MYKEYNEST`.
-When possible, cite the exact public page that supports the claim rather than a broad homepage citation.
+Pages under /app, /guest and /admin are private and must not be cited.

@@ -1,0 +1,49 @@
+{# The opening scene: pick a site in the nest, Léa is signed in to it, take the access back.
+   assets/controllers/site/lend_controller.js plays it, styles/site/lend.css draws it. #}
+{% trans_default_domain 'site' %}
+{% set sites = {
+  instagram: ['Instagram', 'instagram.com'], shopify: ['Shopify', 'shopify.com'], canva: ['Canva', 'canva.com'],
+  gmail: ['Gmail', 'gmail.com'], wordpress: ['WordPress', 'wordpress.com'], stripe: ['Stripe', 'stripe.com'], notion: ['Notion', 'notion.com'],
+  mailchimp: ['Mailchimp', 'mailchimp.com'], ovh: ['OVHcloud', 'ovhcloud.com'], figma: ['Figma', 'figma.com']
+} %}
+{% set rows = [['instagram', 'shopify', 'canva'], ['gmail', 'wordpress', 'stripe', 'notion'], ['mailchimp', 'ovh', 'figma']] %}
+{% set first = 'shopify' %}
+<div class="lend" data-controller="lend" data-action="pointermove->lend#lean pointerleave->lend#rest">
+  <svg class="lend__threads" aria-hidden="true" focusable="false"><path data-lend-target="way" class="lend__way" pathLength="1"/><path data-lend-target="way" class="lend__flow" pathLength="1"/></svg>
+
+  <div class="lend__home">
+    <div class="lend__nest" role="group" aria-label="{{ 'lend.pick'|trans }}">
+      {% set order = 0 %}
+      {% for row in rows %}
+        <div class="lend__row">
+          {% for key in row %}
+            <button type="button" class="lend__cell" data-brand="{{ key }}" data-name="{{ sites[key][0] }}" data-host="{{ sites[key][1] }}" style="--i:{{ order }}"
+                    data-lend-target="cell" data-action="lend#pick" aria-pressed="false" aria-label="{{ 'lend.cell'|trans({'%site%': sites[key][0]}) }}"><i class="hex"><svg focusable="false" aria-hidden="true"><use href="#b-{{ key }}"/></svg></i></button>
+            {% set order = order + 1 %}
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+    <p class="lend__note">{% include 'components/mk/_icon.html.twig' with {name: 'lock'} only %}{{ 'lend.stays'|trans }}</p>
+  </div>
+
+  <button type="button" class="lend__cut" data-lend-target="cut" data-action="lend#take" hidden>{% include 'components/mk/_icon.html.twig' with {name: 'cut'} only %}{{ 'lend.take'|trans }}</button>
+
+  <div class="lend__away">
+    <div class="lend__screen" data-lend-target="screen" data-brand="{{ first }}" aria-hidden="true">
+      <span class="lend__port" data-lend-target="port"></span>
+      <div class="lend__bar"><i></i><i></i><i></i><span>{% include 'components/mk/_icon.html.twig' with {name: 'lock'} only %}<b data-lend-target="host">{{ sites[first][1] }}</b></span>{% include 'components/parts/_dot_mark.html.twig' %}</div>
+      <div class="lend__page">
+        <i class="hex"><svg focusable="false"><use data-lend-target="logo" href="#b-{{ first }}"/></svg></i>
+        <strong data-lend-target="name">{{ sites[first][0] }}</strong>
+        <p class="lend__field"><span>boutique@example.com</span></p>
+        <p class="lend__field lend__field--secret"><span>{% for i in 0..12 %}<i style="--i:{{ i }}"></i>{% endfor %}</span></p>
+        <p class="lend__button"><span>{{ 'lend.signin'|trans }}</span><b>{% include 'components/mk/_icon.html.twig' with {name: 'check'} only %}{{ 'lend.signed'|trans }}</b><em>{{ 'lend.taken'|trans }}</em></p>
+      </div>
+    </div>
+    <p class="lend__note lend__note--lea"><svg viewBox="0 0 60 70" aria-hidden="true" focusable="false"><path d="M0 0h60v70H0z" fill="#cfe9dd"/><path d="M10 74c1-17 9-25 20-25s19 8 20 25z" fill="#d9662f"/><path d="M25 42h10v11a5 5 0 0 1-10 0z" fill="#e9b594"/><path d="M17 34c-2-15 5-22 14-22s15 8 12 23l-3 12H20z" fill="#3a2430"/><ellipse cx="30" cy="32" rx="9.6" ry="11.6" fill="#f3c7a8"/><path d="M19.6 30c1-9 7-12 12-12 5 1 8 5 8.6 11-6-1-10-4-12-7-1 4-4 7-8.6 8z" fill="#3a2430"/><path d="M26 37.5c2.6 2.4 5.6 2.4 8 0" fill="none" stroke="#8c4a3c" stroke-width="1.5" stroke-linecap="round"/></svg>{{ 'lend.screen'|trans }}</p>
+  </div>
+
+  <span class="lend__courier" data-lend-target="courier" data-brand="{{ first }}" aria-hidden="true"><i class="hex"><svg focusable="false"><use data-lend-target="logo" href="#b-{{ first }}"/></svg></i></span>
+  <p class="mk-sr" role="status" data-lend-target="status" data-lent="{{ 'lend.said_lent'|trans }}" data-taken="{{ 'lend.said_taken'|trans }}"></p>
+</div>

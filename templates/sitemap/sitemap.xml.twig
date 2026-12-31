@@ -4,8 +4,6 @@
     <url>
       <loc>{{ u.loc }}</loc>
       {% if u.lastmod %}<lastmod>{{ u.lastmod|date('c') }}</lastmod>{% endif %}
-      <changefreq>{{ u.changefreq }}</changefreq>
-      <priority>{{ u.priority }}</priority>
     </url>
   {% endfor %}
 </urlset>

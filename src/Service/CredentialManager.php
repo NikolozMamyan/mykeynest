@@ -12,6 +12,7 @@ final class CredentialManager
         private EncryptionService $encryptionService,
         private EntityManagerInterface $entityManager,
         private CredentialUrlPolicy $credentialUrls,
+        private NoteCipher $notes,
     ) {}
 
     private function configureEncryptionForWrite(User $user): void
@@ -86,6 +87,21 @@ public function update(Credential $credential, string $decryptedPassword, string
     $this->entityManager->flush();
 }
 
+
+    /** The note kept beside a password, encrypted with the key of its owner. */
+    public function readNote(Credential $credential): ?string
+    {
+        $stored = $credential->getDetails();
+
+        return $stored === null ? null : $this->notes->open($stored, $credential->getUser());
+    }
+
+    public function updateNote(Credential $credential, ?string $note): void
+    {
+        $credential->setDetails($note === null ? null : $this->notes->seal($note, $credential->getUser()));
+        $credential->setUpdatedAtValue();
+        $this->entityManager->flush();
+    }
 
     public function updateLoginUrl(Credential $credential, ?string $url): void
     {

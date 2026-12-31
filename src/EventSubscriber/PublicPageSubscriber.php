@@ -11,10 +11,11 @@ use Symfony\Component\HttpKernel\KernelEvents;
 final class PublicPageSubscriber implements EventSubscriberInterface
 {
     public const ROUTES = [
-        'app_landing', 'app_public_generator', 'app_help_center', 'app_help_category',
-        'app_help_article', 'business_solution', 'business_password_manager',
-        'business_comparatif', 'business_audit', 'legal_cgu', 'legal_cgv', 'legal_privacy',
-        'legal_mentions', 'app_security', 'blog_index', 'blog_article_show', 'sitemap',
+        'app_landing', 'site_share', 'site_extension', 'app_security', 'site_pricing',
+        'business_password_manager', 'site_agencies', 'site_switch',
+        'app_install_app', 'app_public_generator', 'site_passphrase', 'site_tester', 'business_audit', 'business_solution',
+        'app_help_center', 'app_help_category', 'app_help_article', 'blog_index', 'blog_article_show', 'site_contact',
+        'legal_mentions', 'legal_privacy', 'legal_cgu', 'legal_cgv', 'sitemap',
     ];
 
     public static function getSubscribedEvents(): array

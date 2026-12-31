@@ -1,0 +1,18 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+{% set secret = true %}
+{% block title %}{{ ('door.answer.' ~ state ~ '.title')|trans }} | MYKEYNEST{% endblock %}
+{% block theme_color %}#0b1f17{% endblock %}
+{% block page_styles %}{% include 'components/site/_door_styles.html.twig' only %}{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% embed 'components/site/_door.html.twig' with {dial: 'puzzle', hold: 'data-state="' ~ state ~ '"'} %}
+  {% trans_default_domain 'site' %}
+  {% block card %}
+    <h1 class="door__title" id="page-title">{{ ('door.answer.' ~ state ~ '.title')|trans }}</h1>
+    <p class="door__lead">{{ ('door.answer.' ~ state ~ '.text')|trans }}</p>
+  {% endblock %}
+  {% block under %}<p class="door__under"><a href="{{ path('show_login', l) }}">{{ 'door.signin'|trans }}</a></p>{% endblock %}
+{% endembed %}
+{% endblock %}

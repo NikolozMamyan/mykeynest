@@ -1,0 +1,616 @@
+/* ===== The nest: one cell per saved password ===== */
+.nest-panel {
+  display: grid;
+  grid-template-columns: minmax(250px, .8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 28px 44px;
+  padding: 34px 36px;
+}
+
+.nest-panel__text {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.nest-panel h2 {
+  color: #fff;
+  font-size: clamp(23px, 2.6vw, 29px);
+  font-weight: 700;
+  letter-spacing: -.026em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.nest-panel p {
+  max-width: 44ch;
+  color: #c3dacf;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.nest-panel__limit {
+  font-variant-numeric: tabular-nums;
+}
+
+.nest-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* The tour plays by itself behind its door. */
+.nest-panel--new {
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 1fr);
+  padding-block: 24px;
+}
+
+.tour-door {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 500px;
+  justify-self: end;
+}
+
+.tour-door__scene {
+  -webkit-mask: linear-gradient(#000 62%, rgba(0, 0, 0, .16) 88%);
+  mask: linear-gradient(#000 62%, rgba(0, 0, 0, .16) 88%);
+  transition: transform .6s var(--mk-ease);
+}
+
+.nest-panel .tour-door__plate {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  max-width: none;
+  margin-inline: auto;
+  padding: 11px 20px 11px 12px;
+  border-radius: 20px;
+  background: linear-gradient(120deg, rgba(214, 255, 235, .24), rgba(214, 255, 235, .11));
+  box-shadow: inset 0 0 0 1px rgba(214, 255, 235, .24), inset 0 1px 0 rgba(235, 255, 246, .35), 0 18px 34px -16px rgba(2, 14, 9, .9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #cfe4d9;
+  font-size: 14px;
+  line-height: 1.45;
+  transition: background-color .2s ease;
+}
+
+.tour-door__plate a {
+  display: block;
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The whole picture is the door. */
+.tour-door__plate a::after {
+  content: '';
+  position: absolute;
+  inset: -400px -250px 0;
+}
+
+.tour-door__plate i {
+  position: relative;
+  width: 40px;
+  height: 46px;
+  flex-shrink: 0;
+}
+
+.tour-door__plate i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mk-leaf);
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  transition: transform .5s var(--mk-spring);
+}
+
+.tour-door__plate i::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: solid transparent;
+  border-width: 8px 0 8px 13px;
+  border-left-color: #0c2219;
+  transform: translate(-38%, -50%);
+}
+
+.tour-door:hover .tour-door__scene { transform: scale(1.03); }
+.tour-door:hover .tour-door__plate { background-color: rgba(143, 240, 196, .14); }
+.tour-door:hover .tour-door__plate i::before { transform: rotate(60deg) scale(1.08); }
+
+.tour-door__plate:has(a:focus-visible) {
+  outline: 3px solid var(--mk-leaf);
+  outline-offset: 3px;
+}
+
+/* ===== First steps ===== */
+.steps {
+  padding: 22px 24px 10px;
+}
+
+.steps .mk-section-head {
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.steps .mk-section-head .mk-btn {
+  margin-right: -12px;
+}
+
+.steps__count {
+  margin-left: 8px;
+  color: var(--mk-ink-3);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.steps__list {
+  list-style: none;
+}
+
+.steps__item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 13px 0;
+}
+
+.steps__item + .steps__item {
+  border-top: 1px solid var(--mk-line);
+}
+
+.steps__cell {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  background: var(--mk-line-strong);
+  color: var(--mk-on-fill);
+  font-size: 12px;
+  -webkit-mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+}
+
+.steps__item.is-done .steps__cell {
+  background: var(--mk-fill);
+  -webkit-mask-image: var(--mk-hexagon);
+  mask-image: var(--mk-hexagon);
+}
+
+.steps__item strong {
+  color: var(--mk-ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.steps__item.is-done strong {
+  color: var(--mk-ink-3);
+  font-weight: 550;
+}
+
+.steps__guide {
+  padding: 12px 0 10px 42px;
+  border-top: 1px solid var(--mk-line);
+  font-size: 14.5px;
+}
+
+.steps__item p {
+  color: var(--mk-ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ===== Under the nest: rows of two blocks, both as tall as the taller one ===== */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 28px;
+}
+
+.home-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.home-grid > .home-block > :last-child {
+  flex: 1;
+}
+
+.home-grid .mk-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+}
+
+.home-block--wide {
+  grid-column: 1 / -1;
+  container-type: inline-size;
+}
+
+.home .mk-row__title {
+  white-space: normal;
+}
+
+.quick .mk-row__title,
+.quick .mk-row__meta {
+  white-space: nowrap;
+}
+
+/* Nothing to do: a full comb around the shield. */
+.home-calm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 26px 24px;
+  text-align: center;
+}
+
+.home-calm strong {
+  color: var(--mk-ink);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.home-calm p {
+  max-width: 42ch;
+  margin-top: 3px;
+  color: var(--mk-ink-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.home-calm__comb {
+  --w: 34px;
+  position: relative;
+  width: calc(var(--w) * 3 + 8px);
+  height: calc(var(--w) * 2.9 + 8px);
+}
+
+.home-calm__comb > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--w);
+  height: calc(var(--w) * 1.1547);
+  margin: calc(var(--w) * -.5774) 0 0 calc(var(--w) * -.5);
+  background: color-mix(in srgb, var(--mk-green) 22%, transparent);
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+.home-calm__comb > i {
+  --turn: calc(var(--i) * 60deg);
+  transform: translate(calc(cos(var(--turn)) * (var(--w) + 4px)), calc(sin(var(--turn)) * (var(--w) + 4px)));
+  animation: home-calm 4.8s ease-in-out calc(var(--i) * .24s) infinite;
+}
+
+.home-calm__comb > b {
+  background: var(--mk-fill);
+  color: var(--mk-on-fill);
+}
+
+.home-calm__comb svg {
+  width: 19px;
+  height: 19px;
+}
+
+@keyframes home-calm {
+  12% { background: color-mix(in srgb, var(--mk-green) 62%, transparent); }
+  36% { background: color-mix(in srgb, var(--mk-green) 22%, transparent); }
+}
+
+.protect .mk-link {
+  flex-shrink: 0;
+  color: var(--mk-green);
+}
+
+/* ===== Teams: who is in, and what they share ===== */
+.home-teams {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 16px;
+  list-style: none;
+}
+
+.home-team {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+  min-height: 142px;
+  padding: 18px;
+  transition: transform .4s var(--mk-spring), box-shadow .25s ease;
+}
+
+.home-team:not(.home-team--new):hover {
+  transform: translateY(-3px);
+}
+
+.home-team__text {
+  grid-column: 1 / -1;
+  align-self: start;
+}
+
+.home-team h3 {
+  color: var(--mk-ink);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.012em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.home-team h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole card opens the group. */
+.home-team h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+
+.home-team h3 a:focus-visible {
+  outline: none;
+}
+
+.home-team h3 a:focus-visible::after {
+  outline: 3px solid var(--mk-green);
+  outline-offset: 2px;
+}
+
+.home-team p {
+  color: var(--mk-ink-3);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* Five cells of a comb: three above, two below */
+.home-team__comb {
+  --cell: 30px;
+  display: grid;
+  grid-template-columns: repeat(6, 16px);
+  row-gap: 0;
+}
+
+.home-team__comb > * {
+  grid-column: span 2;
+}
+
+.home-team__comb > :nth-child(-n + 3) {
+  margin-bottom: -7px;
+}
+
+.home-team__comb > :nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+.home-team__slot {
+  width: 30px;
+  height: 34.6px;
+  background: var(--mk-line-strong);
+  -webkit-mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+}
+
+.home-team__people {
+  display: flex;
+}
+
+.home-team .mk-person {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--mk-surface);
+  font-size: 12.5px;
+  transition: margin .4s var(--mk-spring);
+}
+
+.home-team .mk-person + .mk-person {
+  margin-left: -9px;
+}
+
+.home-team:hover .mk-person + .mk-person {
+  margin-left: -3px;
+}
+
+.home-team--new {
+  display: block;
+  padding: 0;
+}
+
+.home-team--new a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  min-height: inherit;
+  border: 1.5px dashed var(--mk-line-strong);
+  border-radius: 20px;
+  color: var(--mk-ink-2);
+  font-size: 14.5px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color .2s ease, background-color .2s ease, color .2s ease;
+}
+
+/* Two by two, and the last one alone takes the row. */
+@container (max-width: 1000px) {
+  .home-teams {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-team:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .home-team--new:nth-child(odd) {
+    min-height: 66px;
+  }
+
+  .home-team--new:nth-child(odd) a {
+    flex-direction: row;
+  }
+}
+
+@container (max-width: 520px) {
+  .home-teams {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-team--new {
+    min-height: 66px;
+  }
+
+  .home-team--new a {
+    flex-direction: row;
+  }
+}
+
+.home-team--new span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 39px;
+  background: color-mix(in srgb, var(--mk-green) 15%, transparent);
+  color: var(--mk-green);
+  font-size: 13px;
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  transition: transform .5s var(--mk-spring);
+}
+
+.home-team--new a:hover {
+  border-color: var(--mk-green);
+  background: color-mix(in srgb, var(--mk-green) 6%, transparent);
+  color: var(--mk-ink);
+}
+
+.home-team--new a:hover span {
+  transform: rotate(60deg) scale(1.1);
+}
+
+.home-team--new a:focus-visible {
+  outline: 3px solid var(--mk-green);
+  outline-offset: 2px;
+}
+
+/* ===== What happened lately ===== */
+.activity p {
+  color: var(--mk-ink-2);
+  font-size: 14.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.activity time {
+  flex-shrink: 0;
+  color: var(--mk-ink-3);
+  font-size: 13.5px;
+}
+
+/* One column: what to do, then the passwords, then the rest */
+@media (max-width: 1080px) {
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-grid .mk-list {
+    grid-auto-rows: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .nest-panel {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 26px 22px 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Adding and sharing are already in the bottom bar */
+  .home .home-actions {
+    display: none;
+  }
+
+  .quick__copy span {
+    position: absolute;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .mk-btn.quick__copy {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .protect .mk-row {
+    flex-wrap: wrap;
+  }
+
+  .protect .mk-row__main {
+    flex-basis: calc(100% - 52px);
+  }
+
+  .protect .mk-link {
+    margin-left: 52px;
+  }
+
+  .home-grid {
+    gap: 24px;
+  }
+
+  .steps {
+    padding: 18px 16px 6px;
+  }
+
+  .steps__item {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+
+  .steps__item .mk-btn {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 6px;
+  }
+
+  .todo {
+    flex-wrap: wrap;
+  }
+
+  .todo .mk-btn {
+    margin-left: 52px;
+  }
+
+  .todo .mk-row__main {
+    flex-basis: calc(100% - 52px);
+  }
+}

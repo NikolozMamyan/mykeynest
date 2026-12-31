@@ -5,6 +5,8 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     env(VISITOR_TRACKING_ENABLED): '1'
+    env(STRIPE_TEAM_MIN_SEATS): '6'
+    env(STRIPE_TEAM_MAX_SEATS): '250'
     uploads_avatar: '%kernel.project_dir%/public/uploads/avatars'
     article_covers_dir: '%kernel.project_dir%/public/uploads/blog'
     article_content_images_dir: '%kernel.project_dir%/public/uploads/blog/content'
@@ -45,9 +47,17 @@ services:
         arguments:
             $appUrl: '%env(APP_URL)%'
 
+    # For addresses that people type: it refuses to reach the internal network.
+    app.public_http_client:
+        class: Symfony\Component\HttpClient\NoPrivateNetworkHttpClient
+        arguments: ['@http_client']
+
     App\EventSubscriber\CredentialCountCacheSubscriber:
+        # Since Symfony 7 the tag "doctrine.event_subscriber" is no longer read: name each event.
         tags:
-            - { name: doctrine.event_subscriber }
+            - { name: doctrine.event_listener, event: postPersist }
+            - { name: doctrine.event_listener, event: postUpdate }
+            - { name: doctrine.event_listener, event: postRemove }
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

@@ -1,170 +1,204 @@
-import { Controller } from "@hotwired/stimulus"
+import { Controller } from "@hotwired/stimulus";
 
-const REQUIRED_COLUMNS = {
+const COLUMNS = {
+  name: ["name", "title", "label", "nom"],
   site: ["domain", "url", "uri", "website", "login_uri", "login_url", "origin", "hostname", "domaine", "site", "adresse_web"],
   username: ["username", "login_username", "user", "email", "login", "identifiant", "utilisateur", "nom_utilisateur", "nom_d_utilisateur"],
   password: ["password", "login_password", "pass", "mot_de_passe", "motdepasse"],
-}
+};
+const CELLS = 14;
 
+// The file is read here first, so that people see what it holds before sending it.
 export default class extends Controller {
-  static targets = [
-    "input", "dropzone", "emptyState", "selectedState", "fileName", "fileSize",
-    "feedback", "submitButton", "submitLabel",
-  ]
+  static targets = ["guide", "drop", "input", "cells", "title", "details", "submit", "choose"];
+  static values = { maxSize: Number, remaining: Number, texts: Object };
 
-  static values = {
-    maxSize: Number,
-    invalidType: String,
-    tooLarge: String,
-    invalidColumns: String,
-    fileReady: String,
+  connect() {
+    if (!this.hasDropTarget) return;
+    if (matchMedia("(hover: none)").matches) this.titleTarget.textContent = this.textsValue.touch;
+    this.empty = { title: this.titleTarget.textContent, cells: this.cellsTarget.innerHTML };
+    this.selectSource(this.currentBrowser());
   }
 
-  fileChanged() {
-    this.inspect(this.inputTarget.files?.[0] ?? null)
+  // ----- Where the passwords are today -----
+
+  currentBrowser() {
+    const agent = navigator.userAgent;
+    if (/Edg\//.test(agent)) return "edge";
+    if (/Firefox\//.test(agent)) return "firefox";
+    if (/Chrome\//.test(agent)) return "chrome";
+    return /Macintosh.*Safari\//.test(agent) ? "apple" : "chrome";
   }
 
-  dragEnter(event) {
-    event.preventDefault()
-    this.dropzoneTarget.classList.add("is-dragging")
+  selectSource(source) {
+    const input = this.element.querySelector(`input[name="source"][value="${source}"]`);
+    input.checked = true;
+    this.showGuide({ currentTarget: input });
   }
+
+  showGuide({ currentTarget }) {
+    this.guideTargets.forEach((guide) => { guide.hidden = guide.dataset.source !== currentTarget.value; });
+  }
+
+  // ----- The file -----
 
   dragOver(event) {
-    event.preventDefault()
-    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy"
+    event.preventDefault();
+    this.dropTarget.classList.add("is-over");
   }
 
   dragLeave(event) {
-    if (!this.dropzoneTarget.contains(event.relatedTarget)) {
-      this.dropzoneTarget.classList.remove("is-dragging")
-    }
+    if (!this.dropTarget.contains(event.relatedTarget)) this.dropTarget.classList.remove("is-over");
   }
 
   drop(event) {
-    event.preventDefault()
-    this.dropzoneTarget.classList.remove("is-dragging")
-    const file = event.dataTransfer?.files?.[0]
-    if (!file) return
-
-    const transfer = new DataTransfer()
-    transfer.items.add(file)
-    this.inputTarget.files = transfer.files
-    this.inspect(file)
+    event.preventDefault();
+    this.dropTarget.classList.remove("is-over");
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    this.inputTarget.files = transfer.files;
+    this.fileChanged();
   }
 
-  clear(event) {
-    event?.preventDefault()
-    this.inputTarget.value = ""
-    this.emptyStateTarget.hidden = false
-    this.selectedStateTarget.hidden = true
-    this.submitButtonTarget.disabled = true
-    this.setFeedback("")
+  async fileChanged() {
+    const file = this.inputTarget.files?.[0];
+    if (!file) return this.show(this.empty.title);
+    if (!file.name.toLowerCase().endsWith(".csv")) return this.refuse(this.textsValue.invalid_type);
+    if (file.size > this.maxSizeValue) return this.refuse(this.textsValue.too_large);
+
+    const { found, incomplete } = this.read(await this.contents(file));
+    if (this.inputTarget.files?.[0] !== file) return;
+    if (!found.length) return this.refuse(this.textsValue.no_columns);
+
+    const shown = found.length === 5 ? 5 : 4;
+    const names = found.slice(0, shown).join(", ");
+    const details = [found.length > shown ? this.phrase("names_more", found.length - shown, { names }) : names];
+    if (incomplete) details.push(this.phrase(incomplete === 1 ? "incomplete_one" : "incomplete_many", incomplete));
+    const room = this.remainingValue;
+    if (room >= 0 && found.length > room) details.push(this.textsValue.over);
+
+    const count = room >= 0 ? Math.min(found.length, room) : found.length;
+    this.show(this.phrase(found.length === 1 ? "found_one" : "found_many", found.length), details.join("\n"), found);
+    this.submitTarget.textContent = this.phrase(count === 1 ? "submit_one" : "submit_many", count);
   }
 
-  submit() {
-    if (this.submitButtonTarget.disabled) return
-    this.submitButtonTarget.disabled = true
-    this.submitButtonTarget.classList.add("is-loading")
-    this.submitButtonTarget.querySelector("i")?.classList.replace("fa-file-import", "fa-spinner")
-    this.submitLabelTarget.textContent = this.submitLabelTarget.dataset.loadingLabel
+  refuse(message) {
+    this.inputTarget.value = "";
+    this.show(message);
   }
 
-  async inspect(file) {
-    if (!file) {
-      this.clear()
-      return
+  show(title, details = "", found = []) {
+    const ready = found.length > 0;
+    this.titleTarget.textContent = title;
+    this.detailsTarget.textContent = details;
+    this.detailsTarget.hidden = !details;
+    this.dropTarget.classList.toggle("is-ready", ready);
+    this.submitTarget.hidden = !ready;
+    this.chooseTarget.classList.toggle("mk-btn--light", !ready);
+    this.chooseTarget.classList.toggle("mk-btn--light-line", ready);
+    this.chooseTarget.textContent = ready ? this.chooseTarget.dataset.again : this.chooseTarget.dataset.first;
+    this.fillCells(found);
+  }
+
+  fillCells(found) {
+    if (!found.length) {
+      this.cellsTarget.innerHTML = this.empty.cells;
+      return;
     }
+    const labels = found.slice(0, CELLS).map((name) => (name.match(/[\p{L}\p{N}]/u)?.[0] || "?").toUpperCase());
+    if (found.length > CELLS) labels.push(`+${found.length - CELLS}`);
+    this.cellsTarget.replaceChildren(...labels.map((label, index) => {
+      const cell = document.createElement("li");
+      cell.className = index < CELLS ? "is-full" : "is-full is-more";
+      cell.style.setProperty("--i", index);
+      cell.textContent = label;
+      return cell;
+    }));
+  }
 
-    this.emptyStateTarget.hidden = true
-    this.selectedStateTarget.hidden = false
-    this.fileNameTarget.textContent = file.name
-    this.fileSizeTarget.textContent = this.formatBytes(file.size)
-    this.submitButtonTarget.disabled = true
-
-    if (!file.name.toLowerCase().endsWith(".csv")) {
-      this.setFeedback(this.invalidTypeValue, "error")
-      return
+  submit(event) {
+    if (this.submitTarget.hidden || this.submitTarget.disabled) {
+      event.preventDefault();
+      return;
     }
+    this.submitTarget.disabled = true;
+    this.submitTarget.textContent = this.textsValue.submitting;
+    this.chooseTarget.hidden = true;
+  }
 
-    if (file.size > this.maxSizeValue) {
-      this.setFeedback(this.tooLargeValue, "error")
-      return
-    }
+  phrase(key, count, values = {}) {
+    return Object.entries({ count, ...values }).reduce((text, [name, value]) => text.replace(`%${name}%`, value), this.textsValue[key]);
+  }
 
+  // ----- Reading CSV, with the same column names as the server -----
+
+  async contents(file) {
+    const bytes = await file.arrayBuffer();
     try {
-      const text = await file.slice(0, 65536).text()
-      if (this.inputTarget.files?.[0] !== file) return
-      if (!this.hasRequiredColumns(text)) {
-        this.setFeedback(this.invalidColumnsValue, "error")
-        return
-      }
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     } catch {
-      this.setFeedback(this.invalidColumnsValue, "error")
-      return
+      return new TextDecoder("windows-1252").decode(bytes);
     }
-
-    this.submitButtonTarget.disabled = false
-    this.setFeedback(this.fileReadyValue, "success")
   }
 
-  hasRequiredColumns(text) {
-    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
-    if (!lines.length) return false
+  read(text) {
+    let body = text.replace(/^\uFEFF/, "").trimStart();
+    let separator = null;
+    const hint = body.match(/^sep=(.)\r?\n/i);
+    if (hint) {
+      separator = hint[1];
+      body = body.slice(hint[0].length).trimStart();
+    }
+    const firstLine = body.split(/\r?\n/, 1)[0];
+    separator ??= [",", ";", "\t"].sort((a, b) => firstLine.split(b).length - firstLine.split(a).length)[0];
 
-    let separator = null
-    if (/^sep=.$/i.test(lines[0])) separator = lines.shift().slice(-1)
-    if (!lines.length) return false
+    const [headers = [], ...rows] = this.parse(body, separator);
+    const names = headers.map((header) => header.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""));
+    const column = Object.fromEntries(Object.entries(COLUMNS).map(([key, aliases]) => [key, names.indexOf(aliases.find((alias) => names.includes(alias)))]));
+    if (column.site < 0 || column.username < 0 || column.password < 0) return { found: [], incomplete: 0 };
 
-    separator ??= this.detectSeparator(lines[0])
-    const headers = this.parseLine(lines[0], separator).map((header) => this.normalizeHeader(header))
-
-    return Object.values(REQUIRED_COLUMNS).every((aliases) => aliases.some((alias) => headers.includes(alias)))
-  }
-
-  detectSeparator(line) {
-    return [",", ";", "\t"].reduce((best, separator) => {
-      const count = this.parseLine(line, separator).length
-      return count > best.count ? { separator, count } : best
-    }, { separator: ",", count: 0 }).separator
-  }
-
-  parseLine(line, separator) {
-    const values = []
-    let value = ""
-    let quoted = false
-
-    for (let index = 0; index < line.length; index += 1) {
-      const character = line[index]
-      if (character === '"' && quoted && line[index + 1] === '"') {
-        value += '"'
-        index += 1
-      } else if (character === '"') {
-        quoted = !quoted
-      } else if (character === separator && !quoted) {
-        values.push(value)
-        value = ""
+    const found = [];
+    let incomplete = 0;
+    rows.forEach((row) => {
+      if (row.every((value) => !value.trim())) return;
+      const site = (row[column.site] || "").trim();
+      if (site && (row[column.username] || "").trim() && row[column.password]) {
+        found.push((row[column.name] || "").trim() || site.replace(/^[a-z]+:\/\/(www\.)?/i, "").split("/")[0]);
       } else {
-        value += character
+        incomplete += 1;
+      }
+    });
+    return { found, incomplete };
+  }
+
+  parse(text, separator) {
+    const rows = [];
+    let row = [];
+    let value = "";
+    let quoted = false;
+    for (let index = 0; index < text.length; index += 1) {
+      const character = text[index];
+      if (quoted) {
+        if (character !== '"') value += character;
+        else if (text[index + 1] === '"') { value += '"'; index += 1; }
+        else quoted = false;
+      } else if (character === '"') {
+        quoted = true;
+      } else if (character === separator) {
+        row.push(value);
+        value = "";
+      } else if (character === "\n") {
+        row.push(value.replace(/\r$/, ""));
+        rows.push(row);
+        row = [];
+        value = "";
+      } else {
+        value += character;
       }
     }
-
-    values.push(value)
-    return values
-  }
-
-  normalizeHeader(value) {
-    return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "")
-  }
-
-  setFeedback(message, status = "") {
-    this.feedbackTarget.textContent = message
-    this.feedbackTarget.classList.toggle("is-success", status === "success")
-    this.feedbackTarget.classList.toggle("is-error", status === "error")
-  }
-
-  formatBytes(bytes) {
-    if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    if (value || row.length) rows.push([...row, value]);
+    return rows;
   }
 }

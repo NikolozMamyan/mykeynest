@@ -1,0 +1,122 @@
+/* The nest: a comb with one cell per saved password. Used on the forest panel
+   of the home page, on the plan page and on the public pages. */
+.nest__cell--plain { --state: #3d705b; --on-state: #e4f4ec; }
+
+/* The float pushes every other row by half a cell, whatever the width. */
+.nest {
+  --s: 60px;
+  --m: 3px;
+  --f: calc(1.732 * var(--s) + 4 * var(--m) - 1px);
+  display: flex;
+  min-width: 0;
+}
+
+.nest ul {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: calc(var(--s) * .2885);
+  font-size: 0;
+  list-style: none;
+}
+
+.nest ul::before {
+  content: '';
+  float: left;
+  width: calc(var(--s) / 2 + var(--m));
+  height: 120%;
+  shape-outside: repeating-linear-gradient(#0000 0 calc(var(--f) - 3px), #000 0 var(--f));
+}
+
+.nest li {
+  display: inline-block;
+  width: var(--s);
+  height: calc(var(--s) * 1.1547);
+  margin: var(--m);
+  margin-bottom: calc(var(--m) - var(--s) * .2885);
+  vertical-align: top;
+}
+
+.nest__cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--state);
+  color: var(--on-state);
+  font-size: calc(var(--s) * .36);
+  font-weight: 750;
+  line-height: 1;
+  text-decoration: none;
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  transition: background-color .16s ease;
+}
+
+/* The logo sits inside the cell: the rim keeps the colour of its state. */
+.nest__cell > img {
+  position: absolute;
+  inset: 9.5%;
+  width: 81%;
+  height: 81%;
+  object-fit: cover;
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+.nest li {
+  transition: transform .5s var(--mk-spring);
+}
+
+.nest li:has(> a:hover) {
+  z-index: 1;
+  transform: scale(1.14);
+}
+
+.nest li:has(+ li > a:hover) { transform: translateX(-3px) scale(.94); }
+.nest li:has(> a:hover) + li { transform: translateX(3px) scale(.94); }
+
+a.nest__cell {
+  animation: nest-fill .62s var(--mk-spring) backwards;
+  animation-delay: calc(var(--i, 0) * 26ms);
+}
+
+a.nest__cell:hover {
+  background: color-mix(in srgb, var(--state) 78%, #fff);
+}
+
+a.nest__cell:focus-visible {
+  outline: none;
+  background: #fff;
+  color: #10291f;
+}
+
+.nest__cell--empty {
+  background: rgba(169, 205, 188, .34);
+  -webkit-mask-image: var(--mk-hexagon-line);
+  mask-image: var(--mk-hexagon-line);
+}
+
+.nest__cell--add,
+.nest__cell--more {
+  --state: rgba(169, 205, 188, .22);
+  --on-state: #fff;
+  font-size: calc(var(--s) * .28);
+}
+
+@keyframes nest-fill {
+  from { opacity: 0; transform: translateY(26px) scale(.3) rotate(-24deg); }
+}
+
+/* Under the text instead of beside it, the comb stops at its last useful cell. */
+@media (max-width: 860px) {
+  .nest .nest__spare {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .nest {
+    --s: 50px;
+  }
+}

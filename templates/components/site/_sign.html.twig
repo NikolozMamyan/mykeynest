@@ -1,0 +1,58 @@
+{# Three small scenes that share the same words: a thread, a light that runs along it, a cell that wakes up.
+   Drawn by styles/components/signs.css. The state is read on the panel or on what holds it:
+   loop (plays without end), pending (waits), approved (open), anything else (stays shut).
+   Params: sign (devices, mail or approve), state (optional) #}
+{% trans_default_domain 'site' %}
+{% macro cell(name, x, y, w, class) %}
+  {%- set h = w * 1.1547 -%}
+  <g class="sign__cell{{ class ? ' ' ~ class }}" data-brand="{{ name }}"><path d="M{{ x }} {{ (y - h / 2)|round(1) }}l{{ (w / 2)|round(1) }} {{ (h / 4)|round(1) }}v{{ (h / 2)|round(1) }}l-{{ (w / 2)|round(1) }} {{ (h / 4)|round(1) }}-{{ (w / 2)|round(1) }}-{{ (h / 4)|round(1) }}v-{{ (h / 2)|round(1) }}z"/><use href="#b-{{ name }}" x="{{ (x - w * 0.23)|round(1) }}" y="{{ (y - w * 0.23)|round(1) }}" width="{{ (w * 0.46)|round(1) }}" height="{{ (w * 0.46)|round(1) }}"/></g>
+{%- endmacro %}
+{% macro empty(x, y, w) %}
+  {%- set h = w * 1.1547 -%}
+  <path class="sign__empty" d="M{{ x }} {{ (y - h / 2)|round(1) }}l{{ (w / 2)|round(1) }} {{ (h / 4)|round(1) }}v{{ (h / 2)|round(1) }}l-{{ (w / 2)|round(1) }} {{ (h / 4)|round(1) }}-{{ (w / 2)|round(1) }}-{{ (h / 4)|round(1) }}v-{{ (h / 2)|round(1) }}z"/>
+{%- endmacro %}
+{% import _self as draw %}
+{% set brands = ['shopify', 'gmail', 'canva', 'wordpress', 'stripe', 'instagram', 'notion'] %}
+{% include 'components/site/_brands.html.twig' with {names: brands} only %}
+<div class="sign mk-forest" data-sign="{{ sign }}"{% if state is defined %} data-state="{{ state }}"{% endif %} aria-hidden="true">
+  <svg class="sign__art" viewBox="0 0 800 440" focusable="false">
+  {% if sign == 'devices' %}
+    <g class="sign__threads"><path d="M400 148c0 56-195-6-195 46"/><path d="M400 148c0 60 84 22 84 82"/><path d="M400 148c0 56 284-2 284 66"/></g>
+    <g class="sign__lights"><path class="sign__up" pathLength="1" d="M205 194c0-52 195 10 195-46"/><path class="sign__down" pathLength="1" d="M400 148c0 60 84 22 84 82"/><path class="sign__down" pathLength="1" d="M400 148c0 56 284-2 284 66"/></g>
+    <g class="sign__heart"><path class="sign__comb" d="M400 28l50 28.9v57.7l-50 28.9-50-28.9V56.9z"/><g transform="translate(375 52) scale(.25)">{% include 'components/parts/_dot_mark.html.twig' only %}</g></g>
+    <g class="sign__device"><rect x="50" y="194" width="310" height="196" rx="16"/><rect class="sign__glass" x="62" y="206" width="286" height="172" rx="8"/><path class="sign__foot" d="M22 392h366c0 12-8 18-20 18H42c-12 0-20-6-20-18z"/></g>
+    <g class="sign__device"><rect x="404" y="230" width="160" height="180" rx="18"/><rect class="sign__glass" x="415" y="241" width="138" height="158" rx="9"/></g>
+    <g class="sign__device"><rect x="630" y="214" width="108" height="196" rx="22"/><rect class="sign__glass" x="638" y="222" width="92" height="180" rx="15"/></g>
+    {% for place in [[205, 292, 54, 'is-new'], [484, 320, 39, 'is-late'], [684, 312, 29, 'is-late']] %}
+      {% set x = place[0] %}{% set y = place[1] %}{% set w = place[2] %}{% set gap = w * 1.09 %}{% set drop = w * 0.95 %}
+      {{ draw.cell('gmail', x - gap, y, w) }}{{ draw.cell('shopify', x - gap / 2, y - drop, w) }}{{ draw.cell('canva', x + gap / 2, y - drop, w) }}{{ draw.cell('stripe', x + gap, y, w) }}{{ draw.cell('wordpress', x - gap / 2, y + drop, w) }}{{ draw.cell('instagram', x + gap / 2, y + drop, w) }}
+      {{ draw.empty(x, y, w) }}{{ draw.cell('notion', x, y, w, place[3]) }}
+    {% endfor %}
+  {% else %}
+    {% set ways = sign == 'mail' ? {wide: 'M330 176c70 0 74 44 146 44', tall: 'M222 336c0 40-14 44-14 86', snug: 'M176 190c30 0 34-34 64-34'} : {wide: 'M298 268c80 0 70-62 152-62', tall: 'M210 300c0 18-6 26-6 44', snug: 'M212 222c58 8 92-6 92-54'} %}
+    {% for size, way in ways %}<g class="sign__threads sign__{{ size }}"><path d="{{ way }}"/></g><g class="sign__lights sign__{{ size }}"><path class="sign__run" pathLength="1" d="{{ way }}"/></g>{% endfor %}
+    {% if sign == 'mail' %}
+      <g class="sign__nest sign__far">
+        {% for spot in [['gmail', 516, 220], ['shopify', 562, 140], ['canva', 654, 140], ['stripe', 700, 220], ['wordpress', 562, 300], ['instagram', 654, 300]] %}{{ draw.empty(spot[1], spot[2], 84) }}{{ draw.cell(spot[0], spot[1], spot[2], 84, 'is-asleep') }}{% endfor %}
+        <g class="sign__safe"><path class="sign__comb" d="M608 171.5l42 24.2v48.5l-42 24.3-42-24.3v-48.5z"/><g class="sign__lock" transform="translate(608 226)"><path class="sign__shackle" d="M-10.5-6v-9.5a10.5 10.5 0 0 1 21 0V-6"/><rect x="-17" y="-7" width="34" height="26" rx="6"/><path class="sign__hole" d="M0 3v6"/></g></g>
+      </g>
+      <g class="sign__near">
+        <clipPath id="sign-slot"><path d="M0-40h800v416H0z"/></clipPath>
+        <path class="sign__back" d="M92 214h260v158a14 14 0 0 1-14 14H106a14 14 0 0 1-14-14z"/>
+        <path class="sign__flap" d="M92 214h260l-118-92a20 20 0 0 0-24 0z"/>
+        <g clip-path="url(#sign-slot)"><g class="sign__letter"><rect x="112" y="76" width="220" height="250" rx="16"/><g transform="translate(209 92) scale(.126)">{% include 'components/parts/_dot_mark.html.twig' only %}</g><path class="sign__lines" d="M150 142h144"/><g class="sign__press"><rect x="132" y="158" width="180" height="38" rx="12"/><text x="222" y="182">{{ 'sign.mail.button'|trans }}</text></g></g></g>
+        <path class="sign__front" d="M92 214l118 88a20 20 0 0 0 24 0l118-88v158a14 14 0 0 1-14 14H106a14 14 0 0 1-14-14z"/>
+        <path class="sign__shut" d="M92 214h260l-118 94a20 20 0 0 1-24 0z"/>
+        <g class="sign__tap" transform="translate(300 194)"><circle class="sign__ring" r="17"/><circle r="13"/></g>
+      </g>
+    {% else %}
+      <g class="sign__far"><g class="sign__device sign__device--far"><rect x="450" y="106" width="292" height="194" rx="16"/><rect class="sign__glass" x="462" y="118" width="268" height="170" rx="8"/><path class="sign__foot" d="M418 302h356c0 12-8 18-20 18H438c-12 0-20-6-20-18z"/></g>
+      {% for spot in [['gmail', 540, 203], ['shopify', 568, 154], ['canva', 624, 154], ['stripe', 652, 203], ['wordpress', 568, 252], ['instagram', 624, 252]] %}{{ draw.cell(spot[0], spot[1], spot[2], 51, 'is-asleep') }}{% endfor %}
+      <g class="sign__safe"><path class="sign__comb" d="M596 171l27.7 16v32L596 235l-27.7-16v-32z"/><g class="sign__lock" transform="translate(596 207) scale(.68)"><path class="sign__shackle" d="M-10.5-6v-9.5a10.5 10.5 0 0 1 21 0V-6"/><rect x="-17" y="-7" width="34" height="26" rx="6"/><path class="sign__hole" d="M0 3v6"/></g></g></g>
+      <g class="sign__near"><g class="sign__device"><rect x="112" y="34" width="196" height="372" rx="34"/><rect class="sign__glass" x="122" y="44" width="176" height="352" rx="25"/><rect class="sign__eye" x="186" y="54" width="48" height="13" rx="6.5"/></g>
+      <g class="sign__letter"><rect x="132" y="128" width="156" height="176" rx="18"/><g transform="translate(199.5 144) scale(.105)">{% include 'components/parts/_dot_mark.html.twig' only %}</g><text class="sign__ask" x="210" y="206">{{ 'sign.approve.ask'|trans }}</text><path class="sign__lines" d="M156 224h108"/><g class="sign__press"><rect x="144" y="249" width="132" height="38" rx="12"/><text x="210" y="273">{{ 'sign.approve.button'|trans }}</text></g></g>
+      <g class="sign__tap" transform="translate(262 284)"><circle class="sign__ring" r="17"/><circle r="13"/></g></g>
+    {% endif %}
+  {% endif %}
+  </svg>
+</div>

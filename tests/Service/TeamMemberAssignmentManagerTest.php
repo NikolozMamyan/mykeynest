@@ -147,7 +147,7 @@ final class TeamMemberAssignmentManagerTest extends TestCase
         [$manager] = $this->createAssignmentManager($users, $this->createMock(OrganizationMemberRepository::class), $this->createMock(TeamMemberRepository::class), $entityManager);
 
         $this->expectException(\DomainException::class);
-        $this->expectExceptionMessage('Toutes les licences sont attribuées.');
+        $this->expectExceptionMessage('team.error.no_licence');
         $manager->assign((new Team())->setOwner($owner)->setOrganization($organization), 'free@example.test', TeamRole::MEMBER, $owner);
     }
 

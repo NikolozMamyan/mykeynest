@@ -3,12 +3,11 @@
 {% block title %}{{ 'extension_onboarding.title'|trans }}{% endblock %}
 {% block breadcrumb %}{% endblock %}
 
-{% block body_class %}public-page extension-onboarding-page{% endblock %}
+{% block body_class %}extension-onboarding-page{% endblock %}
 
-{% block stylesheets %}
-  {{ parent() }}
-  <link rel="stylesheet" href="{{ asset('styles/pages/public-shell.css') }}">
-  <link rel="stylesheet" href="{{ asset('styles/pages/extension-onboarding.css') }}">
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/stage.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/pages/extension.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -41,92 +40,62 @@
            data-start-csrf="{{ csrf_token('extension_pairing_start') }}"
            data-complete-csrf="{{ csrf_token('extension_pairing_complete') }}"
            data-translations="{{ onboardingClientTranslations|json_encode|e('html_attr') }}">
-    {% include 'components/parts/_public_auth_header.html.twig' %}
+    <header class="onboarding-top">
+      {% include 'components/parts/logo.html.twig' %}
+      {% include 'components/parts/app_lang_switcher.html.twig' %}
+    </header>
+
     <div class="onboarding-install" id="installView">
-      <div class="onboarding-layout">
-        <div class="onboarding-copy">
-          <span class="onboarding-copy__eyebrow">{{ 'extension_onboarding.step'|trans }}</span>
-          <h1>{{ 'extension_onboarding.heading'|trans }} <span>{{ 'extension_onboarding.heading_accent'|trans }}</span></h1>
-          <p class="onboarding-copy__lead">
-            {{ 'extension_onboarding.lead'|trans }}
-          </p>
+      <div class="onboarding-copy">
+        <h1 class="mk-title">{{ (isReconnect ? 'extension_onboarding.reconnect_heading' : 'extension_onboarding.heading')|trans }}</h1>
+        <p class="mk-lead">{{ (isReconnect ? 'extension_onboarding.reconnect_lead' : 'extension_onboarding.lead')|trans }}</p>
 
-          <ul class="onboarding-benefits">
-            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>{{ 'extension_onboarding.benefit_autofill'|trans }}</span></li>
-            <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>{{ 'extension_onboarding.benefit_pairing'|trans }}</span></li>
-          </ul>
-
-          {% if isMobileDevice %}
-            <div class="onboarding-mobile-notice">
-              <strong><i class="fa-solid fa-desktop"></i> {{ 'extension_onboarding.mobile_title'|trans }}</strong>
-              {{ 'extension_onboarding.mobile_text'|trans }}
-            </div>
-
-            <form method="post" action="{{ path('app_extension_onboarding_defer') }}" class="onboarding-actions">
-              <input type="hidden" name="_token" value="{{ csrf_token('extension_onboarding_defer') }}">
-              <button class="btn btn-primary onboarding-button" type="submit">{{ 'extension_onboarding.mobile_continue'|trans }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-            </form>
-          {% else %}
-            <div class="onboarding-actions">
-              <a href="{{ chromeWebStoreUrl }}" target="_blank" rel="noopener" class="btn btn-primary onboarding-button" id="installExtensionButton">
-                <i class="fa-brands fa-chrome" aria-hidden="true"></i> {{ 'extension_onboarding.install'|trans }}
-              </a>
-              <button type="button" class="btn btn-outline onboarding-button" id="retryPairingButton">
-                {{ 'extension_onboarding.already_installed'|trans }}
-              </button>
-            </div>
-
-            <p class="onboarding-install-status" id="installStatus" aria-live="polite">
-              <i class="fa-solid fa-wand-magic-sparkles"></i> {{ 'extension_onboarding.install_status'|trans }}
-            </p>
-          {% endif %}
-        </div>
-        <div class="onboarding-visual" aria-hidden="true">
-          <span class="onboarding-visual__label"><i class="fa-solid fa-shield-halved"></i> {{ 'extension_onboarding.eyebrow'|trans }}</span>
-          {% include 'components/parts/_extension_browser_preview.html.twig' %}
-          <div class="onboarding-visual__caption">
-            <strong>{{ 'extension_onboarding.visual.title'|trans }}</strong>
-            <p>{{ 'extension_onboarding.visual.text'|trans }}</p>
+        {% if isMobileDevice %}
+          <div class="mk-note">
+            <i class="fas fa-laptop" aria-hidden="true"></i>
+            <p class="mk-note__text"><strong>{{ 'extension_onboarding.mobile_title'|trans }}</strong><br>{{ 'extension_onboarding.mobile_text'|trans }}</p>
           </div>
-        </div>
+        {% else %}
+          <div class="mk-note mk-note--warn" id="otherBrowserNote" hidden>
+            <i class="fas fa-circle-info" aria-hidden="true"></i>
+            <p class="mk-note__text">{{ 'extension_onboarding.other_browser'|trans }}</p>
+          </div>
+          <div class="mk-actions" id="installActions">
+            <a href="{{ chromeWebStoreUrl }}" target="_blank" rel="noopener" class="mk-btn" id="installExtensionButton">{{ 'extension_onboarding.install'|trans }}</a>
+            <button type="button" class="mk-btn mk-btn--quiet" id="retryPairingButton">{{ 'extension_onboarding.already_installed'|trans }}</button>
+          </div>
+          <p class="mk-small" id="installStatus" role="status"></p>
+        {% endif %}
+
+        {% if isReconnect %}
+          <a class="mk-link onboarding-skip" href="{{ path('app_dashboard') }}">{{ 'extension_onboarding.skip_reconnect'|trans }}</a>
+        {% else %}
+          <form method="post" action="{{ path('app_extension_onboarding_defer') }}" class="onboarding-skip">
+            <input type="hidden" name="_token" value="{{ csrf_token('extension_onboarding_defer') }}">
+            <button class="{{ isMobileDevice ? 'mk-btn mk-btn--block' : 'mk-link' }}" type="submit">{{ (isMobileDevice ? 'extension_onboarding.mobile_continue' : 'extension_onboarding.skip')|trans }}</button>
+          </form>
+        {% endif %}
       </div>
-      <p class="onboarding-privacy"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ 'extension_onboarding.privacy'|trans }}</p>
+      <div class="mk-forest onboarding-visual">
+        {% include 'components/parts/_extension_stage.html.twig' with {email: app.user.email} only %}
+      </div>
     </div>
 
     {% if not isMobileDevice %}
-      <div class="onboarding-checking" id="checkingView" aria-hidden="true">
-        <div class="onboarding-checking__content" role="status" aria-live="polite">
-          <div class="spinner-stage" aria-hidden="true">
-            <div class="bound"></div>
-            <div class="main_spinner">
-              <div class="center_mass"></div>
-              <div class="dot dot_1"></div>
-              <div class="dot dot_2"></div>
-            </div>
-            <div class="spinner-result spinner-result--success"><i class="fa-solid fa-check"></i></div>
-            <div class="spinner-result spinner-result--error"><i class="fa-solid fa-xmark"></i></div>
-          </div>
-
+      <div class="mk-panel onboarding-checking" id="checkingView" aria-hidden="true">
+        <ol class="onboarding-steps" aria-label="{{ 'extension_onboarding.checking.progress_aria'|trans }}">
+          {% for step in ['install', 'detect', 'connect'] %}
+            <li class="{{ loop.first ? 'is-active' }}" data-step="{{ step }}"><span aria-hidden="true"><i class="fas fa-check"></i></span>{{ ('extension_onboarding.checking.step_' ~ step)|trans }}</li>
+          {% endfor %}
+        </ol>
+        <div role="status">
           <h2 id="pairingStatusTitle">{{ 'extension_onboarding.checking.title'|trans }}</h2>
-          <p class="onboarding-checking__message" id="pairingStatusMessage">{{ 'extension_onboarding.checking.message'|trans }}</p>
-
-          <div class="onboarding-checking__actions">
-            <button type="button" class="btn btn-primary onboarding-button" id="checkingRetryButton" hidden>
-              <i class="fa-solid fa-rotate"></i> {{ 'extension_onboarding.checking.retry'|trans }}
-            </button>
-            <button type="button" class="btn btn-outline onboarding-button" id="backToInstallButton">
-              {{ 'extension_onboarding.checking.back'|trans }}
-            </button>
-            <a href="{{ path('app_dashboard') }}" class="btn btn-primary onboarding-button" id="continueButton" hidden>
-              {{ 'extension_onboarding.checking.continue'|trans }} <i class="fa-solid fa-arrow-right"></i>
-            </a>
-          </div>
-
-          <div class="onboarding-progress" aria-label="{{ 'extension_onboarding.checking.progress_aria'|trans }}">
-            <span class="onboarding-progress__dot is-active" data-step="install"></span>
-            <span class="onboarding-progress__dot" data-step="detect"></span>
-            <span class="onboarding-progress__dot" data-step="connect"></span>
-          </div>
+          <p id="pairingStatusMessage">{{ 'extension_onboarding.checking.message'|trans }}</p>
+        </div>
+        <div class="mk-actions">
+          <button type="button" class="mk-btn" id="checkingRetryButton" hidden>{{ 'extension_onboarding.checking.retry'|trans }}</button>
+          <button type="button" class="mk-btn mk-btn--quiet" id="backToInstallButton">{{ 'extension_onboarding.checking.back'|trans }}</button>
+          <a href="{{ path('app_dashboard') }}" class="mk-btn" id="continueButton" hidden>{{ 'extension_onboarding.checking.continue'|trans }}</a>
         </div>
       </div>
     {% endif %}
@@ -151,6 +120,13 @@
         const translations = JSON.parse(root.dataset.translations || '{}');
         const installReloadKey = 'mykeynest.extension-install-reload';
         const verificationReloadDelay = 1500;
+        // The extension comes from the Chrome Web Store: Firefox and Safari cannot install it.
+        const canInstall = Boolean(window.chrome) && !/firefox/i.test(navigator.userAgent);
+        if (!canInstall) {
+          document.getElementById('otherBrowserNote').hidden = false;
+          document.getElementById('installActions').hidden = true;
+          root.querySelector('.onboarding-skip.mk-link, .onboarding-skip .mk-link').classList.replace('mk-link', 'mk-btn');
+        }
         let pairingInProgress = false;
         let pairingCompleted = false;
         let verificationReloadTimer = null;
@@ -227,9 +203,12 @@
           }, verificationReloadDelay);
         };
 
+        // One question at a time, and none while the tab is hidden: a slow server must not see them pile up.
+        let completionAsked = false;
         const pollCompletionState = async () => {
-          if (pairingCompleted) return;
+          if (pairingCompleted || completionAsked || document.hidden) return;
 
+          completionAsked = true;
           try {
             const response = await fetch(root.dataset.statusUrl, {
               method: 'GET',
@@ -243,12 +222,14 @@
             if (!response.ok) return;
 
             const data = await response.json();
-            if (data.completed) {
+            if (data.completed && !pairingCompleted) {
               showChecking();
               finishPairing(data.redirectUrl);
             }
           } catch (error) {
             // Le pairing actif reste la source principale ; le polling est un filet de sécurité.
+          } finally {
+            completionAsked = false;
           }
         };
 
@@ -385,11 +366,11 @@
             if (!extensionDetected) {
               if (root.classList.contains('is-checking')) {
                 setStep('detect');
-                setStatus(translations.checking_title, '');
+                setStatus(translations.checking_title, translations.waiting_install);
                 window.sessionStorage.setItem(installReloadKey, 'checking');
                 scheduleVerificationReload();
               } else {
-                installStatus.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${translations.waiting_install}`;
+                installStatus.textContent = canInstall ? translations.waiting_install : '';
               }
             } else {
               window.sessionStorage.removeItem(installReloadKey);
@@ -411,6 +392,13 @@
           detectAndPair(true);
         });
         backButton.addEventListener('click', showInstall);
+        root.querySelector('form.onboarding-skip')?.addEventListener('submit', () => {
+          // The form decides where to go next, not a check still in progress.
+          pairingCompleted = true;
+          window.clearInterval(completionPollTimer);
+          window.clearTimeout(verificationReloadTimer);
+          window.sessionStorage.removeItem(installReloadKey);
+        });
         installButton.addEventListener('click', () => {
           window.sessionStorage.setItem(installReloadKey, 'pending');
           beginChecking();
@@ -433,7 +421,7 @@
           detectAndPair(false);
         }
         if (!isReconnect) {
-          completionPollTimer = window.setInterval(pollCompletionState, 500);
+          completionPollTimer = window.setInterval(pollCompletionState, 1000);
           pollCompletionState();
         }
         window.setInterval(() => {

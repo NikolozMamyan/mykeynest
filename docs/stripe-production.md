@@ -97,7 +97,8 @@ Le passage Pro vers Team ne dépend pas du portail : l'application facture immé
 4. Préparer la nouvelle release sans encore basculer le trafic dessus.
 5. Depuis cette release, exécuter `php bin/console doctrine:migrations:migrate --no-interaction` puis `php bin/console asset-map:compile`.
 6. Basculer le trafic sur la release et vérifier immédiatement la santé de l'application et du endpoint webhook.
-7. Effectuer un paiement Pro et un paiement Team en mode test, vérifier le plan, le nombre de sièges et la ligne dans l'administration.
-8. Effectuer un paiement live contrôlé, puis une résiliation depuis le portail.
+7. Une seule fois, après la version du 31 décembre 2026 : sauvegarder la base, puis exécuter `php bin/console app:note:encrypt` pour chiffrer les notes déjà enregistrées. À faire après la bascule : l'ancienne version ne sait pas les lire.
+8. Effectuer un paiement Pro et un paiement Team en mode test, vérifier le plan, le nombre de sièges et la ligne dans l'administration.
+9. Effectuer un paiement live contrôlé, puis une résiliation depuis le portail.
 
 Références : [abonnements Checkout](https://docs.stripe.com/payments/checkout/build-subscriptions), [webhooks d'abonnement](https://docs.stripe.com/billing/subscriptions/webhooks), [quantités ajustables](https://docs.stripe.com/payments/checkout/adjustable-quantity), [bonnes pratiques webhook](https://docs.stripe.com/webhooks).

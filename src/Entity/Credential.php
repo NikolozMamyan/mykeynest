@@ -22,11 +22,11 @@ class Credential
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'Le nom est obligatoire')]
+    #[Assert\NotBlank(message: 'credential.form.name.required')]
     private ?string $name = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'Le domaine est obligatoire')]
+    #[Assert\NotBlank(message: 'credential.form.site.required')]
     private ?string $domain = null;
 
     #[ORM\Column(length: 2048, nullable: true)]
@@ -36,11 +36,11 @@ class Credential
     private ?string $loginUrl = null;
 
     #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'Le nom d\'utilisateur est obligatoire')]
+    #[Assert\NotBlank(message: 'credential.form.username.required')]
     private ?string $username = null;
 
     #[ORM\Column(type: 'text')]
-    #[Assert\NotBlank(message: 'Le mot de passe est obligatoire')]
+    #[Assert\NotBlank(message: 'credential.form.password.required')]
     private ?string $password = null;
 
     #[ORM\ManyToOne(inversedBy: 'credentials')]

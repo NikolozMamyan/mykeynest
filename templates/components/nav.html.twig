@@ -1,69 +1,56 @@
-<nav class="landing-nav"
-     role="navigation"
-     aria-label="{{ 'landing.nav.aria'|trans }}"
-     data-controller="nav">
-  <div class="nav-container">
+{# The bar of the public site. Its words open sheets of links; on phones it is one full page. #}
+{% trans_default_domain 'site' %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% set route = app.request.attributes.get('_route') %}
+{% set groups = {
+  product: [
+    {key: 'share', icon: 'share', route: 'site_share'},
+    {key: 'extension', icon: 'puzzle', route: 'site_extension'},
+    {key: 'security', icon: 'shield', route: 'app_security'}
+  ],
+  who: [
+    {key: 'teams', icon: 'team', route: 'business_password_manager'},
+    {key: 'agencies', icon: 'case', route: 'site_agencies'},
+    {key: 'switch', icon: 'swap', route: 'site_switch'}
+  ],
+  tools: [
+    {key: 'generator', icon: 'wand', route: 'app_public_generator'},
+    {key: 'passphrase', icon: 'words', route: 'site_passphrase'},
+    {key: 'tester', icon: 'gauge', route: 'site_tester'},
+    {key: 'check', icon: 'list', route: 'business_audit'}
+  ]
+} %}
+<nav class="landing-nav" aria-label="{{ 'nav.aria'|trans }}" data-controller="nav">
+  <div class="landing-nav__bar">
     {% include 'components/parts/logo.html.twig' %}
 
-    <button class="btn nav-toggle"
-            type="button"
-            aria-label="{{ app.request.locale == 'en' ? 'Open navigation menu' : 'Ouvrir le menu de navigation' }}"
-            aria-controls="primary-nav"
-      aria-expanded="false"
-      data-nav-target="toggle"
-      data-action="click->nav#toggleMenu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-        <path d="M4 7h16M4 12h16M4 17h16" />
-      </svg>
-    </button>
+    <button class="landing-nav__burger" type="button" aria-controls="site-menu" aria-expanded="false" data-nav-target="burger" data-action="nav#toggleMenu"
+            aria-label="{{ 'nav.open'|trans }}" data-open="{{ 'nav.open'|trans }}" data-close="{{ 'nav.close'|trans }}"><i></i><i></i></button>
 
-    <div class="nav-links"
-         id="primary-nav"
-         data-nav-target="menu"
-         data-action="click->nav#closeOnLink">
-      <div class="nav-lang nav-lang-mobile" role="group" aria-label="{{ 'landing.nav.language'|trans }}">
-        {% set route = app.request.attributes.get('_route') %}
+    <div class="landing-nav__menu" id="site-menu" data-nav-target="menu">
+      {% for name, links in groups %}
+        <div class="landing-nav__group" data-action="pointerenter->nav#enter pointerleave->nav#leave focusout->nav#blur">
+          <button type="button" class="landing-nav__word" aria-expanded="false" aria-controls="menu-{{ name }}" data-nav-target="opener" data-action="nav#toggleSheet"{{ route in links|column('route') ? ' data-current' }}>{{ ('nav.' ~ name)|trans }}{% include 'components/mk/_icon.html.twig' with {name: 'chevron'} only %}</button>
+          <div class="landing-nav__sheet" id="menu-{{ name }}">
+            <p aria-hidden="true">{{ ('nav.' ~ name)|trans }}</p>
+            {% for link in links %}
+              <a href="{{ path(link.route, l) }}"{{ route == link.route ? ' aria-current="page"' }}>
+                {%- include 'components/mk/_icon.html.twig' with {name: link.icon} only -%}
+                <span><b>{{ ('link.' ~ link.key ~ '.title')|trans }}</b><small>{{ ('link.' ~ link.key ~ '.text')|trans }}</small></span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+      <a class="landing-nav__word" href="{{ path('site_pricing', l) }}"{{ route == 'site_pricing' ? ' aria-current="page"' }}>{{ 'nav.pricing'|trans }}</a>
+      <a class="landing-nav__word" href="{{ path('app_help_center', l) }}"{{ route starts with 'app_help' ? ' aria-current="page"' }}>{{ 'nav.help'|trans }}</a>
+      <a class="landing-nav__word" href="{{ path('blog_index', {_locale: app.request.locale}) }}"{{ route starts with 'blog_' ? ' aria-current="page"' }}>{{ 'nav.blog'|trans }}</a>
 
-        {% if route starts with 'blog_' %}
-          {% include 'components/parts/blog_lang_switcher.html.twig' %}
-        {% else %}
-          {% include 'components/parts/lang_switcher.html.twig' %}
-        {% endif %}
-      </div>
-
-      <a href="/#features" class="nav-link" data-action="click->nav#smoothScroll">{{ 'landing.nav.features'|trans }}</a>
-      <a href="/#pricing" class="nav-link" data-action="click->nav#smoothScroll">{{ 'landing.nav.pricing'|trans }}</a>
-      <a href="{{ path('app_help_center', app.request.locale == 'en' ? {lang: 'en'} : {}) }}" class="nav-link">{{ 'landing.footer.links.help_center'|trans }}</a>
-
-      <a href="{{ path('blog_index', { _locale: app.request.locale }) }}"
-         lang="{{ app.request.locale }}"
-         class="nav-link">
-        {{ 'landing.footer.links.blog'|trans }}
-      </a>
-
-      <div class="nav-cta nav-cta-mobile">
-        <a href="{{ path('show_login', app.request.locale == 'en' ? {lang: 'en'} : {}) }}" class="btn btn-outline">{{ 'landing.nav.login'|trans }}</a>
-        <a href="{{ path('show_register', app.request.locale == 'en' ? {lang: 'en'} : {}) }}" class="btn btn-primary">{{ 'landing.nav.free_trial'|trans }}</a>
-      </div>
-    </div>
-
-    <div class="nav-cta">
-      <a href="{{ path('show_login', app.request.locale == 'en' ? {lang: 'en'} : {}) }}" class="btn btn-outline">{{ 'landing.nav.login'|trans }}</a>
-      <a href="{{ path('show_register', app.request.locale == 'en' ? {lang: 'en'} : {}) }}" class="btn btn-primary">{{ 'landing.nav.free_trial'|trans }}</a>
-
-      <div class="nav-lang" role="group" aria-label="{{ 'landing.nav.language'|trans }}">
-        {% set route = app.request.attributes.get('_route') %}
-
-        {% if route starts with 'blog_' %}
-          {% include 'components/parts/blog_lang_switcher.html.twig' %}
-        {% else %}
-          {% include 'components/parts/lang_switcher.html.twig' %}
-        {% endif %}
+      <div class="landing-nav__end">
+        {% include 'components/parts/lang_switcher.html.twig' %}
+        <a class="landing-nav__word" href="{{ path('show_login', l) }}">{{ 'nav.login'|trans }}</a>
+        <a class="mk-btn mk-btn--s" href="{{ path('show_register', l) }}">{{ 'nav.register'|trans }}</a>
       </div>
     </div>
   </div>
-  <div class="nav-overlay"
-       aria-hidden="true"
-       data-nav-target="overlay"
-       data-action="click->nav#closeMenu"></div>
 </nav>

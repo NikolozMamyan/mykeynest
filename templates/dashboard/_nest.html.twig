@@ -1,0 +1,59 @@
+{# The nest: one cell per saved password. Params: nest, planAccess #}
+{% set isNew = nest.total == 0 %}
+<section class="mk-forest nest-panel{{ isNew ? ' nest-panel--new' }}" aria-labelledby="nest-title">
+  <div class="nest-panel__text">
+    {% if isNew %}
+      <h2 id="nest-title">{{ 'home.nest.new_title'|trans }}</h2>
+      <p>{{ 'home.nest.new_text'|trans }}</p>
+      <div class="nest-panel__actions">
+        <a class="mk-btn mk-btn--light" href="{{ path('credential_new') }}">{{ 'vault.empty.action'|trans }}</a>
+        {% if planAccess.credentialImport %}
+          <a class="mk-btn mk-btn--light-line" href="{{ path('credential_import') }}">{{ 'home.nest.new_import'|trans }}</a>
+        {% endif %}
+      </div>
+    {% else %}
+      <h2 id="nest-title">{{ 'home.nest.count'|trans({'%count%': nest.total}) }}</h2>
+      <ul class="mk-states">
+        {% for state in ['good', 'reused', 'weak']|filter(state => attribute(nest, state) > 0) %}
+          <li class="is-{{ state }}">{{ ('home.nest.' ~ state)|trans({'%count%': attribute(nest, state)}) }}</li>
+        {% endfor %}
+      </ul>
+      {% if nest.detailed %}
+        <div class="nest-panel__actions"><a class="mk-btn {{ nest.weak + nest.reused > 0 ? 'mk-btn--light' : 'mk-btn--light-line' }}" href="{{ path('app_security_checker') }}">{{ 'home.nest.check'|trans }}</a></div>
+      {% elseif nest.limit is not null %}
+        <p class="nest-panel__limit">{{ 'home.nest.limit'|trans({'%count%': nest.total, '%limit%': nest.limit}) }}</p>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  {% if isNew %}
+    <div class="tour-door">
+      <div class="tour-door__scene" data-controller="play" data-play-demo-value="900" data-play-loop-value="true" inert>{% include 'components/parts/_play.html.twig' only %}</div>
+      <p class="tour-door__plate"><i aria-hidden="true"></i><span><a href="{{ path('app_tour') }}">{{ 'invite.title'|trans({}, 'product_guide') }}</a>{{ 'invite.text'|trans({}, 'product_guide') }}</span></p>
+    </div>
+  {% else %}
+    <div class="nest">
+      <ul aria-label="{{ 'home.nest.aria'|trans }}">
+        {%- for cell in nest.cells -%}
+          {%- set mark = site_mark(cell.name, cell.domain) -%}
+          <li style="--i:{{ loop.index0 }}">
+            <a class="nest__cell {{ cell.state ? 'is-' ~ cell.state : 'nest__cell--plain' }}{{ mark.logo ? ' has-logo' }}" href="{{ path('credential_show', {id: cell.id}) }}" title="{{ cell.name }}"
+               data-cell-of="{{ cell.id }}"{% if mark.site and not mark.logo %} data-site-host="{{ mark.site }}"{% endif %}
+               aria-label="{{ cell.state ? ('home.nest.state.' ~ cell.state)|trans({'%name%': cell.name}) : cell.name }}">
+              {%- include 'components/mk/_mark.html.twig' with {mark: mark} only -%}
+            </a>
+          </li>
+        {%- endfor -%}
+        {%- if nest.more > 0 -%}
+          <li style="--i:{{ nest.cells|length }}"><a class="nest__cell nest__cell--more" href="{{ path('app_credential') }}" aria-label="{{ 'home.nest.more'|trans({'%count%': nest.more}) }}">+{{ nest.more }}</a></li>
+        {%- endif -%}
+        {%- if nest.empty > 0 and planAccess.canCreateCredential -%}
+          <li style="--i:{{ nest.cells|length }}"><a class="nest__cell nest__cell--add" href="{{ path('credential_new') }}" title="{{ 'vault.add'|trans }}" aria-label="{{ 'vault.add'|trans }}"><i class="fas fa-plus" aria-hidden="true"></i></a></li>
+          {%- if nest.empty > 1 %}{% for i in 2..nest.empty -%}
+            <li class="nest__spare" aria-hidden="true"><span class="nest__cell nest__cell--empty"></span></li>
+          {%- endfor %}{% endif -%}
+        {%- endif -%}
+      </ul>
+    </div>
+  {% endif %}
+</section>

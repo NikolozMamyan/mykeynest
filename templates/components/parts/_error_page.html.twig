@@ -1,0 +1,39 @@
+{# An error, on the door of the nest. It stands alone: it must still open when something else is broken.
+   Params: error (not_found, forbidden, generic) #}
+{% set locale = app.request.locale %}
+{% set l = locale == 'en' ? {lang: 'en'} : {} %}
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow,noarchive">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#0b1f17" data-light="#0b1f17">
+    <title>{{ ('error_pages.' ~ error ~ '.title')|trans({}, 'messages', locale) }} | MYKEYNEST</title>
+    {% include 'components/parts/_theme_boot.html.twig' %}
+    {% include 'components/parts/_icons.html.twig' only %}
+    {% for sheet in ['global', 'components/mk', 'components/logo', 'site', 'components/brands', 'site/door'] %}<link rel="stylesheet" href="{{ asset('styles/' ~ sheet ~ '.css') }}">
+    {% endfor %}
+  </head>
+  <body class="site public-page">
+    {% include 'components/parts/_public_auth_header.html.twig' %}
+    {% embed 'components/site/_door.html.twig' with {dial: {not_found: 'lock', forbidden: 'person', generic: 'cut'}[error]}|merge(error == 'generic' ? {} : {digits: error == 'forbidden' ? [4, 3] : [4, 4]}) %}
+      {% trans_default_domain 'messages' %}
+      {% block card %}
+        <h1 class="door__title" id="page-title">{{ ('error_pages.' ~ error ~ '.heading')|trans({}, null, locale) }}</h1>
+        <p class="door__lead">{{ ('error_pages.' ~ error ~ '.description')|trans({}, null, locale) }}</p>
+        <div class="door__actions">
+          {% if error == 'forbidden' %}
+            <a class="mk-btn mk-btn--l mk-btn--block" href="{{ path('app_credential') }}">{{ 'error_pages.forbidden.back'|trans({}, null, locale) }}</a>
+            <a class="mk-btn mk-btn--l mk-btn--quiet mk-btn--block" href="{{ path('app_subscription') }}">{{ 'error_pages.forbidden.plans'|trans({}, null, locale) }}</a>
+          {% else %}
+            <a class="mk-btn mk-btn--l mk-btn--block" href="{{ path('app_landing', l) }}">{{ 'error_pages.generic.back'|trans({}, null, locale) }}</a>
+            {% if error == 'not_found' %}<a class="mk-btn mk-btn--l mk-btn--quiet mk-btn--block" href="{{ path('show_login', l) }}">{{ 'error_pages.not_found.login'|trans({}, null, locale) }}</a>{% endif %}
+          {% endif %}
+        </div>
+      {% endblock %}
+      {% block under %}{% if error == 'not_found' %}<p class="door__under">{{ 'error_pages.not_found.seek'|trans({}, null, locale) }} <a href="{{ path('app_help_center', l) }}">{{ 'error_pages.not_found.help'|trans({}, null, locale) }}</a></p>{% endif %}{% endblock %}
+    {% endembed %}
+  </body>
+</html>

@@ -38,7 +38,7 @@ private function commonVars(): array
     #[Route('/securite', name: 'app_security', methods: ['GET'])]
     public function security(): Response
     {
-        return $this->render('legal/security.html.twig');
+        return $this->render('site/security.html.twig');
     }
 
     #[Route('/cgv', name: 'legal_cgv', methods: ['GET'])]
@@ -53,7 +53,7 @@ private function commonVars(): array
     public function privacy(): Response
     {
         $variables = $this->commonVars();
-        $variables['updated_at'] = new \DateTimeImmutable('2026-08-20');
+        $variables['updated_at'] = new \DateTimeImmutable('2026-12-30');
 
         return $this->render('legal/privacy.html.twig', $variables);
     }

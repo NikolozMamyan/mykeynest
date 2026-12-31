@@ -4,5 +4,46 @@
   "reset_password.validation.password_required": "Saisissez un nouveau mot de passe.",
   "reset_password.validation.password_length": "Le mot de passe doit contenir au moins {{ limit }} caractères.",
   "reset_password.validation.password_mismatch": "Les deux mots de passe doivent être identiques.",
-  "credential.form.site.invalid": "Saisissez un domaine ou une adresse HTTPS valide."
+  "credential.form.site.invalid": "Cette adresse n’est pas reconnue. Écrivez-la comme « netflix.com » ou collez un lien en https.",
+  "credential.form.site.required": "Indiquez le site ou l’application.",
+  "credential.form.name.required": "Donnez un nom à ce mot de passe.",
+  "credential.form.username.required": "Indiquez l’identifiant que vous utilisez sur ce site.",
+  "credential.form.password.required": "Saisissez le mot de passe, ou générez-en un.",
+  "user": {
+    "error": {
+      "firstname_required": "Indiquez votre prénom.",
+      "firstname_too_short": "Le prénom doit contenir au moins 2 caractères.",
+      "firstname_too_long": "Le prénom ne peut pas dépasser 50 caractères.",
+      "lastname_required": "Indiquez votre nom.",
+      "lastname_too_short": "Le nom doit contenir au moins 2 caractères.",
+      "lastname_too_long": "Le nom ne peut pas dépasser 50 caractères.",
+      "company_too_long": "Le nom de l’entreprise ne peut pas dépasser 100 caractères.",
+      "email_required": "Indiquez votre adresse e-mail.",
+      "email_invalid": "Cette adresse e-mail n’est pas valable. Exemple : prenom@exemple.fr",
+      "email_too_long": "Cette adresse e-mail est trop longue.",
+      "email_used": "Cette adresse est déjà utilisée par un autre compte.",
+      "phone_too_long": "Ce numéro est trop long.",
+      "phone_invalid": "Ce numéro n’est pas valable. Utilisez des chiffres, des espaces et le signe +."
+    }
+  },
+  "avatar": {
+    "error": {
+      "too_large": "Cette image dépasse 2 Mo. Choisissez-en une plus légère.",
+      "wrong_type": "Ce fichier n’est pas une image JPG, PNG, WebP ou GIF."
+    }
+  },
+  "note": {
+    "form": {
+      "title": {
+        "missing": "Donnez un titre à cette note."
+      }
+    }
+  },
+  "team": {
+    "form": {
+      "name_missing": "Donnez un nom au groupe.",
+      "email_missing": "Indiquez une adresse e-mail.",
+      "email_wrong": "Cette adresse e-mail n’est pas valable. Vérifiez-la, puis réessayez."
+    }
+  }
 }

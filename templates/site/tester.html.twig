@@ -1,0 +1,57 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'tester.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'tester.meta.description'|trans }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/tools.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/tester.css') }}">
+{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% set texts = {show: 'tester.show'|trans, hide: 'tester.hide'|trans, empty: 'tester.empty'|trans, weak: 'tester.advice.weak'|trans, fair: 'tester.advice.fair'|trans, good: 'tester.advice.good'|trans, piece: {}, time: {}} %}
+{% for kind in ['common', 'word', 'year', 'date', 'row', 'same', 'free', 'short'] %}{% set texts = texts|merge({piece: texts.piece|merge({(kind): ('tester.piece.' ~ kind)|trans})}) %}{% endfor %}
+{% for unit in ['now', 'second', 'minute', 'hour', 'day', 'month', 'year', 'years', 'universe'] %}{% set texts = texts|merge({time: texts.time|merge({(unit): ('tester.time.' ~ unit)|trans})}) %}{% endfor %}
+<main id="main-content">
+  <section class="wrap band opener" aria-labelledby="page-title">
+    <header class="site-head tool-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.tester.title'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'tester.title'|trans }}</h1>
+      <p class="site-lead">{{ 'tester.lead'|trans }}</p>
+    </header>
+
+    <div class="siege mk-forest" data-controller="tester" data-level="" data-tester-language-value="{{ app.request.locale }}" data-tester-texts-value="{{ texts|json_encode }}">
+      <div class="siege__field">
+        <label for="tested" class="mk-sr">{{ 'tester.label'|trans }}</label>
+        <input id="tested" type="password" maxlength="64" placeholder="{{ 'tester.label'|trans }}" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore data-tester-target="input" data-action="input->tester#type focus->tester#enter">
+        <button type="button" aria-pressed="false" data-tester-target="eye" data-action="tester#look"><span>{{ 'tester.show'|trans }}</span></button>
+      </div>
+      <p class="siege__samples">{{ 'tester.try'|trans }} {% for i in 1..3 %}<button type="button" data-tester-target="sample" data-action="tester#sample">{{ ('tester.sample.' ~ i)|trans }}</button>{% endfor %}</p>
+
+      <div class="siege__scene">
+        {# Each cell of the wall has its turn to fall #}
+        <div class="siege__wall" aria-hidden="true">
+          {% for row in 0..5 %}<div>{% for i in 1..(row is odd ? 14 : 15) %}<i style="--n:{{ random(0, 99) / 100 }}"></i>{% endfor %}</div>{% endfor %}
+        </div>
+        <p class="siege__time" role="status"><strong data-tester-target="time"></strong><span data-tester-target="rate" hidden>{{ 'tester.rate'|trans }}</span></p>
+      </div>
+      <ol class="siege__pieces" data-tester-target="pieces"></ol>
+      <p class="siege__advice" data-tester-target="advice">{{ 'tester.empty'|trans }}</p>
+    </div>
+  </section>
+
+  <section class="night band" aria-labelledby="order-title">
+    <div class="wrap">
+      <header class="site-head"><h2 class="site-h2" id="order-title">{{ 'tester.order.title'|trans }}</h2></header>
+      {% include 'components/site/_path.html.twig' with {prefix: 'tester.order', count: 4, icons: ['unlocked', 'team', 'eye', 'hourglass']} only %}
+    </div>
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'tester.faq', count: 5} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['generator', 'passphrase', 'check']} only %}
+  {% include 'components/site/_final.html.twig' with {title: 'tester.final.title'|trans} only %}
+</main>
+{% endblock %}

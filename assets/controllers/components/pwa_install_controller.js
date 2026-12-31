@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["banner", "text", "pageInstallButton", "bannerInstallButton", "installHint"];
+  static targets = ["banner", "how", "pageInstallButton", "bannerInstallButton", "installHint"];
 
   connect() {
     this.dismissStorageKey = "pwa-install:dismissed";
@@ -90,29 +90,15 @@ export default class extends Controller {
   }
 
   showBanner(mode) {
-    if (!this.hasBannerTarget || !this.hasTextTarget) {
+    if (!this.hasBannerTarget || this.isStandalone() || this.isDismissed()) {
       return;
     }
 
-    if (this.isStandalone() || this.isDismissed()) {
-      return;
-    }
-
-    this.textTarget.textContent = this.getBannerText(mode);
+    this.howTarget.hidden = mode !== "ios";
     this.bannerInstallButtonTargets.forEach((button) => {
       button.hidden = mode !== "android" || !this.deferredPrompt;
     });
     this.bannerTarget.hidden = false;
-  }
-
-  getBannerText(mode) {
-    const { iosText, androidText } = this.bannerTarget.dataset;
-
-    if (mode === "ios") {
-      return iosText || "Add MYKEYNEST from Share, then Add to Home Screen.";
-    }
-
-    return androidText || "Install MYKEYNEST on your phone for quicker access.";
   }
 
   hideBanner() {
@@ -178,7 +164,7 @@ export default class extends Controller {
         this.installHintTarget.textContent = nextText;
       }
 
-      this.installHintTarget.hidden = false;
+      this.installHintTarget.hidden = !this.installHintTarget.textContent;
     }
   }
 

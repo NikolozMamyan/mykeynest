@@ -15,7 +15,11 @@ final class PrivacyPageTest extends WebTestCase
         self::assertSame('/privacy', parse_url((string) $crawler->filter('link[rel="canonical"]')->attr('href'), PHP_URL_PATH));
         self::assertSelectorTextContains('h1', 'Politique de confidentialité');
         self::assertSelectorTextContains('body', 'llckfoodkfccmibgmpfiodjkpincnfid');
-        self::assertSelectorTextContains('body', '20/08/2026');
+        self::assertSelectorTextContains('body', '30 décembre 2026');
+        self::assertSame(
+            ['storage', 'tabs', 'favicon', 'alarms', 'privacy', '<all_urls>', 'key-nest.com'],
+            $crawler->filter('.privacy-table code')->each(static fn ($code): string => $code->text()),
+        );
         self::assertSelectorTextContains('body', 'Limited Use');
         self::assertSelectorNotExists('script[src*="googletagmanager.com"]');
     }

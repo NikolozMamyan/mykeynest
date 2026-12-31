@@ -1,0 +1,10 @@
+<dialog class="mk-dialog" data-controller="confirm" data-action="click->confirm#backdrop" aria-labelledby="mk-confirm-title">
+  <div class="mk-dialog__body">
+    <div class="mk-dialog__head"><h2 id="mk-confirm-title" data-confirm-target="title"></h2></div>
+    <p class="mk-text" data-confirm-target="text"></p>
+    <div class="mk-dialog__foot">
+      <button type="button" class="mk-btn mk-btn--quiet" data-action="click->confirm#cancel">{{ 'common.cancel'|trans }}</button>
+      <button type="button" class="mk-btn mk-btn--danger" data-confirm-target="action" data-label="{{ 'common.confirm'|trans }}" data-action="click->confirm#accept"></button>
+    </div>
+  </div>
+</dialog>

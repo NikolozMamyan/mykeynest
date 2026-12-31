@@ -1,0 +1,6 @@
+{# When an access stops, inside a sentence. Params: share #}
+{%- if share.expiresAt -%}
+  {{- (share.expired ? 'share.ended_on' : 'share.until')|trans({'%date%': share.expiresAt|date('common.date'|trans, 'Europe/Paris')}) -}}
+{%- else -%}
+  {{- 'share.no_end'|trans -}}
+{%- endif -%}

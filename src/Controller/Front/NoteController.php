@@ -320,9 +320,6 @@ final class NoteController extends AbstractController
         $field = (string) $request->request->get('field');
         $value = $request->request->get('value');
         $hasChanged = false;
-        $fieldLabel = '';
-        $oldValue = null;
-        $newValue = null;
 
         switch ($field) {
             case 'all':
@@ -348,14 +345,16 @@ final class NoteController extends AbstractController
                     $note->setTitle($title);
                     $note->setContent($content !== '' ? $content : null);
                     $note->setDueAt($newDueAt);
-                    $fieldLabel = 'details';
                 }
                 break;
 
             case 'title':
-                $fieldLabel = 'title';
                 $oldValue = $note->getTitle();
                 $newValue = is_string($value) ? $value : null;
+
+                if ($newValue !== null && mb_strlen($newValue) > 255) {
+                    return $this->json(['success' => false, 'error' => $this->translator->trans('note.flash.invalid_content')], Response::HTTP_UNPROCESSABLE_ENTITY);
+                }
 
                 if ($oldValue !== $newValue && $newValue !== null) {
                     $note->setTitle($newValue);
@@ -364,7 +363,6 @@ final class NoteController extends AbstractController
                 break;
 
             case 'dueAt':
-                $fieldLabel = 'due date';
                 $oldValue = $note->getDueAt()?->format('Y-m-d H:i');
                 $newDueAt = is_string($value) && $value !== '' ? new \DateTimeImmutable($value) : null;
                 $newValue = $newDueAt?->format('Y-m-d H:i');
@@ -383,7 +381,7 @@ final class NoteController extends AbstractController
         $note->touch();
         $em->flush();
 
-        $notifier->notifyNoteUpdated($note, $user, $fieldLabel, $oldValue, $newValue);
+        $notifier->notifyNoteUpdated($note, $user);
 
         if ($field === 'all') {
             $this->addFlash('success', $this->translator->trans('note.flash.updated'));
@@ -415,13 +413,12 @@ final class NoteController extends AbstractController
 
         $team = $note->getTeam();
         $teamId = $team?->getId();
-        $noteTitle = (string) $note->getTitle();
 
         $em->remove($note);
         $em->flush();
 
         if ($team) {
-            $notifier->notifyNoteDeleted($team, $user, $noteTitle);
+            $notifier->notifyNoteDeleted($team, $user);
         }
 
         $this->addFlash('success', $this->translator->trans('note.flash.deleted'));
@@ -499,6 +496,6 @@ final class NoteController extends AbstractController
             return;
         }
 
-        throw $this->createAccessDeniedException('Les notes sécurisées ne sont pas disponibles avec votre plan.');
+        throw $this->createAccessDeniedException('Les notes ne sont pas disponibles avec votre plan.');
     }
 }

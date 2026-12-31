@@ -1,0 +1,72 @@
+{# The three plans side by side, then what each one includes, straight from the real plan settings.
+   Params: actions (free|pro|team: {label, href} or {label, dialog}; add quiet: true for a light button), current (plan code),
+   title and text for the corner of the table (optional) #}
+{% set plans = {free: subscription_plan('free'), pro: subscription_plan('pro'), team: subscription_plan('team')} %}
+{% set seats = plan_minimum_people() %}
+{% set rows = [
+  {key: 'credentials', values: plans|map(plan => plan.limits.credentials)},
+  {key: 'shares', values: plans|map(plan => plan.limits.shares)},
+  {key: 'browsers', values: plans|map(plan => plan.limits.extension_installations)},
+  {key: 'generator', values: plans|map(plan => plan.features.password_generator)},
+  {key: 'import', values: plans|map(plan => plan.features.credential_import)},
+  {key: 'check', values: plans|map(plan => plan.features.security_checker)},
+  {key: 'notes', values: plans|map(plan => plan.features.secure_notes)},
+  {key: 'groups', values: plans|map(plan => plan.limits.teams)},
+  {key: 'new_device', values: {free: false, pro: true, team: true}},
+  {key: 'company', values: {free: false, pro: false, team: true}}
+] %}
+<div class="plans">
+  <div class="plans__heads">
+    {% if title|default('') %}
+      <div class="plans__corner">
+        <h2 class="mk-h2">{{ title }}</h2>
+        <p class="mk-small">{{ text }}</p>
+      </div>
+    {% endif %}
+    {% for code in ['free', 'pro', 'team'] %}
+      {% set action = actions[code]|default(null) %}
+      <div class="plans__head{{ code == current|default(null) ? ' is-current' }}">
+        <{{ heading|default('h3') }}>{{ ('plans.name.' ~ code)|trans }}</{{ heading|default('h3') }}>
+        <p class="plans__who">{{ ('plans.who.' ~ code)|trans({'%count%': seats}) }}</p>
+        <p class="plans__price">
+          <strong>{{ code == 'free' ? 'plans.price.free'|trans : 'plans.price.amount'|trans({'%amount%': plan_price(code)}) }}</strong>
+          <span>{{ ('plans.price.' ~ {free: 'no_card', pro: 'month', team: 'person'}[code])|trans }}</span>
+        </p>
+        {% if code == 'team' %}<p class="plans__from">{{ 'plans.price.from'|trans({'%amount%': plan_price('team', seats), '%count%': seats}) }}</p>{% endif %}
+        {% if code == current|default(null) %}
+          <p class="plans__current">{% include 'components/mk/_icon.html.twig' with {name: 'check'} only %}{{ 'plans.action.current'|trans }}</p>
+        {% elseif action and action.dialog is defined %}
+          <button type="button" class="mk-btn {{ action.quiet|default(false) ? 'mk-btn--quiet' }}" data-action="dialogs#open" data-dialogs-id-param="{{ action.dialog }}">{{ action.label }}</button>
+        {% elseif action %}
+          <a class="mk-btn {{ action.quiet|default(false) ? 'mk-btn--quiet' }}" href="{{ action.href }}">{{ action.label }}</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <table class="plans__table">
+    <caption class="mk-sr">{{ 'plans.compare.caption'|trans }}</caption>
+    <thead>
+      <tr>
+        <th scope="col"><span class="mk-sr">{{ 'plans.compare.what'|trans }}</span></th>
+        {% for code in ['free', 'pro', 'team'] %}<th scope="col"{{ code == current|default(null) ? ' class="is-current"' }}>{{ ('plans.name.' ~ code)|trans }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <th scope="row">{{ ('plans.row.' ~ row.key)|trans }}</th>
+          {% for code in ['free', 'pro', 'team'] %}
+            {% set value = row.values[code] %}
+            <td{{ code == current|default(null) ? ' class="is-current"' }}>
+              {%- if value is null %}{{ 'plans.compare.unlimited'|trans }}
+              {%- elseif value is same as(true) %}{% include 'components/mk/_icon.html.twig' with {name: 'check'} only %}<span class="mk-sr">{{ 'plans.compare.yes'|trans }}</span>
+              {%- elseif not value %}<i class="plans__no" aria-hidden="true"></i><span class="mk-sr">{{ 'plans.compare.no'|trans }}</span>
+              {%- else %}{{ value }}{% endif -%}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

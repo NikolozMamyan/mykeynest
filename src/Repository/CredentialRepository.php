@@ -22,7 +22,7 @@ class CredentialRepository extends ServiceEntityRepository
     /**
      * @return Credential[] Returns an array of Credential objects
      */
-    public function findByUser(User $user): array
+    public function findByUser(User $user, ?int $limit = null): array
     {
         return $this->createQueryBuilder('c')
             ->addSelect('CASE WHEN c.pinPosition IS NULL THEN 1 ELSE 0 END AS HIDDEN pin_sort')
@@ -32,6 +32,7 @@ class CredentialRepository extends ServiceEntityRepository
             ->addOrderBy('c.pinPosition', 'ASC')
             ->addOrderBy('c.createdAt', 'DESC')
             ->addOrderBy('c.id', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }

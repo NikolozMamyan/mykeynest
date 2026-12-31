@@ -1,567 +1,250 @@
-import { Controller } from '@hotwired/stimulus'
+import { Controller } from "@hotwired/stimulus";
+import { smooth } from "../lib/fluid.js";
+
+const BROWSERS = [[/Edg/, "Edge"], [/OPR|Opera/, "Opera"], [/Firefox|FxiOS/, "Firefox"], [/Chrome|CriOS/, "Chrome"], [/Safari/, "Safari"]];
+const SYSTEMS = [[/iPhone/, "iPhone"], [/iPad/, "iPad"], [/Android/, "Android"], [/Windows/, "Windows"], [/Macintosh|Mac OS/, "Mac"], [/CrOS/, "Chromebook"], [/Linux/, "Linux"]];
+const UNITS = [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60]];
 
 export default class extends Controller {
   static targets = [
-    'sessionsList',
-    'installationsList',
-    'sessionsPanel',
-    'installationsPanel',
-    'sessionsTab',
-    'installationsTab',
-    'toast',
-    'toastMessage',
-    'logoutAllBtn'
-  ]
+    "wait", "failed", "others", "active", "onlyThis", "doubt",
+    "blockedGroup", "blockedCount", "blocked", "pastGroup", "pastCount", "past",
+    "deviceRow", "waitExtensions", "extensions", "noExtension", "extensionRow",
+  ];
 
-  static values = {
-    deleteInstallationToken: String
-  }
+  static values = { texts: Object, deleteInstallationToken: String };
 
   connect() {
-    this.toastTimeout = null
-    this.installationsLoaded = false
-    this.loadSessions()
-
-    if (window.location.hash === '#extension-installations' && this.hasInstallationsPanelTarget) {
-      this.activateTab('installations')
-    }
+    this.language = document.documentElement.lang || "fr";
+    this.load();
+    if (this.hasExtensionsTarget) this.loadExtensions();
   }
 
-  switchTab(event) {
-    this.activateTab(event.currentTarget.dataset.tab)
-  }
-
-  activateTab(tab) {
-    const showInstallations = tab === 'installations' && this.hasInstallationsPanelTarget
-
-    this.sessionsPanelTarget.hidden = showInstallations
-
-    if (this.hasInstallationsPanelTarget) {
-      this.installationsPanelTarget.hidden = !showInstallations
-      this.sessionsTabTarget.classList.toggle('active', !showInstallations)
-      this.sessionsTabTarget.setAttribute('aria-selected', String(!showInstallations))
-      this.installationsTabTarget.classList.toggle('active', showInstallations)
-      this.installationsTabTarget.setAttribute('aria-selected', String(showInstallations))
-    }
-
-    const url = showInstallations
-      ? `${window.location.pathname}${window.location.search}#extension-installations`
-      : `${window.location.pathname}${window.location.search}`
-    window.history.replaceState(null, '', url)
-
-    if (showInstallations && !this.installationsLoaded) {
-      this.loadInstallations()
-    }
-  }
-
-  async loadSessions() {
+  // ===== Devices =====
+  async load() {
+    this.failedTarget.hidden = true;
     try {
-      const response = await fetch('/api/sessions', {
-        method: 'GET',
-        credentials: 'include',
-        headers: {
-          'Accept': 'application/json',
-          'Cache-Control': 'no-cache'
-        },
-        cache: 'no-store'
-      })
-
-      const data = await response.json().catch(() => ({}))
-
-      if (!response.ok) {
-        throw new Error(data.error || `Erreur lors du chargement des appareils (${response.status})`)
-      }
-
-      this.renderSessions(data)
-    } catch (error) {
-      console.error('Erreur loadSessions:', error)
-      this.showToast(error.message || 'Erreur lors du chargement des appareils', 'error')
-      this.sessionsListTarget.innerHTML = this.getEmptyState()
-    }
-  }
-
-  renderSessions(devices) {
-    if (!Array.isArray(devices) || devices.length === 0) {
-      this.sessionsListTarget.innerHTML = this.getEmptyState()
-      return
-    }
-
-    this.sessionsListTarget.innerHTML = devices
-      .map(device => this.getSessionCard(device))
-      .join('')
-  }
-
-  async loadInstallations() {
-    if (!this.hasInstallationsListTarget) return
-
-    try {
-      const response = await fetch('/api/extension-clients', {
-        method: 'GET',
-        credentials: 'include',
-        headers: {
-          'Accept': 'application/json',
-          'Cache-Control': 'no-cache'
-        },
-        cache: 'no-store'
-      })
-
-      const data = await response.json().catch(() => ({}))
-
-      if (!response.ok) {
-        throw new Error(data.error || `Erreur lors du chargement des installations (${response.status})`)
-      }
-
-      this.installationsLoaded = true
-      this.renderInstallations(data)
-    } catch (error) {
-      console.error('Erreur loadInstallations:', error)
-      this.showToast(error.message || 'Erreur lors du chargement des installations', 'error')
-      this.installationsListTarget.innerHTML = this.getInstallationsEmptyState()
-    }
-  }
-
-  renderInstallations(installations) {
-    if (!Array.isArray(installations) || installations.length === 0) {
-      this.installationsListTarget.innerHTML = this.getInstallationsEmptyState()
-      return
-    }
-
-    this.installationsListTarget.innerHTML = installations
-      .map(installation => this.getInstallationCard(installation))
-      .join('')
-  }
-
-  getInstallationCard(installation) {
-    const browser = [installation.browserName, installation.browserVersion].filter(Boolean).join(' ')
-    const os = [installation.osName, installation.osVersion].filter(Boolean).join(' ')
-    const title = installation.deviceLabel || browser || 'Installation extension'
-    const isBlocked = installation.isBlocked
-    const isRevoked = installation.isRevoked
-    const statusBadge = isBlocked
-      ? '<span class="session-badge badge-blocked">Bloquée</span>'
-      : isRevoked
-        ? '<span class="session-badge badge-revoked">Révoquée</span>'
-        : '<span class="session-badge badge-active">Active</span>'
-
-    return `
-      <div class="session-card ${isBlocked ? 'blocked' : ''}">
-        <div class="session-header">
-          <div class="session-info">
-            <div class="session-device">
-              <div class="device-icon">
-                <i class="fas fa-puzzle-piece"></i>
-              </div>
-              <div class="device-details">
-                <h3>${this.escapeHtml(title)}</h3>
-                <p>${this.escapeHtml(browser || 'Navigateur inconnu')}</p>
-              </div>
-            </div>
-          </div>
-          ${statusBadge}
-        </div>
-
-        <div class="session-meta">
-          <div class="meta-item">
-            <i class="fas fa-desktop"></i>
-            <span>${this.escapeHtml(os || 'Système inconnu')}</span>
-          </div>
-          <div class="meta-item">
-            <i class="fas fa-code-branch"></i>
-            <span>Extension: ${this.escapeHtml(installation.extensionVersion || 'Version inconnue')}</span>
-          </div>
-          <div class="meta-item">
-            <i class="fas fa-clock"></i>
-            <span>Dernière activité: ${this.formatDate(installation.lastSeenAt)}</span>
-          </div>
-          <div class="meta-item">
-            <i class="fas fa-calendar-plus"></i>
-            <span>Installée: ${this.formatDate(installation.firstSeenAt || installation.createdAt)}</span>
-          </div>
-          <div class="meta-item">
-            <i class="fas fa-network-wired"></i>
-            <span>${this.escapeHtml(installation.lastIpAddress || 'IP inconnue')}</span>
-          </div>
-          <div class="meta-item">
-            <i class="fas fa-fingerprint"></i>
-            <span>ID: ${this.escapeHtml(installation.clientId || 'Inconnu')}</span>
-          </div>
-        </div>
-
-        <div class="session-actions">
-          <button
-            class="btn-session btn-delete"
-            data-action="click->session-manager#deleteInstallation"
-            data-installation-id="${Number(installation.id)}"
-          >
-            <i class="fas fa-trash-alt"></i>
-            Supprimer l’installation
-          </button>
-        </div>
-      </div>
-    `
-  }
-
-  async deleteInstallation(event) {
-    const button = event.currentTarget
-    const installationId = button.dataset.installationId
-
-    if (!confirm('Supprimer cette installation ? L’extension perdra immédiatement son accès et devra être validée à nouveau.')) {
-      return
-    }
-
-    button.disabled = true
-
-    try {
-      const response = await fetch(`/api/extension-clients/${installationId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-        headers: {
-          'Accept': 'application/json',
-          'X-CSRF-TOKEN': this.deleteInstallationTokenValue
-        }
-      })
-
-      const data = await response.json().catch(() => ({}))
-
-      if (!response.ok) {
-        throw new Error(data.error || `Erreur lors de la suppression (${response.status})`)
-      }
-
-      await this.loadInstallations()
-      this.showToast(data.message || 'Installation supprimée', 'success')
-    } catch (error) {
-      console.error('Erreur deleteInstallation:', error)
-      button.disabled = false
-      this.showToast(error.message || 'Erreur lors de la suppression', 'error')
-    }
-  }
-
-  getSessionCard(device) {
-    const deviceIcon = this.getDeviceIcon(device.userAgent)
-    const deviceName = device.deviceName || this.getDeviceName(device.userAgent)
-    const deviceTypeLabel = device.deviceType === 'mobile' ? 'Mobile' : 'Desktop'
-    const isBlocked = device.isBlocked
-    const isCurrent = device.isCurrent
-    const cardClass = `session-card ${isCurrent ? 'current' : ''} ${isBlocked ? 'blocked' : ''}`
-
-    return `
-      <div class="${cardClass}">
-        <div class="session-header">
-          <div class="session-info">
-            <div class="session-device">
-              <div class="device-icon">
-                <i class="${deviceIcon}"></i>
-              </div>
-              <div class="device-details">
-                <h3>${this.escapeHtml(deviceName)}</h3>
-                <p>${this.escapeHtml(device.ipAddress || 'IP inconnue')}</p>
-                <div class="device-type-row">
-                  <span class="session-badge badge-device badge-device--${device.deviceType === 'mobile' ? 'mobile' : 'desktop'}">${deviceTypeLabel}</span>
-                  <span class="device-expiry">Cookie: ${this.escapeHtml(device.sessionLifetimeLabel || '30 jours')}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          ${isCurrent ? '<span class="session-badge badge-current">Appareil actuel</span>' : ''}
-          ${isBlocked ? '<span class="session-badge badge-blocked">Bloqué</span>' : ''}
-        </div>
-
-        <div class="session-meta">
-          <div class="meta-item">
-            <i class="fas fa-clock"></i>
-            <span>Dernière activité: ${this.formatDate(device.lastActivityAt)}</span>
-          </div>
-          <div class="meta-item">
-            <i class="fas fa-calendar-plus"></i>
-            <span>Première session: ${this.formatDate(device.createdAt)}</span>
-          </div>
-          <div class="meta-item">
-            <i class="fas fa-layer-group"></i>
-            <span>${device.sessionCount || 0} session(s)</span>
-          </div>
-          <div class="meta-item">
-            <i class="fas fa-cookie-bite"></i>
-            <span>Expire: ${this.formatDate(device.expiresAt)}</span>
-          </div>
-        </div>
-
-        ${isBlocked ? `
-          <div class="blocked-info">
-            <i class="fas fa-shield-alt"></i>
-            <div>
-              <strong>Appareil bloqué</strong>
-              <p>${this.escapeHtml(device.blockedReason || 'Raison non spécifiée')}</p>
-            </div>
-          </div>
-        ` : ''}
-
-        <div class="session-actions">
-          ${!isCurrent && !isBlocked ? `
-            <button
-              class="btn-session btn-block"
-              data-action="click->session-manager#blockDevice"
-              data-device-id="${this.escapeHtml(device.deviceId)}"
-            >
-              <i class="fas fa-ban"></i>
-              Bloquer cet appareil
-            </button>
-          ` : ''}
-
-          ${isBlocked ? `
-            <button
-              class="btn-session btn-unblock"
-              data-action="click->session-manager#unblockDevice"
-              data-device-id="${this.escapeHtml(device.deviceId)}"
-            >
-              <i class="fas fa-unlock"></i>
-              Débloquer
-            </button>
-          ` : ''}
-
-          ${!isCurrent && !isBlocked && device.sessions?.length ? `
-            <button
-              class="btn-session btn-revoke"
-              data-action="click->session-manager#revokeLatestSession"
-              data-session-id="${device.sessions[0].id}"
-            >
-              <i class="fas fa-sign-out-alt"></i>
-              Déconnecter la dernière session
-            </button>
-          ` : ''}
-        </div>
-      </div>
-    `
-  }
-
-  async revokeLatestSession(event) {
-    const sessionId = event.currentTarget.dataset.sessionId
-
-    if (!confirm('Voulez-vous vraiment déconnecter cette session ?')) {
-      return
-    }
-
-    try {
-      const response = await fetch(`/api/sessions/${sessionId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-        headers: {
-          'Accept': 'application/json'
-        }
-      })
-
-      const data = await response.json().catch(() => ({}))
-
-      if (!response.ok) {
-        throw new Error(data.error || `Erreur lors de la révocation (${response.status})`)
-      }
-
-      await this.loadSessions()
-      this.showToast(data.message || 'Session déconnectée avec succès', 'success')
-    } catch (error) {
-      console.error('Erreur revokeLatestSession:', error)
-      this.showToast(error.message || 'Erreur lors de la déconnexion', 'error')
-    }
-  }
-
-  async blockDevice(event) {
-    const deviceId = event.currentTarget.dataset.deviceId
-
-    const reason = prompt(
-      'Pourquoi voulez-vous bloquer cet appareil ?\n(Cette action empêchera toute future connexion depuis cet appareil)',
-      'Appareil suspect'
-    )
-
-    if (!reason) return
-
-    try {
-      const response = await fetch(`/api/sessions/devices/${encodeURIComponent(deviceId)}/block`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({ reason })
-      })
-
-      const data = await response.json().catch(() => ({}))
-
-      if (!response.ok) {
-        throw new Error(data.error || `Erreur lors du blocage (${response.status})`)
-      }
-
-      await this.loadSessions()
-      this.showToast(data.message || 'Appareil bloqué avec succès', 'success')
-    } catch (error) {
-      console.error('Erreur blockDevice:', error)
-      this.showToast(error.message || 'Erreur lors du blocage', 'error')
-    }
-  }
-
-  async unblockDevice(event) {
-    const deviceId = event.currentTarget.dataset.deviceId
-
-    if (!confirm('Voulez-vous vraiment débloquer cet appareil ?')) {
-      return
-    }
-
-    try {
-      const response = await fetch(`/api/sessions/devices/${encodeURIComponent(deviceId)}/unblock`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Accept': 'application/json'
-        }
-      })
-
-      const data = await response.json().catch(() => ({}))
-
-      if (!response.ok) {
-        throw new Error(data.error || `Erreur lors du déblocage (${response.status})`)
-      }
-
-      await this.loadSessions()
-      this.showToast(data.message || 'Appareil débloqué avec succès', 'success')
-    } catch (error) {
-      console.error('Erreur unblockDevice:', error)
-      this.showToast(error.message || 'Erreur lors du déblocage', 'error')
-    }
-  }
-
-  async logoutAll() {
-    if (!confirm('Voulez-vous vraiment déconnecter tous les autres appareils ?')) {
-      return
-    }
-
-    if (this.hasLogoutAllBtnTarget) {
-      this.logoutAllBtnTarget.disabled = true
-    }
-
-    try {
-      const response = await fetch('/api/sessions/logout-all', {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Accept': 'application/json'
-        }
-      })
-
-      const data = await response.json().catch(() => ({}))
-
-      if (!response.ok) {
-        throw new Error(data.error || `Erreur lors de la déconnexion (${response.status})`)
-      }
-
-      await this.loadSessions()
-      this.showToast(`${data.revokedCount ?? 0} session(s) déconnectée(s)`, 'success')
-    } catch (error) {
-      console.error('Erreur logoutAll:', error)
-      this.showToast(error.message || 'Erreur lors de la déconnexion', 'error')
+      const devices = await this.request("/api/sessions");
+      // The first time the page fills itself; then the cards move to their new place.
+      if (this.waitTarget.hidden) await smooth(() => this.showDevices(devices));
+      else this.showDevices(devices);
+    } catch {
+      this.activeTarget.hidden = true;
+      this.failedTarget.hidden = false;
     } finally {
-      if (this.hasLogoutAllBtnTarget) {
-        this.logoutAllBtnTarget.disabled = false
+      this.waitTarget.hidden = true;
+    }
+  }
+
+  showDevices(devices) {
+    const now = Date.now();
+    const open = (device) => device.sessions.some((session) => !session.isRevoked && !session.isBlocked && new Date(session.expiresAt).getTime() > now);
+    const blocked = devices.filter((device) => device.isBlocked);
+    const active = devices
+      .filter((device) => !device.isBlocked && (device.isCurrent || open(device)))
+      .sort((a, b) => Number(b.isCurrent) - Number(a.isCurrent));
+    const past = devices.filter((device) => !device.isBlocked && !active.includes(device));
+
+    this.activeTarget.replaceChildren(...active.map((device) => this.deviceRow(device, "active")));
+    this.activeTarget.hidden = active.length === 0;
+    this.fold("blocked", blocked);
+    this.fold("past", past);
+
+    const alone = active.every((device) => device.isCurrent);
+    this.othersTarget.hidden = alone;
+    this.onlyThisTarget.hidden = !alone;
+    this.doubtTarget.hidden = alone && past.length === 0;
+  }
+
+  fold(group, devices) {
+    this[`${group}Target`].replaceChildren(...devices.map((device) => this.deviceRow(device, group)));
+    this[`${group}CountTarget`].textContent = devices.length;
+    this[`${group}GroupTarget`].hidden = devices.length === 0;
+  }
+
+  deviceRow(device, group) {
+    const name = device.deviceName || this.nameFrom(device.userAgent);
+    const row = this.row(this.deviceRowTarget, {
+      name,
+      drawing: /iPad|Tablet/i.test(device.userAgent || "") ? "tablet" : device.deviceType === "mobile" ? "phone" : "laptop",
+      activity: device.isCurrent ? this.textsValue.now : this.activity(device.lastActivityAt),
+      first: this.date(device.createdAt),
+      until: group === "active" ? this.date(device.expiresAt) : "",
+      address: device.ipAddress,
+    });
+    const actions = device.isCurrent ? [] : { active: ["signOut", "block"], blocked: ["unblock"], past: ["block"] }[group];
+    actions.forEach((action) => this.offer(row, action, name, {
+      device: device.deviceId,
+      sessions: device.sessions.filter((session) => !session.isRevoked).map((session) => session.id).join(","),
+    }));
+    row.dataset.key = `device-${device.deviceId}`;
+    row.classList.toggle("is-current", device.isCurrent);
+    if (device.isCurrent) this.tag(row, this.textsValue.this_one, "good");
+
+    return row;
+  }
+
+  signOut(event) {
+    this.act(event, async (form) => {
+      for (const id of form.dataset.sessions.split(",").filter(Boolean)) {
+        await this.request(`/api/sessions/${id}`, { method: "DELETE" });
       }
+      return this.textsValue.signed_out;
+    });
+  }
+
+  block(event) {
+    this.act(event, async (form) => {
+      await this.request(`/api/sessions/devices/${encodeURIComponent(form.dataset.device)}/block`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      return this.textsValue.blocked_done;
+    });
+  }
+
+  unblock(event) {
+    this.act(event, async (form) => {
+      await this.request(`/api/sessions/devices/${encodeURIComponent(form.dataset.device)}/unblock`, { method: "POST" });
+      return this.textsValue.unblocked_done;
+    });
+  }
+
+  signOutOthers(event) {
+    this.act(event, async () => {
+      await this.request("/api/sessions/logout-all", { method: "POST" });
+      return this.textsValue.others_done;
+    });
+  }
+
+  // ===== Extensions (Team plan) =====
+  async loadExtensions() {
+    let extensions = [];
+    try {
+      extensions = await this.request("/api/extension-clients");
+    } catch {
+      this.waitExtensionsTarget.textContent = this.textsValue.action_failed;
+      return;
+    }
+    const show = () => {
+      this.extensionsTarget.replaceChildren(...extensions.map((extension) => this.extensionRow(extension)));
+      this.extensionsTarget.hidden = extensions.length === 0;
+      this.noExtensionTarget.hidden = extensions.length > 0;
+    };
+    if (this.waitExtensionsTarget.hidden) await smooth(show);
+    else show();
+    this.waitExtensionsTarget.hidden = true;
+  }
+
+  extensionRow(extension) {
+    const name = extension.deviceLabel || this.join(extension.browserName, extension.osName);
+    const row = this.row(this.extensionRowTarget, {
+      name,
+      drawing: "extension",
+      activity: this.activity(extension.lastSeenAt),
+      first: this.date(extension.firstSeenAt || extension.createdAt),
+      version: extension.extensionVersion,
+      address: extension.lastIpAddress,
+    });
+    row.dataset.key = `extension-${extension.id}`;
+    if (extension.isBlocked) this.tag(row, this.textsValue.extension_blocked, "bad");
+    else if (extension.isRevoked) this.tag(row, this.textsValue.extension_revoked);
+    this.offer(row, "removeExtension", name, { extension: extension.id });
+
+    return row;
+  }
+
+  removeExtension(event) {
+    this.act(event, async (form) => {
+      await this.request(`/api/extension-clients/${Number(form.dataset.extension)}`, {
+        method: "DELETE",
+        headers: { "X-CSRF-TOKEN": this.deleteInstallationTokenValue },
+      });
+      return this.textsValue.extension_removed;
+    }, () => this.loadExtensions());
+  }
+
+  // ===== Shared =====
+  row(template, parts) {
+    const row = template.content.firstElementChild.cloneNode(true);
+    const { drawing, ...texts } = parts;
+    row.querySelector("[data-part=drawing]").setAttribute("href", `#device-${drawing}`);
+    Object.entries(texts).forEach(([part, text]) => {
+      const line = row.querySelector(`[data-part=${part}-line]`);
+      if (line) line.hidden = !text;
+      row.querySelector(`[data-part=${part}]`).textContent = text || "";
+    });
+    return row;
+  }
+
+  tag(row, text, tone) {
+    const tag = row.querySelector("[data-part=tag]");
+    tag.textContent = text;
+    tag.hidden = false;
+    if (tone) tag.classList.add(`mk-tag--${tone}`);
+  }
+
+  offer(row, action, name, data) {
+    const form = row.querySelector(`[data-part=${action}]`);
+    const title = form.dataset.title.replace("%name%", () => name);
+    Object.assign(form.dataset, data, { name, confirm: title });
+    form.querySelector("button").setAttribute("aria-label", title);
+    form.hidden = false;
+  }
+
+  async act(event, action, refresh = () => this.load()) {
+    event.preventDefault();
+    const form = event.target;
+    const button = form.querySelector("button");
+    button.disabled = true;
+    try {
+      const message = await action(form);
+      await refresh();
+      this.say(message.replace("%name%", () => form.dataset.name));
+    } catch {
+      this.say(this.textsValue.action_failed, "error");
+    } finally {
+      button.disabled = false;
     }
   }
 
-  getDeviceIcon(userAgent) {
-    if (!userAgent) return 'fas fa-laptop'
-
-    const ua = userAgent.toLowerCase()
-    if (ua.includes('mobile') || ua.includes('android') || ua.includes('iphone')) {
-      return 'fas fa-mobile-alt'
-    }
-    if (ua.includes('tablet') || ua.includes('ipad')) {
-      return 'fas fa-tablet-alt'
-    }
-    return 'fas fa-laptop'
+  async request(url, { headers, ...options } = {}) {
+    const response = await fetch(url, {
+      credentials: "same-origin",
+      cache: "no-store",
+      ...options,
+      headers: { Accept: "application/json", ...headers },
+    });
+    if (!response.ok) throw new Error(`${url}: ${response.status}`);
+    return response.json();
   }
 
-  getDeviceName(userAgent) {
-    if (!userAgent) return 'Appareil inconnu'
-
-    const ua = userAgent.toLowerCase()
-    if (ua.includes('edg')) return 'Edge'
-    if (ua.includes('chrome')) return 'Chrome'
-    if (ua.includes('firefox')) return 'Firefox'
-    if (ua.includes('safari')) return 'Safari'
-    return 'Navigateur inconnu'
+  say(message, type = "success") {
+    window.dispatchEvent(new CustomEvent("mykeynest:toast", { detail: { message, type } }));
   }
 
-  formatDate(dateString) {
-    if (!dateString) return 'Date inconnue'
-
-    const date = new Date(dateString)
-    if (Number.isNaN(date.getTime())) return 'Date inconnue'
-
-    const now = new Date()
-    const diffMs = now - date
-    const diffMins = Math.floor(diffMs / 60000)
-    const diffHours = Math.floor(diffMs / 3600000)
-    const diffDays = Math.floor(diffMs / 86400000)
-
-    if (diffMins < 1) return 'À l’instant'
-    if (diffMins < 60) return `Il y a ${diffMins} min`
-    if (diffHours < 24) return `Il y a ${diffHours}h`
-    if (diffDays < 7) return `Il y a ${diffDays}j`
-
-    return date.toLocaleDateString('fr-FR', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric'
-    })
+  nameFrom(userAgent) {
+    const find = (list) => list.find(([pattern]) => pattern.test(userAgent || ""))?.[1];
+    return this.join(find(BROWSERS), find(SYSTEMS));
   }
 
-  showToast(message, type = 'success') {
-    if (!this.hasToastTarget) {
-      const toast = document.createElement('div')
-      toast.className = 'toast'
-      toast.innerHTML = `
-        <div class="toast-content">
-          <i class="toast-icon"></i>
-          <span class="toast-message"></span>
-        </div>
-      `
-      document.body.appendChild(toast)
-      this.toastElement = toast
-      this.toastMessageElement = toast.querySelector('.toast-message')
-    }
-
-    const toast = this.toastElement || this.toastTarget
-    const messageEl = this.toastMessageElement || this.toastMessageTarget
-
-    messageEl.textContent = message
-    toast.className = `toast ${type}`
-    toast.classList.add('show')
-
-    clearTimeout(this.toastTimeout)
-
-    this.toastTimeout = setTimeout(() => {
-      toast.classList.remove('show')
-    }, 3000)
+  join(browser, system) {
+    if (browser && system) return this.textsValue.name.replace("%browser%", browser).replace("%system%", system);
+    return browser || system || this.textsValue.unknown;
   }
 
-  getEmptyState() {
-    return `
-      <div class="empty-state">
-        <i class="fas fa-inbox"></i>
-        <p>Aucun appareil connu</p>
-      </div>
-    `
+  date(value) {
+    const date = new Date(value || NaN);
+    return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(this.language, { dateStyle: "long" }).format(date);
   }
 
-  getInstallationsEmptyState() {
-    return `
-      <div class="empty-state">
-        <i class="fas fa-puzzle-piece"></i>
-        <p>Aucune installation extension enregistrée</p>
-      </div>
-    `
-  }
-
-  escapeHtml(text) {
-    const div = document.createElement('div')
-    div.textContent = text ?? ''
-    return div.innerHTML
+  activity(value) {
+    const seconds = (new Date(value || NaN).getTime() - Date.now()) / 1000;
+    if (Number.isNaN(seconds)) return "";
+    const [unit, size] = UNITS.find(([, length]) => Math.abs(seconds) >= length) || [];
+    if (!unit) return this.textsValue.now;
+    const when = new Intl.RelativeTimeFormat(this.language, { numeric: "auto" }).format(Math.trunc(seconds / size), unit);
+    return this.textsValue.active.replace("%when%", when);
   }
 }

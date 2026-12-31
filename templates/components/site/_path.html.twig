@@ -1,0 +1,7 @@
+{# Steps that follow each other along a thread. Params: prefix (<prefix>.1.t, <prefix>.1.d…), count, icons (one per step) #}
+{% trans_default_domain 'site' %}
+<ol class="path" data-seen>
+  {% for i in 1..count %}
+    <li style="--i:{{ loop.index0 }}"><i>{% include 'components/mk/_icon.html.twig' with {name: icons[loop.index0]} only %}</i><h3 class="site-h3">{{ (prefix ~ '.' ~ i ~ '.t')|trans }}</h3><p>{{ (prefix ~ '.' ~ i ~ '.d')|trans }}</p></li>
+  {% endfor %}
+</ol>

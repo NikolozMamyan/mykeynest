@@ -39,7 +39,25 @@ class BreadcrumbsExtension extends AbstractExtension
         $settings = [
             'label' => 'breadcrumb.settings',
             'icon'  => 'fas fa-gear',
-            // 'url' => $this->urlGenerator->generate('app_settings'),
+            'url'   => $this->urlGenerator->generate('app_settings'),
+        ];
+
+        $credentials = [
+            'label' => 'breadcrumb.credentials',
+            'icon'  => 'fas fa-key',
+            'url'   => $this->urlGenerator->generate('app_credential'),
+        ];
+
+        $sharedAccess = [
+            'label' => 'breadcrumb.shared_access',
+            'icon'  => 'fas fa-share-alt',
+            'url'   => $this->urlGenerator->generate('shared_access_index'),
+        ];
+
+        $teams = [
+            'label' => 'breadcrumb.teams',
+            'icon'  => 'fas fa-users',
+            'url'   => $this->urlGenerator->generate('app_team_index'),
         ];
 
         return [
@@ -176,13 +194,74 @@ class BreadcrumbsExtension extends AbstractExtension
 
             'app_settings' => [
                 $dashboard,
+                $settings + ['active' => true],
+            ],
+
+            // --- Pages ouvertes depuis une autre page ---
+            'credential_show' => [
+                $dashboard,
+                $credentials,
+                ['label' => 'breadcrumb.credential_details', 'active' => true],
+            ],
+
+            'credential_edit' => [
+                $dashboard,
+                $credentials,
+                ['label' => 'breadcrumb.edit', 'active' => true],
+            ],
+
+            'credential_change_password' => [
+                $dashboard,
+                $credentials,
+                ['label' => 'breadcrumb.change_password', 'active' => true],
+            ],
+
+            'shared_access_new' => [
+                $dashboard,
+                $sharedAccess,
+                ['label' => 'breadcrumb.new_share', 'active' => true],
+            ],
+
+            'shared_access_validity' => [
+                $dashboard,
+                $sharedAccess,
+                ['label' => 'breadcrumb.share_validity', 'active' => true],
+            ],
+
+            'shared_access_view_credential' => [
+                $dashboard,
+                $sharedAccess,
+                ['label' => 'breadcrumb.credential_details', 'active' => true],
+            ],
+
+            'app_team_new' => [
+                $dashboard,
+                $teams,
+                ['label' => 'breadcrumb.new_group', 'active' => true],
+            ],
+
+            'app_team_show' => [
+                $dashboard,
+                $teams,
+                ['label' => 'breadcrumb.group', 'active' => true],
+            ],
+
+            'app_user_password' => [
+                $dashboard,
                 $settings,
-                [
-                    'label'  => 'breadcrumb.settings',
-                    'icon'   => 'fas fa-gear',
-                    'url'    => $this->urlGenerator->generate('app_settings'),
-                    'active' => true,
-                ],
+                ['label' => 'breadcrumb.password', 'active' => true],
+            ],
+
+            'app_user_profile' => [
+                $dashboard,
+                $settings,
+                ['label' => 'breadcrumb.profile', 'active' => true],
+            ],
+
+            'app_user_preferences' => [
+                $dashboard,
+                $settings,
+                ['label' => 'breadcrumb.preferences', 'active' => true],
             ],
         ];
     }

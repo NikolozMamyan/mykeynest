@@ -1,0 +1,13 @@
+{# Passwords leave the old tool and reach the nest. The element around it has data-controller="move".
+   Params: from (brand of the old tool), accounts (seven brands), all of them printed by _brands. Styles: styles/site/switch.css #}
+{% trans_default_domain 'site' %}
+{% macro logo(name) %}<i class="hex" data-brand="{{ name }}"><svg aria-hidden="true"><use href="#b-{{ name }}"/></svg></i>{% endmacro %}
+{% import _self as draw %}
+<div class="move__scene mk-forest" aria-hidden="true"><div class="move__room" data-move-target="scene">
+  <div class="move__from" data-move-target="from">{{ draw.logo(from) }}</div>
+  <div class="move__file" data-move-target="file">
+    <b>{{ 'switch.file'|trans }}</b>
+    {% for account in accounts %}<p data-move-target="line">{{ draw.logo(account) }}<span></span><em>••••••</em></p>{% endfor %}
+  </div>
+  <div class="move__nest">{% for account in accounts %}<span>{{ draw.logo(account) }}</span>{% endfor %}</div>
+</div></div>

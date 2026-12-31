@@ -19,18 +19,12 @@ final class ExtensionInstallationChallengeController extends AbstractController
         $challenge = $challengeManager->findValidByPlainToken($token);
 
         if (!$challenge) {
-            return new Response(
-                '<h1>Lien invalide ou expiré</h1><p>Cette demande d’installation n’est plus valide.</p>',
-                400
-            );
+            return $this->render('security/extension_answer.html.twig', ['state' => 'expired'], new Response(status: 400));
         }
 
         if ($request->isMethod(Request::METHOD_GET)) {
             return $this->render('security/challenge_action_confirm.html.twig', [
-                'title' => 'Autoriser l’extension',
-                'message' => 'Confirmez-vous l’autorisation de cette nouvelle installation d’extension ?',
-                'confirmLabel' => 'Oui, autoriser',
-                'cancelLabel' => 'Annuler',
+                'kind' => 'extension_approve',
                 'csrfTokenId' => 'extension_installation_approve_' . $token,
                 'autoSubmit' => true,
             ]);
@@ -42,9 +36,7 @@ final class ExtensionInstallationChallengeController extends AbstractController
 
         $challengeManager->approve($challenge);
 
-        return new Response(
-            '<h1>Installation approuvée</h1><p>Vous pouvez revenir sur votre autre appareil. L’extension sera autorisée automatiquement au prochain essai.</p>'
-        );
+        return $this->render('security/extension_answer.html.twig', ['state' => 'approved']);
     }
 
     #[Route('/api/extension-installation-challenge/{token}/reject', name: 'api_extension_installation_challenge_reject', methods: ['GET', 'POST'])]
@@ -56,18 +48,12 @@ final class ExtensionInstallationChallengeController extends AbstractController
         $challenge = $challengeManager->findValidByPlainToken($token);
 
         if (!$challenge) {
-            return new Response(
-                '<h1>Lien invalide ou expiré</h1><p>Cette demande d’installation n’est plus valide.</p>',
-                400
-            );
+            return $this->render('security/extension_answer.html.twig', ['state' => 'expired'], new Response(status: 400));
         }
 
         if ($request->isMethod(Request::METHOD_GET)) {
             return $this->render('security/challenge_action_confirm.html.twig', [
-                'title' => 'Refuser l’extension',
-                'message' => 'Confirmez-vous le refus de cette nouvelle installation d’extension ?',
-                'confirmLabel' => 'Oui, refuser',
-                'cancelLabel' => 'Annuler',
+                'kind' => 'extension_reject',
                 'csrfTokenId' => 'extension_installation_reject_' . $token,
                 'autoSubmit' => true,
             ]);
@@ -79,8 +65,6 @@ final class ExtensionInstallationChallengeController extends AbstractController
 
         $challengeManager->reject($challenge);
 
-        return new Response(
-            '<h1>Installation refusée</h1><p>Cette nouvelle installation ne sera pas autorisée.</p>'
-        );
+        return $this->render('security/extension_answer.html.twig', ['state' => 'rejected']);
     }
 }

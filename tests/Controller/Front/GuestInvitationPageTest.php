@@ -24,7 +24,8 @@ final class GuestInvitationPageTest extends KernelTestCase
         self::assertSame('8', $crawler->filter('input[name="password"]')->attr('minlength'));
         self::assertCount(1, $crawler->filter('input[name="password_confirm"]'));
         self::assertStringContainsString('camille@example.invalid', $html);
-        self::assertStringNotContainsString('guest_register.validation.', $html);
+        self::assertStringNotContainsString('guest_register.', $html);
+        self::assertStringNotContainsString('door.', $crawler->filter('main')->text());
         self::assertSensitivePage($crawler, $html);
     }
 
@@ -37,12 +38,14 @@ final class GuestInvitationPageTest extends KernelTestCase
         self::assertStringContainsString('visible-secret-for-preview', $html);
         self::assertStringNotContainsString('restricted-secret-must-not-render', $html);
         self::assertCount(1, $crawler->filter('#guest-credential-1 [data-password-visible]'));
-        self::assertCount(0, $crawler->filter('#guest-credential-2 [data-password-visible], #guest-credential-2 [data-action="guest-access#toggleSecret"]'));
-        self::assertCount(1, $crawler->filter('#guest-credential-2 .ga-extension-cta'));
-        self::assertCount(1, $crawler->filter('.ga-request-extension'));
-        self::assertCount(2, $crawler->filter('[data-guest-access-target="choice"]'));
-        self::assertStringContainsString('token=preview-token', $crawler->filter('.ga-preview-hero a')->attr('href'));
-        parse_str(parse_url($crawler->filter('.ga-preview-hero a')->attr('href'), PHP_URL_QUERY), $query);
+        self::assertCount(1, $crawler->filter('#guest-credential-1 [data-lent-target="look"]'));
+        self::assertCount(0, $crawler->filter('#guest-credential-2 [data-password-visible], #guest-credential-2 [data-lent-target="look"]'));
+        self::assertCount(1, $crawler->filter('#guest-credential-2 .lent__kept'));
+        self::assertCount(1, $crawler->filter('#guest-credential-2 [data-action="lent#copy"]'), 'Only the username can be copied.');
+        self::assertCount(2, $crawler->filter('.lent__more'));
+        self::assertCount(2, $crawler->filter('[role="tab"]'));
+        parse_str(parse_url($crawler->filter('.lent__activate a')->attr('href'), PHP_URL_QUERY), $query);
+        self::assertSame('preview-token', $query['token']);
         self::assertSame('camille@example.invalid', $query['email']);
         self::assertSensitivePage($crawler, $html);
     }
@@ -54,10 +57,10 @@ final class GuestInvitationPageTest extends KernelTestCase
         $html = self::getContainer()->get('twig')->render('guest/shared_preview.html.twig', $data);
         $crawler = new Crawler($html);
 
-        self::assertCount(1, $crawler->filter('.ga-no-access'));
-        self::assertCount(1, $crawler->filter('.ga-preview-hero a'));
+        self::assertCount(1, $crawler->filter('.lent__none'));
+        self::assertCount(1, $crawler->filter('.lent__activate a'));
         self::assertStringContainsString('Activate my account', $html);
-        self::assertStringNotContainsString('guest_access.', $crawler->text());
+        self::assertStringNotContainsString('door.lent', $crawler->filter('main')->text());
         self::assertSame('en', $crawler->filter('html')->attr('lang'));
     }
 
@@ -70,7 +73,7 @@ final class GuestInvitationPageTest extends KernelTestCase
 
         self::assertStringNotContainsString('visible-secret-for-preview', $html);
         self::assertStringNotContainsString('expired-username-must-not-render', $html);
-        self::assertCount(1, (new Crawler($html))->filter('#guest-credential-1 .ga-expired-access'));
+        self::assertCount(1, (new Crawler($html))->filter('#guest-credential-1 .lent__ended'));
     }
 
     private static function assertSensitivePage(Crawler $crawler, string $html): void

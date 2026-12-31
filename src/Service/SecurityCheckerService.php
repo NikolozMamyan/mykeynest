@@ -15,6 +15,7 @@ use Symfony\Component\Routing\RouterInterface;
 class SecurityCheckerService
 {
     public const ROTATION_DAYS_DEFAULT = 120; // ~4 mois
+    public const WEAK_BELOW = 40;
 
     public function __construct(
         private CredentialRepository $credentialRepository,
@@ -62,7 +63,7 @@ class SecurityCheckerService
         foreach (($report['items'] ?? []) as $item) {
             $score = (int) ($item['score'] ?? 100);
 
-            if ($score < 40) {
+            if ($score < self::WEAK_BELOW) {
                 $credId = (int) ($item['id'] ?? 0);
                 if ($credId <= 0) continue;
 
@@ -83,7 +84,7 @@ class SecurityCheckerService
                         $message,
                         type: Notification::TYPE_WARNING,
                         actionUrl: $this->router->generate('app_security_checker'),
-                        icon: 'shield-exclamation',
+                        icon: 'fa-solid fa-shield-halved',
                         priority: Notification::PRIORITY_HIGH,
                         uniqueKey: $uniqueKey,
                         // si ton NotificationService supporte des params:
@@ -118,7 +119,7 @@ class SecurityCheckerService
 
         // 1er passage : déchiffrer + hash reuse
         $plainById = [];
-        $hashCounts = [];
+        $sameHash = [];
 
         foreach ($allCreds as $cred) {
             $owner = $cred->getUser();
@@ -130,9 +131,10 @@ class SecurityCheckerService
             $plain = $this->decryptWithUserKeys($owner, (string) $cred->getPassword());
             $plainById[$cred->getId()] = $plain;
 
-            if ($plain !== null && $plain !== '') {
-                $h = hash('sha256', $plain);
-                $hashCounts[$h] = ($hashCounts[$h] ?? 0) + 1;
+            // Only the viewer's own passwords are compared: a match with a shared one would tell
+            // something about a password its owner may have chosen not to show.
+            if ($owner === $viewer && $plain !== null && $plain !== '') {
+                $sameHash[hash('sha256', $plain)][$cred->getId()] = (string) $cred->getName();
             }
         }
 
@@ -156,47 +158,35 @@ class SecurityCheckerService
             $ageDays = $lastChangedAt ? (int) floor((time() - $lastChangedAt->getTimestamp()) / 86400) : null;
             $rotationDue = ($ageDays !== null) ? ($ageDays >= $rotationDays) : false;
 
-            // ✅ issues/recs deviennent des "messages" structurés
-            $issues = [];          // array<int, array{key:string, params:array}>
-            $recommendations = []; // idem
+            $issues = []; // list<string>, translation keys
 
-            $reused = false;
-            if ($plain) {
-                $h = hash('sha256', $plain);
-                $reused = ($hashCounts[$h] ?? 0) > 1;
-                if ($reused) {
-                    $issues[] = ['key' => 'security_checker.issues.reused', 'params' => []];
-                    $recommendations[] = ['key' => 'security_checker.recs.unique_per_service', 'params' => []];
-                }
-            }
-
-            if ($rotationDue) {
-                $issues[] = ['key' => 'security_checker.issues.rotation_due', 'params' => ['%days%' => $rotationDays]];
-                $recommendations[] = ['key' => 'security_checker.recs.plan_rotation', 'params' => []];
+            $owned = $cred->getUser() === $viewer;
+            $twins = $owned && $plain ? $sameHash[hash('sha256', $plain)] ?? [] : [];
+            $reused = count($twins) > 1;
+            if ($reused) {
+                $issues[] = 'security_checker.issues.reused';
             }
 
             if ($plain === null) {
                 $counts['undecipherable']++;
                 $score = 0;
                 $labelKey = 'unknown';
-                $issues[] = ['key' => 'security_checker.issues.undecipherable', 'params' => []];
-                $recommendations[] = ['key' => 'security_checker.recs.check_owner_key', 'params' => []];
+                $issues[] = 'security_checker.issues.undecipherable';
             } else {
-                [$score, $labelKey, $localIssues, $localRecs] = $this->scorePassword(
+                [$score, $labelKey, $localIssues] = $this->scorePassword(
                     $plain,
                     (string) $cred->getUsername(),
                     (string) $cred->getDomain(),
                     (string) $cred->getName(),
                 );
 
-                $issues = $this->mergeMessages($issues, $localIssues);
-                $recommendations = $this->mergeMessages($recommendations, $localRecs);
+                $issues = [...$issues, ...$localIssues];
 
                 $sumScore += $score;
                 $countScored++;
             }
 
-            if ($plain !== null && $score < 40) $counts['weak']++;
+            if ($plain !== null && $score < self::WEAK_BELOW) $counts['weak']++;
             if ($reused) $counts['reused']++;
             if ($rotationDue) $counts['expired']++;
 
@@ -205,20 +195,17 @@ class SecurityCheckerService
                 'name' => $cred->getName(),
                 'domain' => $cred->getDomain(),
                 'username' => $cred->getUsername(),
+                'owned' => $owned,
+                'owner' => $cred->getUser()?->getEmail(),
                 'lastChangedAt' => $lastChangedAt,
                 'ageDays' => $ageDays,
                 'rotationDue' => $rotationDue,
                 'score' => $score,
 
-                // ✅ labelKey au lieu de 'Fort/Bon...'
                 'labelKey' => $labelKey,
-
-                // ✅ messages structurés
                 'issues' => $issues,
-                'recommendations' => $recommendations,
-
-                'passwordMasked' => $plain ? str_repeat('•', min(12, max(8, strlen($plain)))) : '—',
-                'suggestedPassword' => $this->generateStrongPassword(18),
+                'sameAs' => $reused ? array_values(array_diff_key($twins, [$cred->getId() => true])) : [],
+                'reuseGroup' => $reused ? min(array_keys($twins)) : null,
             ];
         }
 
@@ -232,12 +219,11 @@ class SecurityCheckerService
     }
 
     /**
-     * @return array{0:int,1:string,2:array<int,array{key:string,params:array}>,3:array<int,array{key:string,params:array}>}
+     * @return array{0:int,1:string,2:list<string>} score, label key, translation keys of the reasons
      */
     private function scorePassword(string $pwd, string $username, string $domain, string $name): array
     {
         $issues = [];
-        $recs = [];
 
         $len = mb_strlen($pwd);
         $score = 0;
@@ -248,8 +234,7 @@ class SecurityCheckerService
         elseif ($len >= 10) $score += 20;
         elseif ($len >= 8) $score += 10;
         else {
-            $issues[] = ['key' => 'security_checker.issues.too_short', 'params' => []];
-            $recs[]   = ['key' => 'security_checker.recs.length_12_16', 'params' => []];
+            $issues[] = 'security_checker.issues.too_short';
         }
 
         // Diversité
@@ -261,17 +246,11 @@ class SecurityCheckerService
         $variety = (int)$hasLower + (int)$hasUpper + (int)$hasDigit + (int)$hasSymbol;
         $score += $variety * 10;
 
-        if (!$hasUpper)  $recs[] = ['key' => 'security_checker.recs.add_upper', 'params' => []];
-        if (!$hasLower)  $recs[] = ['key' => 'security_checker.recs.add_lower', 'params' => []];
-        if (!$hasDigit)  $recs[] = ['key' => 'security_checker.recs.add_digit', 'params' => []];
-        if (!$hasSymbol) $recs[] = ['key' => 'security_checker.recs.add_symbol', 'params' => []];
-
         // Trop commun
         $common = ['password','123456','123456789','qwerty','azerty','admin','welcome','iloveyou'];
         if (in_array(mb_strtolower($pwd), $common, true)) {
             $score -= 50;
-            $issues[] = ['key' => 'security_checker.issues.too_common', 'params' => []];
-            $recs[]   = ['key' => 'security_checker.recs.avoid_common', 'params' => []];
+            $issues[] = 'security_checker.issues.too_common';
         }
 
         // Contient username / nom / domaine
@@ -284,8 +263,7 @@ class SecurityCheckerService
         foreach ($leaks as $token) {
             if (str_contains($p, $token)) {
                 $score -= 20;
-                $issues[] = ['key' => 'security_checker.issues.contains_account_info', 'params' => []];
-                $recs[]   = ['key' => 'security_checker.recs.avoid_account_info', 'params' => []];
+                $issues[] = 'security_checker.issues.contains_account_info';
                 break;
             }
         }
@@ -293,15 +271,13 @@ class SecurityCheckerService
         // Séquences simples
         if (preg_match('/(0123|1234|2345|3456|4567|5678|6789|abcd|qwerty|azerty)/i', $pwd)) {
             $score -= 15;
-            $issues[] = ['key' => 'security_checker.issues.simple_sequence', 'params' => []];
-            $recs[]   = ['key' => 'security_checker.recs.avoid_sequences', 'params' => []];
+            $issues[] = 'security_checker.issues.simple_sequence';
         }
 
         // Répétitions
         if (preg_match('/(.)\1\1/', $pwd)) {
             $score -= 10;
-            $issues[] = ['key' => 'security_checker.issues.repetitions', 'params' => []];
-            $recs[]   = ['key' => 'security_checker.recs.avoid_repetitions', 'params' => []];
+            $issues[] = 'security_checker.issues.repetitions';
         }
 
         $score = max(0, min(100, $score));
@@ -313,44 +289,57 @@ class SecurityCheckerService
             default => 'weak',
         };
 
-        if ($score < 40) {
-            $issues[] = ['key' => 'security_checker.issues.weak_password', 'params' => []];
-            $recs[]   = ['key' => 'security_checker.recs.use_passphrase_or_generator', 'params' => []];
+        if ($score < self::WEAK_BELOW && $issues === []) {
+            $issues[] = 'security_checker.issues.weak_password';
         }
 
-        return [$score, $labelKey, $issues, $recs];
+        return [$score, $labelKey, $issues];
     }
 
     /**
-     * Merge sans doublons par key+params sérialisés
-     * @param array<int,array{key:string,params:array}> $a
-     * @param array<int,array{key:string,params:array}> $b
-     * @return array<int,array{key:string,params:array}>
+     * The passwords of a report, each in the one list that says what to do about it.
+     *
+     * @param array<int, array<string,mixed>> $items
+     * @return array{weak: list<array<string,mixed>>, unreadable: list<array<string,mixed>>, reused: list<array<string,mixed>>, shared: list<array<string,mixed>>, old: list<array<string,mixed>>, good: list<array<string,mixed>>}
      */
-    private function mergeMessages(array $a, array $b): array
+    public function sortByAction(array $items): array
     {
-        $seen = [];
-        $out = [];
+        $lists = ['weak' => [], 'unreadable' => [], 'reused' => [], 'shared' => [], 'old' => [], 'good' => []];
 
-        foreach (array_merge($a, $b) as $m) {
-            $k = $m['key'].'|'.json_encode($m['params'] ?? [], JSON_UNESCAPED_UNICODE);
-            if (isset($seen[$k])) continue;
-            $seen[$k] = true;
-            $out[] = $m;
+        foreach ($items as $item) {
+            $weak = $item['score'] < self::WEAK_BELOW;
+            if (!$item['owned'] && !$weak) {
+                continue;
+            }
+
+            $lists[match (true) {
+                !$item['owned'] => 'shared',
+                $item['labelKey'] === 'unknown' => 'unreadable',
+                $weak => 'weak',
+                $item['reuseGroup'] !== null => 'reused',
+                $item['rotationDue'] => 'old',
+                default => 'good',
+            }][] = $item;
         }
 
-        return $out;
+        usort($lists['weak'], static fn (array $a, array $b): int => $a['score'] <=> $b['score']);
+        usort($lists['reused'], static fn (array $a, array $b): int => $a['reuseGroup'] <=> $b['reuseGroup']);
+        usort($lists['old'], static fn (array $a, array $b): int => $b['ageDays'] <=> $a['ageDays']);
+
+        return $lists;
     }
 
-    private function generateStrongPassword(int $length = 18): string
+    /**
+     * Out of 100: the part of the person's passwords that are both strong and used once.
+     * Each password that is changed moves it, and 100 can be reached.
+     *
+     * @param array<string, list<array<string,mixed>>> $lists see sortByAction()
+     */
+    public function scoreOf(array $lists): int
     {
-        $alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_=+[]{}:;,.?';
-        $max = strlen($alphabet) - 1;
+        $safe = count($lists['good']) + count($lists['old']);
+        $total = $safe + count($lists['weak']) + count($lists['reused']) + count($lists['unreadable']);
 
-        $out = '';
-        for ($i = 0; $i < $length; $i++) {
-            $out .= $alphabet[random_int(0, $max)];
-        }
-        return $out;
+        return $total === 0 ? 0 : intdiv(100 * $safe, $total);
     }
 }

@@ -1,0 +1,195 @@
+/* Generic page headings, cards, fields and buttons of the older pages, drawn
+   with the same tokens as mk.css. New pages use the mk- classes directly. */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.page-icon {
+  display: none;
+}
+
+.page-title-wrapper h1,
+.page-title {
+  color: var(--mk-ink);
+  font-size: clamp(25px, 3.2vw, 32px);
+  font-weight: 750;
+  letter-spacing: -.028em;
+  line-height: 1.16;
+}
+
+.page-subtitle {
+  max-width: 62ch;
+  margin-top: 6px;
+  color: var(--mk-ink-2);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+.credential-card {
+  border: 1px solid var(--mk-line);
+  border-radius: var(--mk-radius-l);
+  background: var(--mk-surface);
+}
+
+.card-body {
+  padding: 24px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--mk-ink);
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.form-control {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--mk-line-strong);
+  border-radius: var(--mk-radius);
+  background: var(--mk-surface);
+  color: var(--mk-ink);
+  font-size: 16px;
+}
+
+.form-control::placeholder {
+  color: var(--mk-ink-3);
+  opacity: 1;
+}
+
+.form-control:focus {
+  border-color: var(--mk-green);
+  outline: 2px solid var(--mk-green);
+  outline-offset: -1px;
+}
+
+.form-hint,
+.form-help {
+  margin-top: 7px;
+  color: var(--mk-ink-3);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.input-group {
+  display: flex;
+  gap: 8px;
+}
+
+.input-group .form-control {
+  flex: 1;
+  min-width: 0;
+}
+
+.invalid-feedback {
+  margin-top: 7px;
+  color: var(--mk-brick);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--mk-radius);
+  font-size: 14.5px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease;
+}
+
+.btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--mk-green);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: var(--mk-fill);
+  color: var(--mk-on-fill);
+}
+
+.btn-primary:hover {
+  background: var(--mk-fill-hover);
+  color: var(--mk-on-fill);
+}
+
+.btn-outline-secondary {
+  border-color: var(--mk-line);
+  background: var(--mk-surface);
+  color: var(--mk-ink);
+}
+
+.btn-outline-secondary:hover {
+  border-color: var(--mk-line-strong);
+}
+
+.info-box {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 14px 16px;
+  border-radius: var(--mk-radius);
+  background: var(--mk-surface-2);
+}
+
+.info-box-icon {
+  color: var(--mk-green);
+}
+
+.info-box-content h4 {
+  color: var(--mk-ink);
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.info-box-content p {
+  color: var(--mk-ink-2);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+@media (max-width: 768px) {
+  .card-body {
+    padding: 18px 16px;
+  }
+
+  .form-actions .btn {
+    flex: 1;
+  }
+}

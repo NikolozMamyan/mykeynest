@@ -1,0 +1,3 @@
+{# Shows or hides the password of the field just before. Params: field (its id) #}
+{% trans_default_domain 'site' %}
+<button class="mk-btn mk-btn--icon mk-btn--plain door__eye" type="button" aria-controls="{{ field }}" aria-label="{{ 'door.show'|trans }}" data-show="{{ 'door.show'|trans }}" data-hide="{{ 'door.hide'|trans }}" data-action="door#look">{% include 'components/mk/_icon.html.twig' with {name: 'eye'} only %}{% include 'components/mk/_icon.html.twig' with {name: 'eyeoff'} only %}</button>

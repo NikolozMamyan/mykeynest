@@ -50,7 +50,7 @@ export default class extends Controller {
     }
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", selectedTheme === "dark" ? "#040d0b" : "#f8fafc");
+      ?.setAttribute("content", selectedTheme === "dark" ? "#08120f" : "#f3f7f5");
 
     window.dispatchEvent(new CustomEvent("mykeynest:theme-change", {
       detail: { theme: selectedTheme },

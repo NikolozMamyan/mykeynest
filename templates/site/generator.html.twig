@@ -1,0 +1,57 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'generator.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'generator.meta.description'|trans }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/range.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/maker.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/tools.css') }}">
+{% endblock %}
+
+{% block body %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% import _self as draw %}
+<main id="main-content">
+  <section class="wrap band opener" aria-labelledby="page-title">
+    <header class="site-head tool-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.generator.title'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'generator.title'|trans }}</h1>
+      <p class="site-lead">{{ 'generator.lead'|trans }}</p>
+    </header>
+    {% include 'components/site/_maker.html.twig' with {full: true} only %}
+  </section>
+
+  <section class="night band" aria-labelledby="time-title">
+    <div class="wrap">
+      <header class="site-head">
+        <h2 class="site-h2" id="time-title">{{ 'generator.time.title'|trans }}</h2>
+        <p class="site-lead">{{ 'generator.time.lead'|trans }}</p>
+      </header>
+      {# Drawn at random among the 76 characters of the tool, found halfway: 76^length / 2 / 10^11 seconds #}
+      <ol class="towers" data-seen>
+        {% for length in [8, 12, 16, 20] %}
+          <li style="--i:{{ loop.index0 }}">
+            <div aria-hidden="true">{% for i in 1..length %}<i style="--n:{{ i }}"></i>{% endfor %}</div>
+            <strong>{{ ('generator.time.' ~ length)|trans }}</strong>
+            <span>{{ 'generator.time.count'|trans({'%count%': length}) }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="rules-title">
+    <header class="site-head"><h2 class="site-h2" id="rules-title">{{ 'generator.rules.title'|trans }}</h2></header>
+    <ul class="facts facts--row">
+      {% for icon in ['key', 'sliders', 'puzzle'] %}<li><i class="mk-chip">{{ draw.icon(icon) }}</i><strong>{{ ('generator.rules.' ~ loop.index ~ '.t')|trans }}</strong><p>{{ ('generator.rules.' ~ loop.index ~ '.d')|trans }}</p></li>{% endfor %}
+    </ul>
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'generator.faq', count: 5} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['passphrase', 'tester', 'extension']} only %}
+  {% include 'components/site/_final.html.twig' with {title: 'generator.final.title'|trans} only %}
+</main>
+{% endblock %}

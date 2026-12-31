@@ -1,0 +1,373 @@
+/* ===== The guided tour ===== */
+.tour {
+  gap: 20px;
+}
+
+.tour__panel {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1.42fr) minmax(300px, 1fr);
+  border-radius: 30px;
+}
+
+/* The four chapters, on one line that fills up */
+.tour__steps {
+  display: flex;
+  grid-column: 1 / -1;
+  padding: 22px 36px 0;
+  list-style: none;
+}
+
+.tour__steps li {
+  display: flex;
+  align-items: center;
+}
+
+.tour__steps li:not(:last-child) {
+  flex: 1;
+}
+
+.tour__steps li:not(:last-child)::after {
+  content: '';
+  flex: 1 0 14px;
+  height: 2px;
+  margin: 0 18px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--mk-leaf) 50%, rgba(169, 205, 188, .28) 0) 100% 0 / 200% 100%;
+  transition: background-position .7s var(--mk-ease);
+}
+
+.tour__steps li:has(.is-past)::after {
+  background-position: 0 0;
+}
+
+.tour__steps button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a5c1b3;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.tour__steps button:is(:hover, [aria-current]) {
+  color: #fff;
+}
+
+.tour__steps button:focus-visible {
+  outline: 3px solid var(--mk-leaf);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* To come: an empty cell. Playing: a lit one. Done: a full one with its check. */
+.tour__steps i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.tour__steps i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(169, 205, 188, .55);
+  -webkit-mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+}
+
+.tour__steps [aria-current] i::before {
+  background: var(--mk-leaf);
+}
+
+.tour__steps [aria-current] i::after {
+  content: '';
+  position: absolute;
+  inset: 6px 5.5px;
+  background: #8ff0c4;
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  animation: tour-step .6s var(--mk-spring);
+}
+
+.tour__steps .is-past i::before {
+  background: var(--mk-leaf);
+  -webkit-mask-image: var(--mk-hexagon);
+  mask-image: var(--mk-hexagon);
+}
+
+.tour__steps .is-past i::after {
+  content: '';
+  position: relative;
+  width: 11px;
+  height: 6px;
+  margin-top: -4px;
+  border: solid #06281b;
+  border-width: 0 0 2.4px 2.4px;
+  rotate: -45deg;
+  animation: tour-step .6s var(--mk-spring);
+}
+
+/* ----- The scene ----- */
+.tour__scene {
+  display: grid;
+  place-items: center;
+  padding: 6px 0 14px 14px;
+}
+
+.tour__scene .play {
+  max-width: max(420px, calc((100dvh - 292px) * 50 / 42));
+}
+
+/* ----- The words ----- */
+.tour__side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 30px;
+  padding: 24px 40px 34px 22px;
+}
+
+.tour__words > div {
+  animation: tour-words .5s var(--mk-ease);
+}
+
+.tour__words h2 {
+  color: #fff;
+  font-size: clamp(26px, 2.5vw, 34px);
+  font-weight: 750;
+  letter-spacing: -.032em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+
+.tour__words h2 + p {
+  max-width: 40ch;
+  margin-top: 14px;
+  color: #c7dccf;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* What to do, then what happened */
+.tour__hint {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 22px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(143, 240, 196, .13);
+  box-shadow: inset 0 0 0 1px rgba(143, 240, 196, .3);
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 1.45;
+  animation: tour-hint .45s var(--mk-spring);
+}
+
+.tour__hint i {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin: 4px;
+  border-radius: 50%;
+  background: #8ff0c4;
+}
+
+.tour__hint:not(.is-done) i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px #8ff0c4;
+  animation: tour-here 1.7s ease-out infinite;
+}
+
+.tour__hint.is-done {
+  background: rgba(214, 255, 235, .07);
+  box-shadow: inset 0 0 0 1px rgba(214, 255, 235, .14);
+}
+
+.tour__hint.is-done i {
+  width: 22px;
+  height: 25px;
+  margin: 0;
+  border-radius: 0;
+  background: var(--mk-leaf);
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+.tour__hint.is-done i::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 6px;
+  width: 9px;
+  height: 5px;
+  border: solid #06281b;
+  border-width: 0 0 2.4px 2.4px;
+  rotate: -45deg;
+}
+
+.tour__where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 18px;
+  color: #a5c1b3;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.tour__where a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #fff;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, .35);
+  text-underline-offset: 4px;
+}
+
+.tour__where a:hover {
+  text-decoration-color: currentColor;
+}
+
+.tour__where .mk-i {
+  width: 20px;
+  height: 20px;
+}
+
+.tour__again {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: #c7dccf;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.tour__again:hover { color: #fff; }
+
+:is(.tour__where a, .tour__again):focus-visible {
+  outline: 3px solid var(--mk-leaf);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.tour__next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.tour__controls {
+  display: flex;
+  gap: 10px;
+}
+
+.tour__controls .mk-btn {
+  min-width: 118px;
+}
+
+.tour__controls .is-awaited {
+  animation: tour-awaited 1.6s ease-in-out infinite;
+}
+
+/* ----- The real menu shows where it is ----- */
+.nav-item.is-guided,
+.mobile-bottom-nav__item.is-guided {
+  position: relative;
+  color: var(--mk-ink);
+}
+
+.nav-item.is-guided::after,
+.mobile-bottom-nav__item.is-guided::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--mk-green), 0 0 26px -2px color-mix(in srgb, var(--mk-leaf) 75%, transparent);
+  animation: tour-place 1.7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes tour-step { from { transform: scale(.3) rotate(-60deg); } }
+@keyframes tour-words { from { opacity: 0; transform: translateX(22px); } }
+@keyframes tour-hint { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes tour-here { from { opacity: 1; } to { opacity: 0; transform: scale(2.3); } }
+@keyframes tour-awaited { 50% { box-shadow: 0 0 0 7px rgba(143, 240, 196, .22); } }
+@keyframes tour-place { 50% { opacity: .45; } }
+
+@media (max-width: 1180px) {
+  .tour__side { padding-right: 28px; }
+}
+
+@media (max-width: 1000px) {
+  .tour__panel { grid-template: auto auto auto / minmax(0, 1fr); }
+  .tour__steps { padding: 18px 22px 0; }
+  .tour__steps button:not([aria-current]) { gap: 0; font-size: 0; }
+  .tour__scene { padding: 6px 0 0; }
+  .tour__scene .play { max-width: 620px; }
+  .tour__side { gap: 24px; padding: 16px 26px 28px; }
+  .tour__words h2 + p { max-width: 58ch; }
+}
+
+@media (max-width: 620px) {
+  /* The title is said, not shown: the scene and what to do in it come first. */
+  .tour { position: relative; gap: 0; }
+  .tour .mk-head { position: absolute; top: 9px; right: 4px; z-index: 3; }
+  .tour .mk-head > div:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tour .mk-head .mk-btn { padding: 0 10px; color: #c7dccf; font-size: 14px; }
+  .tour__panel { margin-inline: -6px; border-radius: 26px; }
+  .tour__steps { padding: 9px 146px 0 18px; }
+  .tour__steps button { gap: 0; font-size: 0; }
+  .tour__steps li:not(:last-child)::after { min-width: 0; margin: 0 4px; }
+  .tour__scene .play { max-width: max(270px, calc((100dvh - 356px) * 50 / 42)); }
+  .tour__side { gap: 6px; padding: 6px 20px 22px; }
+  .tour__words > div:not([hidden]) { display: flex; flex-direction: column; }
+  .tour__words h2 { font-size: 25px; }
+  .tour__words h2 + p { margin-top: 9px; font-size: 15px; }
+  .tour__hint { order: -1; margin: 0 0 18px; font-size: 15px; }
+  .tour__where { margin-top: 13px; }
+  /* The way on stays above the bar of the app. */
+  .tour .tour__panel { overflow: clip; }
+  .tour__controls {
+    position: sticky;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    z-index: 2;
+    margin: 0 -20px -22px;
+    padding: 26px 20px 18px;
+    background: linear-gradient(transparent, var(--mk-forest) 22px);
+  }
+  .tour__controls .mk-btn { flex: 1; }
+  .tour__controls:not(:has(button:not([hidden]))) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour *,
+  .tour *::before,
+  .tour *::after,
+  .is-guided::after {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,81 @@
+{# Four gestures to try on a make-believe nest: put away, sign in, share, check.
+   assets/controllers/components/play_controller.js plays them, styles/components/play.css and stage.css draw them.
+   The page around it brings the sentences. Params: chapter (1 to 5), add (where the last cell leads, optional) #}
+{% trans_default_domain 'product_guide' %}
+{% set sites = {
+  video: {x: -3, y: -5.2, tone: '#b23a27', art: '<path fill="#fff" d="M9.4 7.5v9l7.4-4.5z"/>'},
+  moon: {x: 3, y: -5.2, tone: '#7d466b', art: '<path fill="#f5c573" d="M14.6 4.3a8 8 0 1 0 5.1 10.9A6.7 6.7 0 0 1 14.6 4.3z"/>'},
+  train: {x: -6, y: 0, tone: '#22345e', art: '<g stroke="#f5c573"><rect x="7" y="4.4" width="10" height="11.8" rx="3"/><path d="M7 10.8h10M9.4 13.6h.1M14.5 13.6h.1M9.6 16.4 7.8 19.6M14.4 16.4l1.8 3.2"/></g>'},
+  mail: {x: 0, y: 0, tone: '#f2f6f4', art: '<g stroke="#c4452f"><rect x="4.6" y="6.8" width="14.8" height="10.6" rx="2"/><path d="m5.4 8.4 6.6 5 6.6-5"/></g>'},
+  wifi: {x: 6, y: 0, tone: '#2f62b8', art: '<g stroke="#fff"><path d="M4.8 10.6a10.4 10.4 0 0 1 14.4 0M7.7 13.7a6.2 6.2 0 0 1 8.6 0M12 17.4h.1"/></g>'},
+  bank: {x: -3, y: 5.2, tone: '#13707d', art: '<g stroke="#fff"><path d="m5 10.2 7-4 7 4M7.2 11v5M12 11v5M16.8 11v5M5.4 18.4h13.2"/></g>'},
+  cart: {x: 3, y: 5.2, tone: '#e9ab2c', art: '<g stroke="#3a2600"><path d="M4.6 6h2l1.9 8.6h7.9l1.8-6H7.2M9.4 18h.1M15.6 18h.1"/></g>'}
+} %}
+{% set cell = 'M15.5.7a5 5 0 0 1 5 0l13 7.5a5 5 0 0 1 2.5 4.3v16.6a5 5 0 0 1-2.5 4.3l-13 7.5a5 5 0 0 1-5 0l-13-7.5A5 5 0 0 1 0 29.1V12.5a5 5 0 0 1 2.5-4.3z' %}
+{% macro site(site) %}<svg viewBox="0 0 24 24" focusable="false">{{ site.art|raw }}</svg>{% endmacro %}
+{% import _self as draw %}
+<div class="play" data-play-target="stage" data-chapter="{{ chapter|default(1) }}">
+  <div class="play__world" data-play-target="world">
+    <svg class="play__threads" viewBox="0 0 500 420" aria-hidden="true" focusable="false"><path class="play__way" pathLength="1" d="M143.5 96.6C188 6 312 6 356.5 96.6"/></svg>
+    <span class="play__halo" aria-hidden="true"></span>
+
+    {# ----- Your nest, there from beginning to end ----- #}
+    <div class="play__nest">
+      {% for name, site in sites %}
+        <span class="play__cell" aria-hidden="true" data-play-target="cell" data-site="{{ name }}" style="--x:{{ site.x }};--y:{{ site.y }};--tone:{{ site.tone }};--i:{{ loop.index0 }}"><i>{{ draw.site(site) }}</i></span>
+      {% endfor %}
+      <b aria-hidden="true">{{ 'scene.you'|trans }}</b>
+      {% if add|default('') %}<a class="play__cell play__cell--next" href="{{ add }}" aria-label="{{ 'end.add'|trans }}"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg></a>{% endif %}
+    </div>
+
+    {# ----- 1. Put away ----- #}
+    <button type="button" class="play__scrap play__scrap--note" data-play-target="scrap" data-site="moon" data-action="play#keep" aria-label="{{ 'scene.keep.note'|trans }}">
+      <span><b>Maison Lune</b><b data-secret>lune2019</b></span>
+    </button>
+    <button type="button" class="play__scrap play__scrap--chat" data-play-target="scrap" data-site="wifi" data-action="play#keep" aria-label="{{ 'scene.keep.chat'|trans }}">
+      <span><em>{{ 'scene.chat'|trans }}</em><b data-secret>Bienvenue75</b></span>
+    </button>
+    <button type="button" class="play__scrap play__scrap--sheet" data-play-target="scrap" data-site="bank" data-action="play#keep" aria-label="{{ 'scene.keep.sheet'|trans }}">
+      <span><em>{{ 'scene.sheet.name'|trans }}</em><i>{{ 'scene.sheet.bank'|trans }}</i><b data-secret>Soleil!1</b><i>{{ 'scene.sheet.tax'|trans }}</i><b data-secret>Soleil!1</b></span>
+    </button>
+
+    {# ----- 2. Sign in ----- #}
+    <div class="play__browser stage" aria-hidden="true">
+      <div class="stage__window" data-play-target="window">{% include 'components/parts/_extension_window.html.twig' with {account: 'camille@example.com'} only %}</div>
+    </div>
+    {# ----- 3. Share ----- #}
+    <div class="play__nest play__nest--lea" aria-hidden="true">
+      {% for name, site in sites %}
+        <span class="play__cell{{ name == 'moon' ? '' : (name == 'video' ? ' is-given' : (name == 'mail' ? ' is-face')) }}" style="--x:{{ site.x }};--y:{{ site.y }};--tone:{{ sites.moon.tone }};--i:{{ loop.index0 }}">
+          {%- if name == 'video' %}<i>{{ draw.site(sites.moon) }}</i>
+          {%- elseif name == 'mail' %}<svg viewBox="0 0 60 70" focusable="false"><path d="M0 0h60v70H0z" fill="#cfe9dd"/><path d="M10 74c1-17 9-25 20-25s19 8 20 25z" fill="#d9662f"/><path d="M25 42h10v11a5 5 0 0 1-10 0z" fill="#e9b594"/><path d="M17 34c-2-15 5-22 14-22s15 8 12 23l-3 12H20z" fill="#3a2430"/><ellipse cx="30" cy="32" rx="9.6" ry="11.6" fill="#f3c7a8"/><path d="M19.6 30c1-9 7-12 12-12 5 1 8 5 8.6 11-6-1-10-4-12-7-1 4-4 7-8.6 8z" fill="#3a2430"/><path d="M26 37.5c2.6 2.4 5.6 2.4 8 0" fill="none" stroke="#8c4a3c" stroke-width="1.5" stroke-linecap="round"/></svg>{% endif -%}
+        </span>
+      {% endfor %}
+      <b>Léa</b>
+    </div>
+    <div class="play__card play__card--share" aria-hidden="true">
+      <span class="play__logo" style="--tone:{{ sites.moon.tone }}"><i>{{ draw.site(sites.moon) }}</i></span>
+      <p><strong>Maison Lune</strong><small><span>{{ 'scene.share.before'|trans }}</span><span>{{ 'scene.share.during'|trans }}</span><span>{{ 'scene.share.after'|trans }}</span></small></p>
+      <span class="play__act"><u data-spot="share">{{ 'scene.share.action'|trans }}</u><u data-spot="revoke">{{ 'scene.share.revoke'|trans }}</u><svg viewBox="0 0 16 16" focusable="false"><path pathLength="1" d="M3 8.6l3.2 3.2L13 5"/></svg></span>
+    </div>
+
+    {# ----- 4. Check ----- #}
+    <span class="play__scan" aria-hidden="true"></span>
+    <div class="play__card play__card--check" aria-hidden="true">
+      <span class="play__logo" style="--tone:{{ sites.moon.tone }}"><i>{{ draw.site(sites.moon) }}</i></span>
+      <p><strong data-play-target="slots" data-from="lune2019" data-to="V7!kq-Rm2x#Wd">lune2019</strong><span class="play__bar"><i></i></span><small><span>{{ 'scene.check.weak'|trans }}</span><span>{{ 'scene.check.strong'|trans }}</span></small></p>
+      <span class="play__act"><u data-spot="renew">{{ 'scene.check.action'|trans }}</u><svg viewBox="0 0 16 16" focusable="false"><path pathLength="1" d="M3 8.6l3.2 3.2L13 5"/></svg></span>
+    </div>
+
+    {# What travels: the light that wakes the extension, the access that goes to Léa #}
+    <svg class="play__threads play__threads--front" viewBox="0 0 500 420" aria-hidden="true" focusable="false">
+      <path class="play__spark" d="M-9-5.2 0-10.4 9-5.2V5.2L0 10.4-9 5.2z"/>
+      <g class="play__courier"><g transform="scale(1.478) translate(-18 -20.8)"><path fill="#e9ab2c" d="{{ cell }}"/><path fill="{{ sites.moon.tone }}" transform="translate(3.4 3.95) scale(.81)" d="{{ cell }}"/><g transform="translate(7.5 10.3) scale(.875)">{{ sites.moon.art|raw }}</g></g></g>
+    </svg>
+    <span class="play__burst" aria-hidden="true">{% for i in 0..13 %}<i style="--a:{{ i * 25.7 }}deg;--far:{{ 15 + (i * 7) % 9 }}em;--big:{{ (1 + (i * 5) % 4 * 0.35) }}em"></i>{% endfor %}</span>
+
+    {# The place to click, and the hand that shows how when nobody does #}
+    <button type="button" class="play__spot" data-play-target="spot" data-action="play#act" data-labels="{{ {fill: 'scene.spot.fill'|trans, share: 'scene.spot.share'|trans, revoke: 'scene.spot.revoke'|trans, renew: 'scene.spot.renew'|trans}|json_encode }}" hidden></button>
+    <span class="play__cursor" data-play-target="cursor" aria-hidden="true"><svg viewBox="0 0 22 26" focusable="false"><path d="M2 2l5.2 19.4 4.2-6.6 7.6-1.4z"/></svg></span>
+  </div>
+</div>

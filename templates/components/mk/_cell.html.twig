@@ -1,0 +1,5 @@
+{# The picture of one saved account. Params: name, domain, size ('', 's', 'l') #}
+{% set mark = site_mark(name|default(''), domain|default('')) %}
+<span class="mk-cell mk-cell--{{ mark.tone }}{{ size|default('') ? ' mk-cell--' ~ size }}{{ mark.logo ? ' has-logo' }}"{{ mark.site and not mark.logo ? (' data-site-host="' ~ mark.site|e('html_attr') ~ '"')|raw }} aria-hidden="true">
+  {%- include 'components/mk/_mark.html.twig' with {mark: mark} only -%}
+</span>

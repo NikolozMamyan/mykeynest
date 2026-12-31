@@ -39,6 +39,36 @@ class SharedAccessRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /** @return list<SharedAccess> Accesses the user gives, one person after the other. */
+    public function findGivenBy(User $owner): array
+    {
+        return $this->createQueryBuilder('sa')
+            ->addSelect('c', 'g')
+            ->join('sa.credential', 'c')
+            ->join('sa.guest', 'g')
+            ->andWhere('sa.owner = :owner')
+            ->setParameter('owner', $owner)
+            ->orderBy('g.email', 'ASC')
+            ->addOrderBy('c.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /** @return list<SharedAccess> Accesses given to the user, ended ones included. */
+    public function findReceivedBy(User $guest): array
+    {
+        return $this->createQueryBuilder('sa')
+            ->addSelect('c', 'o')
+            ->join('sa.credential', 'c')
+            ->join('sa.owner', 'o')
+            ->andWhere('sa.guest = :guest')
+            ->setParameter('guest', $guest)
+            ->orderBy('c.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function userHasAccessToCredential(User $user, Credential $cred): bool
     {
         return (bool) $this->createQueryBuilder('sa')

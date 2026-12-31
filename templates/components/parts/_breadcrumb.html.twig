@@ -1,29 +1,13 @@
-<nav class="breadcrumb-nav" aria-label="{{ 'breadcrumb.aria'|default('Breadcrumb')|trans }}">
-  <ol class="breadcrumb-list">
-    {% for item in items %}
-      {% set isActive = item.active is defined and item.active %}
-
-      <li class="breadcrumb-item {% if isActive %}active{% endif %}">
-        {% if item.url is defined and not isActive %}
-          <a href="{{ item.url }}">
-            {% if item.icon is defined %}
-              <i class="{{ item.icon }}"></i>
-            {% endif %}
-            <span>{{ item.label|trans }}</span>
-          </a>
-        {% else %}
-          {% if item.icon is defined %}
-            <i class="{{ item.icon }}"></i>
-          {% endif %}
-          <span>{{ item.label|trans }}</span>
-        {% endif %}
-      </li>
-
-      {% if not loop.last %}
-        <li class="breadcrumb-separator" aria-hidden="true">
-          <i class="fas fa-chevron-right"></i>
-        </li>
-      {% endif %}
-    {% endfor %}
-  </ol>
-</nav>
+{# Pages reached from the menu need no trail: it only shows when there is a parent page to go back to. #}
+{% set parents = items|slice(1)|filter(item => item.url is defined and not item.active|default(false)) %}
+{% if parents is not empty %}
+  <nav class="breadcrumb-nav" aria-label="{{ 'breadcrumb.aria'|trans }}">
+    <ol class="breadcrumb-list">
+      {% for item in parents %}
+        <li class="breadcrumb-item"><a href="{{ item.url }}">{{ item.label|trans }}</a></li>
+        <li class="breadcrumb-separator" aria-hidden="true"><i class="fas fa-chevron-right"></i></li>
+      {% endfor %}
+      <li class="breadcrumb-item" aria-current="page">{{ items|last.label|trans }}</li>
+    </ol>
+  </nav>
+{% endif %}

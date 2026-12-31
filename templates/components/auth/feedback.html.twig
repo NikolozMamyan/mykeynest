@@ -1,3 +1,3 @@
 {% for kind in ['error', 'success'] %}
-  {% for message in app.flashes(kind) %}<div class="flash-{{ kind }}" role="{{ kind == 'error' ? 'alert' : 'status' }}">{{ message }}</div>{% endfor %}
+  {% for message in app.flashes(kind) %}<p class="mk-note mk-note--{{ kind == 'error' ? 'bad' : 'good' }}" role="{{ kind == 'error' ? 'alert' : 'status' }}">{% include 'components/mk/_icon.html.twig' with {name: kind == 'error' ? 'warn' : 'check'} only %}<span>{{ message|trans }}</span></p>{% endfor %}
 {% endfor %}

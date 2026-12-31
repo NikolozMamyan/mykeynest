@@ -1,45 +1,67 @@
 import { Application } from '@hotwired/stimulus';
 import NavController from './controllers/components/nav_controller.js';
-import ThemeController from './controllers/components/theme_controller.js';
-import LocaleSwitcherController from './controllers/components/locale_switcher_controller.js';
-import ToastsController from './controllers/components/toasts_controller.js';
-import FaqAccordionController from './controllers/components/faq_accordion_controller.js';
 import PwaInstallController from './controllers/components/pwa_install_controller.js';
-import HelpCenterController from './controllers/pages/help_center_controller.js';
-import HelpArticleController from './controllers/pages/help_article_controller.js';
-import GeneratorController from './controllers/generator/generator_controller.js';
-import SupportChatController from './controllers/support_chat_controller.js';
-import AuthController from './controllers/auth_controller.js';
-import PasswordToggleController from './controllers/credention/password-toggle_controller.js';
-import PasswordStrengthController from './controllers/credention/password-strength_controller.js';
-import PendingLoginController from './controllers/pending_login_controller.js';
-import GuestAccessController from './controllers/pages/guest_access_controller.js';
-import LandingController from './controllers/pages/landing_controller.js';
 import './styles/global.css';
-import './styles/auth.css';
-import './styles/layouts/auth-layout.css';
+import './styles/components/mk.css';
 import './styles/components/logo.css';
-import './styles/components/lang-switcher.css';
-import './styles/components/nav.css';
-import './styles/components/public-footer.css';
-import './styles/components/theme-toggle.css';
-import './styles/components/toasts.css';
-import './styles/components/seo-links-band.css';
+import './styles/site.css';
 
 const application = Application.start();
 application.register('nav', NavController);
-application.register('theme', ThemeController);
-application.register('locale-switcher', LocaleSwitcherController);
-application.register('toasts', ToastsController);
-application.register('faq-accordion', FaqAccordionController);
 application.register('pwa-install', PwaInstallController);
-application.register('help-center', HelpCenterController);
-application.register('help-article', HelpArticleController);
-application.register('generator', GeneratorController);
-application.register('support-chat', SupportChatController);
-application.register('auth', AuthController);
-application.register('password-toggle', PasswordToggleController);
-application.register('password-strength', PasswordStrengthController);
-application.register('pending-login', PendingLoginController);
-application.register('guest-access', GuestAccessController);
-application.register('landing', LandingController);
+
+// The rest is only loaded by the pages that use it.
+const others = {
+  address: () => import('./controllers/site/address_controller.js'),
+  agenda: () => import('./controllers/site/agenda_controller.js'),
+  auth: () => import('./controllers/auth_controller.js'),
+  check: () => import('./controllers/site/check_controller.js'),
+  cipher: () => import('./controllers/site/cipher_controller.js'),
+  count: () => import('./controllers/site/count_controller.js'),
+  crew: () => import('./controllers/site/crew_controller.js'),
+  desk: () => import('./controllers/site/desk_controller.js'),
+  door: () => import('./controllers/site/door_controller.js'),
+  'extension-stage': () => import('./controllers/components/extension_stage_controller.js'),
+  install: () => import('./controllers/site/install_controller.js'),
+  keep: () => import('./controllers/site/keep_controller.js'),
+  lend: () => import('./controllers/site/lend_controller.js'),
+  lent: () => import('./controllers/site/lent_controller.js'),
+  letter: () => import('./controllers/site/letter_controller.js'),
+  maker: () => import('./controllers/site/maker_controller.js'),
+  move: () => import('./controllers/site/move_controller.js'),
+  'pending-login': () => import('./controllers/pending_login_controller.js'),
+  phrase: () => import('./controllers/site/phrase_controller.js'),
+  plan: () => import('./controllers/site/plan_controller.js'),
+  play: () => import('./controllers/components/play_controller.js'),
+  read: () => import('./controllers/site/read_controller.js'),
+  story: () => import('./controllers/site/story_controller.js'),
+  seek: () => import('./controllers/site/seek_controller.js'),
+  'support-chat': () => import('./controllers/support_chat_controller.js'),
+  switch: () => import('./controllers/site/switch_controller.js'),
+  tester: () => import('./controllers/site/tester_controller.js'),
+  toasts: () => import('./controllers/components/toasts_controller.js'),
+  trip: () => import('./controllers/site/trip_controller.js'),
+};
+
+for (const [name, load] of Object.entries(others)) {
+  if (document.querySelector(`[data-controller~="${name}"]`)) {
+    load().then((module) => application.register(name, module.default));
+  }
+}
+
+/* The comb of the dark panels lights up around the pointer. */
+document.addEventListener('pointermove', ({ target, clientX, clientY }) => {
+  const panel = target.closest?.('.mk-forest, .night');
+  if (!panel) return;
+  const box = panel.getBoundingClientRect();
+  panel.style.setProperty('--x', `${clientX - box.left}px`);
+  panel.style.setProperty('--y', `${clientY - box.top}px`);
+}, { passive: true });
+
+/* Scenes that play once start when they are on screen. */
+const watcher = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+  if (!isIntersecting) return;
+  target.classList.add('is-seen');
+  watcher.unobserve(target);
+}), { threshold: 0.35 });
+document.querySelectorAll('[data-seen]').forEach((scene) => watcher.observe(scene));

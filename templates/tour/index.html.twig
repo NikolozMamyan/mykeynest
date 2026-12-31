@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+{% trans_default_domain 'product_guide' %}
+
+{% block title %}{{ 'page.meta_title'|trans }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/stage.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/play.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/pages/tour.css') }}">
+{% endblock %}
+
+{% block body %}
+{% set chapters = [
+  {key: 'keep', guide: 'credentials', icon: 'key', route: 'app_credential', hints: 2},
+  {key: 'fill', guide: 'extension', icon: 'puzzle', route: 'app_extention', hints: 2},
+  {key: 'share', guide: 'shares', icon: 'share', route: 'shared_access_index', hints: 3},
+  {key: 'check', guide: 'security', icon: 'shield', route: 'app_security_checker', hints: 2}
+] %}
+{% set hasCheck = plan_has_feature(app.user, 'security_checker') %}
+<div class="mk-page tour" data-controller="play tour" data-play-chapter-value="{{ chapter }}" data-play-end-value="true"
+     data-tour-endpoint-value="{{ path('api_product_guide_update') }}" data-tour-csrf-value="{{ csrf_token('product_guide') }}" data-tour-menu-value="{{ chapters|column('guide')|json_encode }}"
+     data-action="play:chapter->tour#follow play:done->tour#praise">
+  <header class="mk-head">
+    <div>
+      <h1 class="mk-title">{{ 'page.title'|trans }}</h1>
+      <p class="mk-lead">{{ 'page.lead'|trans }}</p>
+    </div>
+    <a class="mk-btn mk-btn--plain" href="{{ path('app_dashboard') }}" data-action="tour#leave" data-tour-target="leave">{{ 'page.leave'|trans }}</a>
+  </header>
+
+  <section class="mk-forest tour__panel" aria-label="{{ 'page.title'|trans }}">
+    <ol class="tour__steps">
+      {% for item in chapters %}
+        <li><button type="button" data-play-target="tab" data-action="play#go" data-play-chapter-param="{{ loop.index }}"{% if loop.index == chapter %} aria-current="step"{% endif %}><i aria-hidden="true"></i>{{ ('chapter.' ~ item.key ~ '.short')|trans }}</button></li>
+      {% endfor %}
+    </ol>
+
+    <div class="tour__scene">{% include 'components/parts/_play.html.twig' with {chapter: chapter, add: path('credential_new')} only %}</div>
+
+    <div class="tour__side">
+      <div class="tour__words" aria-live="polite">
+        {% for item in chapters %}
+          <div data-play-target="chapter" data-chapter="{{ loop.index }}"{{ loop.index != chapter ? ' hidden' }}>
+            <h2>{{ ('chapter.' ~ item.key ~ '.title')|trans }}</h2>
+            <p>{{ ('chapter.' ~ item.key ~ '.text')|trans }}</p>
+            {% for index in 0..item.hints - 1 %}
+              <p class="tour__hint{{ loop.last ? ' is-done' }}" data-hint="{{ index }}"{{ index > 0 ? ' hidden' }}><i aria-hidden="true"></i>{{ ('chapter.' ~ item.key ~ '.hint_' ~ index)|trans }}</p>
+            {% endfor %}
+            <p class="tour__where">{{ 'page.where'|trans }} <a href="{{ path(item.key == 'check' and not hasCheck ? 'app_subscription' : item.route) }}">{% include 'components/mk/_icon.html.twig' with {name: item.icon} only %}{{ ('chapter.' ~ item.key ~ '.menu')|trans }}</a>{% if item.key == 'check' and not hasCheck %} <span>{{ 'page.paid'|trans }}</span>{% endif %}</p>
+          </div>
+        {% endfor %}
+        <div data-play-target="chapter" data-chapter="5" hidden>
+          <h2>{{ 'end.title'|trans }}</h2>
+          <p>{{ 'end.text'|trans }}</p>
+          <div class="tour__next">
+            <a class="mk-btn mk-btn--light" href="{{ path('credential_new') }}">{{ 'end.add'|trans }}</a>
+            <a class="mk-btn mk-btn--light-line" href="{{ path('app_extention') }}">{{ 'end.extension'|trans }}</a>
+          </div>
+          <p class="tour__where"><button type="button" class="tour__again" data-action="play#again">{{ 'end.again'|trans }}</button></p>
+        </div>
+      </div>
+      <div class="tour__controls">
+        <button type="button" class="mk-btn mk-btn--light-line" data-play-target="back" data-action="play#back"{{ chapter == 1 ? ' hidden' }}>{{ 'page.back'|trans }}</button>
+        <button type="button" class="mk-btn mk-btn--light" data-play-target="next" data-tour-target="next" data-action="play#next">{{ 'page.next'|trans }}</button>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

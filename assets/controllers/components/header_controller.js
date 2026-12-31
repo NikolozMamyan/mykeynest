@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
+import { go } from "../../lib/fluid.js";
 
 const TYPE_ICONS = {
   info: "fa-circle-info",
@@ -28,7 +29,9 @@ export default class extends Controller {
     this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
     this.handleBeforeVisit = this.handleBeforeVisit.bind(this);
     this.handleTurboLoad = this.handleTurboLoad.bind(this);
+    this.handleKeydown = this.handleKeydown.bind(this);
     document.addEventListener("click", this.handleOutsideClick);
+    document.addEventListener("keydown", this.handleKeydown);
     document.addEventListener("visibilitychange", this.handleVisibilityChange);
     document.addEventListener("turbo:before-visit", this.handleBeforeVisit);
     document.addEventListener("turbo:load", this.handleTurboLoad);
@@ -51,6 +54,7 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("click", this.handleOutsideClick);
+    document.removeEventListener("keydown", this.handleKeydown);
     document.removeEventListener("visibilitychange", this.handleVisibilityChange);
     document.removeEventListener("turbo:before-visit", this.handleBeforeVisit);
     document.removeEventListener("turbo:load", this.handleTurboLoad);
@@ -82,6 +86,7 @@ export default class extends Controller {
     }
     this.profileDropdownTarget.classList.add("show");
     this.profileButtonTarget.classList.add("active");
+    this.profileButtonTarget.setAttribute("aria-expanded", "true");
   }
 
   filterNotifications(event) {
@@ -173,7 +178,7 @@ export default class extends Controller {
     }
 
     if (url && url !== "/app/dashboard") {
-      window.location.assign(url);
+      go(url);
     } else {
       this.renderNotifications();
     }
@@ -319,6 +324,7 @@ export default class extends Controller {
   closeProfile() {
     this.profileDropdownTarget.classList.remove("show");
     this.profileButtonTarget.classList.remove("active");
+    this.profileButtonTarget.setAttribute("aria-expanded", "false");
   }
 
   handleOutsideClick(event) {
@@ -326,6 +332,26 @@ export default class extends Controller {
       this.closeNotifications();
       this.closeProfile();
     }
+  }
+
+  handleKeydown(event) {
+    if (event.key === "Escape") {
+      const opener = this.profileDropdownTarget.classList.contains("show") ? this.profileButtonTarget
+        : this.notificationPanelTarget.classList.contains("show") ? this.notificationButtonTarget : null;
+      if (!opener) return;
+      this.closeNotifications();
+      this.closeProfile();
+      opener.focus();
+      return;
+    }
+
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target.closest?.("input, textarea, select, [contenteditable], dialog")) return;
+    const search = this.element.querySelector("#header-search");
+    if (!search || search.offsetParent === null) return;
+    event.preventDefault();
+    search.focus();
+    search.select();
   }
 
   loadingMarkup() {
@@ -383,8 +409,7 @@ export default class extends Controller {
   safeIconClass(value) {
     const icon = String(value || "").trim();
     const glyph = icon.split(/\s+/).find((token) => /^fa-(?!solid$|regular$|brands$)[a-z0-9-]+$/i.test(token));
-    if (glyph) return glyph;
-    return /^[a-z0-9-]+$/i.test(icon) ? `fa-${icon}` : "";
+    return glyph || "";
   }
 
   safeActionUrl(value) {

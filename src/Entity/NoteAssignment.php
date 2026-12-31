@@ -37,7 +37,7 @@ class NoteAssignment
     public function getId(): ?int { return $this->id; }
 
     public function getNote(): ?Note { return $this->note; }
-    public function setNote(Note $note): static { $this->note = $note; return $this; }
+    public function setNote(?Note $note): static { $this->note = $note; return $this; }
 
     public function getAssignee(): User { return $this->assignee; }
     public function setAssignee(User $user): static { $this->assignee = $user; return $this; }

@@ -1,0 +1,33 @@
+{# One note on the board. Params: note, status, team, now, nextWeek #}
+{% set late = note.dueAt and note.dueAt < now and status != 'done' %}
+{% set soon = note.dueAt and not late and note.dueAt <= nextWeek and status != 'done' %}
+{% set people = team ? note.assignments|map(assignment => assignment.assignee) : [] %}
+<li class="note-card" data-key="note-{{ note.id }}" data-note-board-target="card"
+    data-assigned="{{ note.isAssignedTo(app.user) ? 1 : 0 }}"
+    data-overdue="{{ late ? 1 : 0 }}" data-soon="{{ soon ? 1 : 0 }}"
+    data-due="{{ note.dueAt ? note.dueAt|date('U') }}" data-updated="{{ note.updatedAt|date('U') }}" data-title="{{ note.title }}"
+    data-search="{{ note.title }} {{ note.content }} {{ people|map(person => person.email)|join(' ') }}">
+  <form method="post" data-turbo="true" action="{{ path('app_note_status', {id: note.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('status_note_' ~ note.id) }}">
+    <button type="submit" name="status" value="{{ status == 'done' ? 'todo' : 'done' }}" class="note-card__check{{ status == 'done' ? ' is-done' }}"
+            aria-label="{{ ('note.card.' ~ (status == 'done' ? 'reopen' : 'finish'))|trans({'%title%': note.title}) }}"><i class="fas fa-check" aria-hidden="true"></i></button>
+  </form>
+  <div class="note-card__main">
+    <button type="button" class="note-card__open" data-action="note-board#openNote" data-note-board-id-param="{{ note.id }}">{{ note.title }}</button>
+    {% if note.content %}<p class="note-card__text">{{ note.content|u.truncate(160, '…') }}</p>{% endif %}
+    {% if note.dueAt or people is not empty %}
+      <div class="note-card__foot">
+        {% if note.dueAt %}
+          <span class="mk-tag{{ late ? ' mk-tag--bad' : (soon ? ' mk-tag--warn') }}">{{ ('note.card.' ~ (late ? 'overdue' : 'due'))|trans({'%date%': note.dueAt|date('common.date'|trans)}) }}</span>
+        {% endif %}
+        {% if people is not empty %}
+          <span class="note-card__people">
+            <span class="mk-sr">{{ 'note.card.people'|trans }} {{ people|map(person => person.email)|join(', ') }}</span>
+            {% for person in people|slice(0, 4) %}{% include 'components/mk/_person.html.twig' with {user: person} only %}{% endfor %}
+            {% if people|length > 4 %}<span class="mk-person" aria-hidden="true">+{{ people|length - 4 }}</span>{% endif %}
+          </span>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</li>

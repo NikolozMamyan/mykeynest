@@ -14,8 +14,7 @@
 
     root.setAttribute('data-theme', theme);
     root.style.colorScheme = theme;
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#040d0b' : '#f8fafc');
+    const bar = document.querySelector('meta[name="theme-color"]');
+    if (bar) bar.content = theme === 'dark' ? '#08120f' : (bar.dataset.light || '#f3f7f5');
   })();
 </script>

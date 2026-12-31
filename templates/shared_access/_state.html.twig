@@ -1,0 +1,8 @@
+{# What needs attention on an access, if anything. Params: share #}
+{% if share.extensionRequestedAt and share.owner == app.user %}
+  <span class="mk-tag mk-tag--warn">{{ 'share.state.asks'|trans }}</span>
+{% elseif share.expired %}
+  <span class="mk-tag">{{ 'share.state.ended'|trans }}</span>
+{% elseif share.expiresAt and share.expiresAt < date('+3 days') %}
+  <span class="mk-tag mk-tag--warn">{{ 'share.state.soon'|trans }}</span>
+{% endif %}

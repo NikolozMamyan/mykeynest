@@ -1,0 +1,19 @@
+{# The extension asks whether to remember a new account. The element around it has data-controller="keep".
+   Params: newcomers (brand: name), all of them printed by _brands, with stripe and gmail. Styles: styles/site/keep.css #}
+{% trans_default_domain 'site' %}
+<div class="keep__scene mk-forest">
+  <div class="keep__asks">
+    {% for brand, name in newcomers %}
+      <div class="keep__ask{{ loop.first ? ' is-open' }}" data-keep-target="ask" data-name="{{ name }}"{{ loop.first ? '' : ' inert' }}>
+        <i class="hex" data-brand="{{ brand }}"><svg focusable="false" aria-hidden="true"><use href="#b-{{ brand }}"/></svg></i>
+        <p><b>{{ 'extension.keep.ask'|trans }}</b>{{ name }}<br>camille@example.com</p>
+        <div><button type="button" class="mk-btn mk-btn--quiet" data-action="keep#later">{{ 'extension.keep.later'|trans }}</button><button type="button" class="mk-btn" data-action="keep#save">{{ 'extension.keep.save'|trans }}</button></div>
+      </div>
+    {% endfor %}
+    <div class="keep__ask keep__full" data-keep-target="ask" inert><p><b>{{ 'extension.keep.full'|trans }}</b></p><button type="button" class="mk-btn mk-btn--mint" data-action="keep#again">{% include 'components/mk/_icon.html.twig' with {name: 'refresh'} only %}{{ 'extension.keep.again'|trans }}</button></div>
+  </div>
+  <div class="keep__nest" aria-hidden="true">
+    {% for row in [[1, 'stripe'], [2, 3, 4], ['gmail', 5]] %}<div>{% for cell in row %}<span class="keep__slot"{% if cell not in ['stripe', 'gmail'] %} data-keep-target="slot"{% endif %}>{% if cell in ['stripe', 'gmail'] %}<i class="hex" data-brand="{{ cell }}"><svg><use href="#b-{{ cell }}"/></svg></i>{% endif %}</span>{% endfor %}</div>{% endfor %}
+  </div>
+  <p class="mk-sr" role="status" data-keep-target="status"></p>
+</div>

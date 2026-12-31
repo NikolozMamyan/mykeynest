@@ -1,127 +1,71 @@
 {% set currentRoute = app.request.attributes.get('_route')|default('') %}
-{% set credentialsActive = currentRoute == 'app_credential' or currentRoute starts with 'credential_' %}
+{% set credentialsActive = currentRoute == 'app_credential' or (currentRoute starts with 'credential_' and currentRoute != 'credential_new') %}
 {% set teamsActive = currentRoute starts with 'app_team_' %}
 {% set sharingActive = currentRoute starts with 'shared_access_' %}
-{% set secondaryNavigationActive = currentRoute in ['app_extention', 'app_generator', 'app_note', 'app_security_checker'] %}
-{% set mobileMoreActive = not (currentRoute == 'app_dashboard' or credentialsActive or teamsActive or sharingActive) %}
+{% set settingsActive = currentRoute in ['app_settings', 'app_user_profile', 'app_user_password', 'app_user_preferences', 'app_subscription'] %}
+{% set credentialLimit = plan_limit(app.user, 'credentials') %}
 
-<!-- === SIDEBAR === -->
+{% set mainItems = [
+  {route: 'app_dashboard', icon: 'home', label: 'dashboard', active: currentRoute == 'app_dashboard'},
+  {route: 'app_credential', icon: 'key', label: 'credentials', active: credentialsActive, guide: 'credentials', paths: path('app_credential') ~ ',' ~ path('credential_import'), count: true},
+  {route: 'shared_access_index', icon: 'share', label: 'shared_access', active: sharingActive, guide: 'shares'},
+  {route: 'app_team_index', icon: 'team', label: 'teams', active: teamsActive},
+] %}
+{% set toolItems = [
+  {route: 'app_security_checker', icon: 'shield', label: 'security_checker', active: currentRoute == 'app_security_checker', feature: 'security_checker', guide: 'security'},
+  {route: 'app_generator', icon: 'wand', label: 'generator', active: currentRoute == 'app_generator', feature: 'password_generator'},
+  {route: 'app_note', icon: 'note', label: 'notes', active: currentRoute == 'app_note', feature: 'secure_notes'},
+  {route: 'app_extention', icon: 'puzzle', label: 'extension', active: currentRoute == 'app_extention', guide: 'extension'},
+] %}
+{% set accountItems = [
+  {route: 'app_sessions_manager', icon: 'device', label: 'sessions', active: currentRoute == 'app_sessions_manager'},
+  {route: 'app_settings', icon: 'gear', label: 'settings', active: settingsActive, paths: path('app_settings') ~ ',' ~ path('app_subscription')},
+] %}
+
 <aside class="sidebar sidebar--user" id="user-sidebar" data-turbo-permanent data-layout-target="sidebar">
   <div class="sidebar-header">
     <div class="logo-container">
       {% include 'components/parts/logo.html.twig' %}
     </div>
+    <button type="button" class="sidebar-close" data-action="click->layout#closeSidebar" aria-label="{{ 'sidebar.mobile.close'|trans }}">
+      <i class="fas fa-xmark" aria-hidden="true"></i>
+    </button>
   </div>
 
-  <nav class="sidebar-nav" aria-label="{{ 'sidebar.navigation_aria'|trans }}">
-    <div class="nav-section nav-section--primary">
-      <a href="{{ path('app_dashboard') }}"
-         data-turbo="true" data-turbo-action="advance"
-         class="nav-item {{ currentRoute == 'app_dashboard' ? 'active' : '' }}">
-        <i class="fas fa-house"></i>
-        <span>{{ 'sidebar.items.dashboard'|trans }}</span>
-      </a>
-
-      <a href="{{ path('app_credential') }}" data-guide-nav="credentials"
-         data-turbo="true" data-turbo-action="advance"
-         data-navigation-paths="{{ path('app_credential') }},{{ path('credential_import') }}"
-         class="nav-item {{ credentialsActive ? 'active' : '' }}">
-        <i class="fas fa-key"></i>
-        <span>{{ 'sidebar.items.credentials'|trans }}</span>
-        <span class="nav-item-badge" data-layout-target="passLength"></span>
-      </a>
-
-      <a href="{{ path('shared_access_index') }}" data-guide-nav="shares"
-         data-turbo="true" data-turbo-action="advance"
-         class="nav-item {{ sharingActive ? 'active' : '' }}">
-        <i class="fas fa-share-nodes"></i>
-        <span>{{ 'sidebar.items.shared_access'|trans }}</span>
-      </a>
-
-      <a href="{{ path('app_team_index') }}"
-         data-turbo="true" data-turbo-action="advance"
-         class="nav-item {{ teamsActive ? 'active' : '' }}">
-        <i class="fas fa-building"></i>
-        <span>{{ 'sidebar.items.teams'|trans }}</span>
-      </a>
-
-      <a href="{{ path('app_sessions_manager') }}"
-         data-turbo="true" data-turbo-action="advance"
-         class="nav-item {{ currentRoute == 'app_sessions_manager' ? 'active' : '' }}">
-        <i class="fas fa-clock-rotate-left"></i>
-        <span>{{ 'sidebar.items.sessions'|trans }}</span>
-      </a>
-    </div>
-
-    <details class="sidebar-more" {{ secondaryNavigationActive ? 'open' : '' }}>
-      <summary class="nav-item sidebar-more__summary {{ secondaryNavigationActive ? 'has-active-child' : '' }}">
-        <i class="fas fa-grip"></i>
-        <span>{{ 'sidebar.items.more'|trans }}</span>
-        <i class="fas fa-chevron-down sidebar-more__chevron" aria-hidden="true"></i>
-      </summary>
-
-      <div class="sidebar-more__content">
-        <a href="{{ path('app_extention') }}" data-guide-nav="extension"
-           data-turbo="true" data-turbo-action="advance"
-           class="nav-item nav-item--nested {{ currentRoute == 'app_extention' ? 'active' : '' }}">
-          <i class="fas fa-puzzle-piece"></i>
-          <span>{{ 'sidebar.items.extension'|trans }}</span>
-        </a>
-
-        {% if plan_has_feature(app.user, 'password_generator') %}
-          <a href="{{ path('app_generator') }}"
+  <nav class="sidebar-nav" aria-label="{{ 'sidebar.navigation_aria'|trans }}" data-layout-target="nav">
+    <span class="nav-pill" data-layout-target="pill" aria-hidden="true" hidden></span>
+    {% for section in [{items: mainItems}, {title: 'tools', items: toolItems}, {title: 'account', items: accountItems}] %}
+      <div class="nav-section">
+        {% if section.title is defined %}<h2 class="nav-section-title">{{ ('sidebar.sections.' ~ section.title)|trans }}</h2>{% endif %}
+        {% for item in section.items %}
+          {% set locked = item.feature is defined and not plan_has_feature(app.user, item.feature) %}
+          <a href="{{ path(locked ? 'app_subscription' : item.route) }}"
              data-turbo="true" data-turbo-action="advance"
-             class="nav-item nav-item--nested {{ currentRoute == 'app_generator' ? 'active' : '' }}">
-            <i class="fas fa-wand-magic-sparkles"></i>
-            <span>{{ 'sidebar.items.generator'|trans }}</span>
+             {% if locked %}data-nav-locked{% endif %}
+             {% if item.guide is defined %}data-guide-nav="{{ item.guide }}"{% endif %}
+             {% if item.paths is defined %}data-navigation-paths="{{ item.paths }}"{% endif %}
+             class="nav-item{{ item.active and not locked ? ' active' }}"
+             {% if item.active and not locked %}aria-current="page"{% endif %}>
+            {% include 'components/mk/_icon.html.twig' with {name: item.icon} only %}
+            <span>{{ ('sidebar.items.' ~ item.label)|trans }}</span>
+            {% if item.count|default(false) %}<span class="nav-item-badge" data-layout-target="passLength"></span>{% endif %}
+            {% if locked %}<span class="nav-item-badge-pro">{{ 'sidebar.pro_only'|trans }}</span>{% endif %}
           </a>
-        {% else %}
-          <div class="nav-item nav-item--nested nav-item-disabled">
-            <i class="fas fa-wand-magic-sparkles"></i>
-            <span>{{ 'sidebar.items.generator'|trans }}</span>
-            <span class="nav-item-badge-pro">PRO</span>
-          </div>
-        {% endif %}
-
-        {% if plan_has_feature(app.user, 'secure_notes') %}
-          <a href="{{ path('app_note') }}"
-             data-turbo="true" data-turbo-action="advance"
-             class="nav-item nav-item--nested {{ currentRoute == 'app_note' ? 'active' : '' }}">
-            <i class="fas fa-note-sticky"></i>
-            <span>{{ 'sidebar.items.notes'|trans }}</span>
-          </a>
-        {% else %}
-          <div class="nav-item nav-item--nested nav-item-disabled">
-            <i class="fas fa-note-sticky"></i>
-            <span>{{ 'sidebar.items.notes'|trans }}</span>
-            <span class="nav-item-badge-pro">PRO</span>
-          </div>
-        {% endif %}
-
-        {% if plan_has_feature(app.user, 'security_checker') %}
-          <a href="{{ path('app_security_checker') }}"
-             data-turbo="true" data-turbo-action="advance"
-             class="nav-item nav-item--nested {{ currentRoute == 'app_security_checker' ? 'active' : '' }}">
-            <i class="fas fa-shield-heart"></i>
-            <span>{{ 'sidebar.items.security_checker'|trans }}</span>
-          </a>
-        {% else %}
-          <div class="nav-item nav-item--nested nav-item-disabled">
-            <i class="fas fa-shield-heart"></i>
-            <span>{{ 'sidebar.items.security_checker'|trans }}</span>
-            <span class="nav-item-badge-pro">PRO</span>
-          </div>
-        {% endif %}
+        {% endfor %}
       </div>
-    </details>
+    {% endfor %}
   </nav>
 
   <div class="sidebar-footer">
-    <a href="#"
-       class="logout-btn"
-       data-controller="auth"
-       data-action="click->auth#logout">
-      <i class="fas fa-sign-out-alt"></i>
+    {% if credentialLimit is not null %}
+      <div class="sidebar-plan" data-layout-target="plan" data-limit="{{ credentialLimit }}" hidden>
+        <p>{{ 'sidebar.plan.usage'|trans({'%used%': '<strong data-plan-used></strong>', '%limit%': credentialLimit})|raw }}</p>
+        <progress max="{{ credentialLimit }}" value="0" aria-hidden="true"></progress>
+        <a href="{{ path('app_subscription') }}">{{ 'sidebar.plan.upgrade'|trans }}</a>
+      </div>
+    {% endif %}
+    <a href="#" class="logout-btn" data-controller="auth" data-action="click->auth#logout">
+      {% include 'components/mk/_icon.html.twig' with {name: 'logout'} only %}
       <span>{{ 'sidebar.items.logout'|trans }}</span>
     </a>
   </div>
@@ -130,44 +74,44 @@
 <nav class="mobile-bottom-nav" id="mobile-bottom-navigation" data-turbo-permanent aria-label="{{ 'sidebar.mobile.aria'|trans }}">
   <a href="{{ path('app_dashboard') }}"
      data-turbo="true" data-turbo-action="advance"
-     class="mobile-bottom-nav__item {{ currentRoute == 'app_dashboard' ? 'active' : '' }}"
+     class="mobile-bottom-nav__item{{ currentRoute == 'app_dashboard' ? ' active' }}"
      {% if currentRoute == 'app_dashboard' %}aria-current="page"{% endif %}>
-    <i class="fas fa-house" aria-hidden="true"></i>
+    {% include 'components/mk/_icon.html.twig' with {name: 'home'} only %}
     <span>{{ 'sidebar.mobile.home'|trans }}</span>
   </a>
 
   <a href="{{ path('app_credential') }}" data-guide-nav="credentials"
      data-turbo="true" data-turbo-action="advance"
      data-navigation-paths="{{ path('app_credential') }},{{ path('credential_import') }}"
-     class="mobile-bottom-nav__item {{ credentialsActive ? 'active' : '' }}"
+     class="mobile-bottom-nav__item{{ credentialsActive ? ' active' }}"
      {% if credentialsActive %}aria-current="page"{% endif %}>
-    <i class="fas fa-key" aria-hidden="true"></i>
+    {% include 'components/mk/_icon.html.twig' with {name: 'key'} only %}
     <span>{{ 'sidebar.mobile.vault'|trans }}</span>
+  </a>
+
+  <a href="{{ path('credential_new') }}"
+     data-turbo="true" data-turbo-action="advance"
+     class="mobile-bottom-nav__item mobile-bottom-nav__add{{ currentRoute == 'credential_new' ? ' active' }}">
+    {% include 'components/mk/_icon.html.twig' with {name: 'plus'} only %}
+    <span>{{ 'sidebar.mobile.add'|trans }}</span>
   </a>
 
   <a href="{{ path('shared_access_index') }}" data-guide-nav="shares"
      data-turbo="true" data-turbo-action="advance"
-     class="mobile-bottom-nav__item {{ sharingActive ? 'active' : '' }}"
+     class="mobile-bottom-nav__item{{ sharingActive ? ' active' }}"
      {% if sharingActive %}aria-current="page"{% endif %}>
-    <i class="fas fa-share-nodes" aria-hidden="true"></i>
+    {% include 'components/mk/_icon.html.twig' with {name: 'share'} only %}
     <span>{{ 'sidebar.mobile.sharing'|trans }}</span>
   </a>
 
-  <a href="{{ path('app_team_index') }}"
-     data-turbo="true" data-turbo-action="advance"
-     class="mobile-bottom-nav__item {{ teamsActive ? 'active' : '' }}"
-     {% if teamsActive %}aria-current="page"{% endif %}>
-    <i class="fas fa-building" aria-hidden="true"></i>
-    <span>{{ 'sidebar.mobile.teams'|trans }}</span>
-  </a>
-
   <button type="button"
-          class="mobile-bottom-nav__item {{ mobileMoreActive ? 'active' : '' }}"
+          class="mobile-bottom-nav__item"
+          data-guide-nav="extension security"
           aria-controls="user-sidebar"
           aria-expanded="false"
           data-layout-target="mobileMenuButton"
           data-action="click->layout#toggleSidebar">
-    <i class="fas fa-bars-staggered" aria-hidden="true"></i>
+    {% include 'components/mk/_icon.html.twig' with {name: 'menu'} only %}
     <span>{{ 'sidebar.mobile.more'|trans }}</span>
   </button>
 </nav>

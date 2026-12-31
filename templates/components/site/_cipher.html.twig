@@ -1,0 +1,9 @@
+{# What a password becomes once encrypted, computed in the page. assets/controllers/site/cipher_controller.js #}
+{% trans_default_domain 'site' %}
+<div class="cipher" data-controller="cipher">
+  <label class="cipher__field"><span>{{ 'cipher.label'|trans }}</span><input type="text" value="{{ 'cipher.sample'|trans }}" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-cipher-target="input" data-action="input->cipher#crypt"></label>
+  <div class="cipher__comb" role="img" aria-label="{{ 'cipher.result'|trans }}">
+    {% for row in 0..5 %}<div>{% for i in 0..(row is odd ? 10 : 11) %}<i data-cipher-target="cell"></i>{% endfor %}</div>{% endfor %}
+  </div>
+  <p class="cipher__note">{% include 'components/mk/_icon.html.twig' with {name: 'lock'} only %}{{ 'cipher.note'|trans }}</p>
+</div>

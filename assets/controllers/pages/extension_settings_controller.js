@@ -1,331 +1,209 @@
-import { Controller } from '@hotwired/stimulus';
+import { Controller } from "@hotwired/stimulus";
+import { askExtension } from "../../lib/extension.js";
+import { reorder } from "../../lib/motion.js";
+import { siteCell } from "../../lib/site_icons.js";
 
-const DISPLAY_MODES = new Set(['default', 'inline', 'off']);
-const SORT_MODES = new Set(['recent', 'domain', 'custom']);
+const DISPLAY_MODES = ["inline", "default", "off"];
+const SORT_MODES = ["recent", "domain", "custom"];
 
+/* The settings live in the extension of this browser: the page asks for them and sends the
+   changes. What is chosen shows at once, and goes back if the extension refuses. */
 export default class extends Controller {
   static targets = [
-    'configuration', 'detection', 'detectionLabel', 'version', 'mode', 'card',
-    'sort', 'sortCard', 'feedback', 'exclusionInput', 'exclusionSubmit',
-    'exclusionsList', 'exclusionsEmpty',
+    "status", "install", "installButton", "browserNote", "settings", "pair", "outdated",
+    "mode", "keep", "keepSwitch", "never", "neverList", "sort", "sample", "domain", "domainSubmit", "silent", "nobody",
   ];
-
-  static values = {
-    checking: String,
-    installed: String,
-    notFound: String,
-    ready: String,
-    saving: String,
-    saved: String,
-    saveError: String,
-    updateRequired: String,
-    invalidDomain: String,
-    removeLabel: String,
-  };
+  static values = { texts: Object };
 
   connect() {
-    this.requests = new Map();
-    this.currentMode = 'inline';
-    this.currentSortMode = 'recent';
-    this.supportsDisplayModes = false;
-    this.supportsSortModes = false;
-    this.supportsExcludedDomains = false;
-    this.excludedDomains = [];
-    this.handleMessage = this.handleMessage.bind(this);
-    this.handleFocus = this.handleFocus.bind(this);
-    window.addEventListener('message', this.handleMessage);
-    window.addEventListener('focus', this.handleFocus);
-    this.detectExtension();
+    this.saved = {};
+    this.turns = {};
+    if (!window.chrome) {
+      this.browserNoteTarget.textContent = this.browserNoteTarget.dataset.otherBrowser;
+      this.installButtonTarget.hidden = true;
+    }
+    this.detect();
   }
 
   disconnect() {
-    window.removeEventListener('message', this.handleMessage);
-    window.removeEventListener('focus', this.handleFocus);
-    window.clearTimeout(this.retryTimer);
-    this.requests.forEach(({ reject, timeout }) => {
-      window.clearTimeout(timeout);
-      reject(new Error('Controller disconnected'));
-    });
-    this.requests.clear();
+    window.clearTimeout(this.retry);
+    window.clearTimeout(this.drag);
   }
 
-  async selectMode(event) {
-    const mode = event.currentTarget.value;
-    if (!this.supportsDisplayModes || !DISPLAY_MODES.has(mode) || mode === this.currentMode) {
-      this.renderMode(this.currentMode);
+  detectAgain() {
+    if (this.settingsTarget.hidden) this.detect();
+  }
+
+  /* An extension that was just installed or updated can take a few seconds to answer:
+     the page says that it is missing after two tries, and goes on listening for a while. */
+  async detect(attempt = 0) {
+    window.clearTimeout(this.retry);
+    if (attempt === 0) this.showStatus("checking");
+    const answer = await askExtension({ type: "MYKEYNEST_EXTENSION_PING" }, 900).catch(() => null);
+    if (!this.element.isConnected) return;
+
+    if (!answer?.ok) {
+      if (attempt > 0) this.showStatus("not_found");
+      if (attempt < 7) this.retry = window.setTimeout(() => this.detect(attempt + 1), 450);
       return;
     }
-
-    const previousMode = this.currentMode;
-    this.renderMode(mode);
-    this.setBusy(true);
-    this.feedbackTarget.textContent = this.savingValue;
-    this.feedbackTarget.className = 'extension-save-status is-saving';
-
-    try {
-      const response = await this.sendRequest({
-        type: 'MYKEYNEST_EXTENSION_SET_DISPLAY_MODE',
-        mode,
-      });
-
-      if (!response?.ok || !DISPLAY_MODES.has(response.displayMode)) {
-        throw new Error(response?.error || 'Unable to save extension preference');
-      }
-
-      this.currentMode = response.displayMode;
-      this.renderMode(this.currentMode);
-      this.feedbackTarget.textContent = this.savedValue;
-      this.feedbackTarget.className = 'extension-save-status is-saved';
-      window.dispatchEvent(new CustomEvent('mykeynest:extension-mode-saved'));
-    } catch (error) {
-      this.renderMode(previousMode);
-      this.feedbackTarget.textContent = this.saveErrorValue;
-      this.feedbackTarget.className = 'extension-save-status is-error';
-    } finally {
-      this.setBusy(false);
-    }
+    this.saved = {
+      displayMode: DISPLAY_MODES.includes(answer.displayMode) ? answer.displayMode : "inline",
+      sortMode: SORT_MODES.includes(answer.sortMode) ? answer.sortMode : "recent",
+      excludedDomains: Array.isArray(answer.excludedDomains) ? answer.excludedDomains : [],
+      savePrompt: answer.savePrompt ?? null, // null: the person has not answered yet, nothing is read.
+      neverSaveDomains: Array.isArray(answer.neverSaveDomains) ? answer.neverSaveDomains : [],
+    };
+    this.show(this.saved);
+    this.allow(answer.capabilities ?? {});
+    this.pairTarget.hidden = answer.paired !== false;
+    this.installTarget.hidden = true;
+    this.settingsTarget.hidden = false;
+    this.showStatus("installed");
   }
 
-  async selectSort(event) {
-    const mode = event.currentTarget.value;
-    if (!this.supportsSortModes || !SORT_MODES.has(mode) || mode === this.currentSortMode) {
-      this.renderSort(this.currentSortMode);
-      return;
-    }
-
-    const previousMode = this.currentSortMode;
-    this.renderSort(mode);
-    this.setBusy(true);
-    this.feedbackTarget.textContent = this.savingValue;
-    this.feedbackTarget.className = 'extension-save-status is-saving';
-
-    try {
-      const response = await this.sendRequest({
-        type: 'MYKEYNEST_EXTENSION_SET_SORT_MODE',
-        mode,
-      });
-
-      if (!response?.ok || !SORT_MODES.has(response.sortMode)) {
-        throw new Error(response?.error || 'Unable to save credential sort preference');
-      }
-
-      this.currentSortMode = response.sortMode;
-      this.renderSort(this.currentSortMode);
-      this.feedbackTarget.textContent = this.savedValue;
-      this.feedbackTarget.className = 'extension-save-status is-saved';
-    } catch (error) {
-      this.renderSort(previousMode);
-      this.feedbackTarget.textContent = this.saveErrorValue;
-      this.feedbackTarget.className = 'extension-save-status is-error';
-    } finally {
-      this.setBusy(false);
-    }
+  selectMode({ currentTarget }) {
+    const mode = currentTarget.value;
+    this.save({ type: "MYKEYNEST_EXTENSION_SET_DISPLAY_MODE", mode }, { displayMode: mode });
   }
 
-  async addExclusion(event) {
+  toggleKeep({ currentTarget }) {
+    const enabled = currentTarget.checked;
+    this.save({ type: "MYKEYNEST_EXTENSION_SET_SAVE_PROMPT", enabled }, { savePrompt: enabled });
+  }
+
+  offerAgain(domain) {
+    const neverSaveDomains = this.saved.neverSaveDomains.filter((other) => other !== domain);
+    this.save({ type: "MYKEYNEST_EXTENSION_REMOVE_NEVER_SAVE_DOMAIN", domain }, { neverSaveDomains });
+  }
+
+  selectSort({ currentTarget }) {
+    const mode = currentTarget.value;
+    this.save({ type: "MYKEYNEST_EXTENSION_SET_SORT_MODE", mode }, { sortMode: mode });
+  }
+
+  async addDomain(event) {
     event.preventDefault();
-    if (!this.supportsExcludedDomains) return;
-
-    const domain = this.normalizeDomain(this.exclusionInputTarget.value);
+    const domain = this.hostname(this.domainTarget.value);
     if (!domain) {
-      this.feedbackTarget.textContent = this.invalidDomainValue;
-      this.feedbackTarget.className = 'extension-save-status is-error';
-      this.exclusionInputTarget.focus();
+      this.toast("invalid", "error");
+      this.domainTarget.focus();
       return;
     }
-
-    await this.updateExclusions({
-      type: 'MYKEYNEST_EXTENSION_ADD_EXCLUDED_DOMAIN',
-      domain,
-    });
-    this.exclusionInputTarget.value = '';
+    const excludedDomains = [...new Set([...this.saved.excludedDomains, domain])];
+    if (await this.save({ type: "MYKEYNEST_EXTENSION_ADD_EXCLUDED_DOMAIN", domain }, { excludedDomains })) this.domainTarget.value = "";
   }
 
-  async removeExclusion(event) {
-    const domain = event.currentTarget.dataset.domain;
-    if (!domain || !this.supportsExcludedDomains) return;
-    await this.updateExclusions({
-      type: 'MYKEYNEST_EXTENSION_REMOVE_EXCLUDED_DOMAIN',
-      domain,
-    });
+  removeDomain(domain) {
+    const excludedDomains = this.saved.excludedDomains.filter((other) => other !== domain);
+    this.save({ type: "MYKEYNEST_EXTENSION_REMOVE_EXCLUDED_DOMAIN", domain }, { excludedDomains });
   }
 
-  async updateExclusions(payload) {
-    this.setBusy(true);
-    this.feedbackTarget.textContent = this.savingValue;
-    this.feedbackTarget.className = 'extension-save-status is-saving';
+  async save(request, choice) {
+    const [key] = Object.keys(choice);
+    const turn = this.turns[key] = (this.turns[key] ?? 0) + 1;
+    this.show(choice);
+    const answer = await askExtension(request, 2200).catch(() => null);
+    const isSaved = Boolean(answer?.ok && answer[key] !== undefined);
+    if (isSaved) this.saved[key] = answer[key];
+    // When something else was chosen in the meantime, its own answer will tell.
+    if (turn === this.turns[key]) {
+      this.show({ [key]: this.saved[key] });
+      this.toast(isSaved ? "saved" : "save_error", isSaved ? "success" : "error");
+    }
+    return isSaved;
+  }
 
-    try {
-      const response = await this.sendRequest(payload);
-      if (!response?.ok || !Array.isArray(response.excludedDomains)) {
-        throw new Error(response?.error || 'Unable to save excluded domains');
-      }
-      this.excludedDomains = response.excludedDomains;
-      this.renderExclusions();
-      this.feedbackTarget.textContent = this.savedValue;
-      this.feedbackTarget.className = 'extension-save-status is-saved';
-    } catch (error) {
-      this.feedbackTarget.textContent = this.saveErrorValue;
-      this.feedbackTarget.className = 'extension-save-status is-error';
-    } finally {
-      this.setBusy(false);
+  /* ----- What is on screen ----- */
+  show(choice) {
+    if (choice.displayMode) {
+      this.modeTargets.forEach((input) => { input.checked = input.value === choice.displayMode; });
+      const stage = this.settingsTarget.querySelector(".stage");
+      if (stage.dataset.extensionStageModeValue !== choice.displayMode) stage.dataset.extensionStageModeValue = choice.displayMode;
+    }
+    if (choice.savePrompt !== undefined) {
+      this.keepSwitchTarget.checked = choice.savePrompt === true;
+      this.keepTarget.classList.toggle("is-on", choice.savePrompt !== false);
+    }
+    if (choice.neverSaveDomains) {
+      this.neverTarget.hidden = choice.neverSaveDomains.length === 0;
+      this.showDomains(this.neverListTarget, choice.neverSaveDomains, this.textsValue.again, (domain) => this.offerAgain(domain));
+    }
+    if (choice.sortMode) this.showSort(choice.sortMode);
+    if (choice.excludedDomains) {
+      this.nobodyTarget.hidden = choice.excludedDomains.length > 0;
+      this.showDomains(this.silentTarget, choice.excludedDomains, this.textsValue.remove, (domain) => this.removeDomain(domain));
     }
   }
 
-  handleMessage(event) {
-    const message = event.data;
-    if (
-      event.source !== window
-      || event.origin !== window.location.origin
-      || message?.source !== 'MYKEYNEST_EXTENSION'
-      || message?.type !== 'MYKEYNEST_EXTENSION_RESPONSE'
-      || typeof message.requestId !== 'string'
-    ) {
+  showSort(mode) {
+    this.sortTargets.forEach((input) => { input.checked = input.value === mode; });
+    if (this.sampleTarget.dataset.sort === mode) return;
+    this.sampleTarget.dataset.sort = mode;
+    this.sampleTarget.querySelector(".is-taken")?.classList.remove("is-taken");
+    window.clearTimeout(this.drag);
+
+    const list = this.sampleTarget.querySelector("ul");
+    const sorted = (key) => [...list.children].sort((a, b) => a.dataset[key] - b.dataset[key]);
+    if (mode !== "custom") {
+      reorder(list, sorted(mode));
       return;
     }
-
-    const pending = this.requests.get(message.requestId);
-    if (!pending) {
-      return;
-    }
-
-    window.clearTimeout(pending.timeout);
-    this.requests.delete(message.requestId);
-    pending.resolve(message.response);
+    // One's own order: a row is picked up and carried to the top.
+    const taken = sorted("custom")[0];
+    taken.classList.add("is-taken");
+    this.drag = window.setTimeout(() => {
+      reorder(list, sorted("custom"));
+      this.drag = window.setTimeout(() => taken.classList.remove("is-taken"), 620);
+    }, 420);
   }
 
-  handleFocus() {
-    if (this.configurationTarget.hidden) {
-      this.detectExtension();
-    }
+  showDomains(list, domains, label, remove) {
+    const shown = new Map([...list.children].map((item) => [item.dataset.domain, item]));
+    shown.forEach((item, domain) => { if (!domains.includes(domain)) item.remove(); });
+    domains.filter((domain) => !shown.has(domain)).forEach((domain) => list.append(this.domainItem(domain, label, remove)));
   }
 
-  async detectExtension(attempt = 0) {
-    window.clearTimeout(this.retryTimer);
-    this.detectionTarget.className = 'extension-detection-status is-checking';
-    this.detectionLabelTarget.textContent = this.checkingValue;
+  domainItem(domain, action, onRemove) {
+    const item = document.createElement("li");
+    item.dataset.domain = domain;
+    const label = document.createElement("span");
+    label.textContent = domain;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.setAttribute("aria-label", `${action} ${domain}`);
+    remove.title = action;
+    remove.innerHTML = '<i class="fas fa-xmark" aria-hidden="true"></i>';
+    remove.addEventListener("click", () => onRemove(domain));
+    item.append(siteCell(domain), label, remove);
+    return item;
+  }
 
+  showStatus(state) {
+    this.statusTarget.dataset.state = state;
+    this.statusTarget.lastElementChild.textContent = this.textsValue[state];
+  }
+
+  /** Older versions of the extension do not know every setting. */
+  allow({ displayModes, sortModes, excludedDomains, savePrompt }) {
+    this.modeTargets.forEach((input) => { input.disabled = !displayModes; });
+    this.sortTargets.forEach((input) => { input.disabled = !sortModes; });
+    [this.domainTarget, this.domainSubmitTarget].forEach((control) => { control.disabled = !excludedDomains; });
+    this.outdatedTarget.hidden = Boolean(displayModes && sortModes && excludedDomains);
+    this.keepTarget.hidden = !savePrompt;
+  }
+
+  toast(text, type) {
+    window.dispatchEvent(new CustomEvent("mykeynest:toast", { detail: { message: this.textsValue[text], type } }));
+  }
+
+  hostname(value) {
+    const raw = value.trim().toLowerCase();
+    if (!raw) return "";
     try {
-      const response = await this.sendRequest({ type: 'MYKEYNEST_EXTENSION_PING' }, 900);
-      if (!response?.ok) {
-        throw new Error(response?.error || 'Extension unavailable');
-      }
-
-      const mode = DISPLAY_MODES.has(response.displayMode) ? response.displayMode : 'inline';
-      const sortMode = SORT_MODES.has(response.sortMode) ? response.sortMode : 'recent';
-      this.currentMode = mode;
-      this.currentSortMode = sortMode;
-      this.supportsDisplayModes = response.capabilities?.displayModes === true;
-      this.supportsSortModes = response.capabilities?.sortModes === true;
-      this.supportsExcludedDomains = response.capabilities?.excludedDomains === true;
-      this.excludedDomains = Array.isArray(response.excludedDomains) ? response.excludedDomains : [];
-      this.configurationTarget.hidden = false;
-      this.detectionTarget.className = 'extension-detection-status is-installed';
-      this.detectionLabelTarget.textContent = this.installedValue;
-      this.versionTarget.textContent = response.version ? `Version ${response.version}` : 'MYKEYNEST';
-      this.renderMode(mode);
-      this.renderSort(sortMode);
-      this.renderExclusions();
-      this.setBusy(false);
-      const isReady = this.supportsDisplayModes && this.supportsSortModes && this.supportsExcludedDomains;
-      this.feedbackTarget.textContent = isReady ? this.readyValue : this.updateRequiredValue;
-      this.feedbackTarget.className = isReady
-        ? 'extension-save-status is-ready'
-        : 'extension-save-status is-error';
-    } catch (error) {
-      if (attempt < 7) {
-        this.retryTimer = window.setTimeout(() => this.detectExtension(attempt + 1), 450);
-        return;
-      }
-
-      this.configurationTarget.hidden = true;
-      this.detectionTarget.className = 'extension-detection-status is-missing';
-      this.detectionLabelTarget.textContent = this.notFoundValue;
+      return new URL(raw.includes("://") ? raw : `https://${raw}`).hostname.replace(/^www\./, "").replace(/\.$/, "");
+    } catch {
+      return "";
     }
-  }
-
-  renderMode(mode) {
-    this.modeTargets.forEach((input) => {
-      input.checked = input.value === mode;
-    });
-    this.cardTargets.forEach((card) => {
-      const input = card.querySelector('input[type="radio"]');
-      card.classList.toggle('is-selected', input?.value === mode);
-    });
-  }
-
-  renderSort(mode) {
-    this.sortTargets.forEach((input) => {
-      input.checked = input.value === mode;
-    });
-    this.sortCardTargets.forEach((card) => {
-      const input = card.querySelector('input[type="radio"]');
-      card.classList.toggle('is-selected', input?.value === mode);
-    });
-  }
-
-  renderExclusions() {
-    this.exclusionsListTarget.textContent = '';
-    this.exclusionsEmptyTarget.hidden = this.excludedDomains.length > 0;
-
-    this.excludedDomains.forEach((domain) => {
-      const item = document.createElement('span');
-      item.className = 'extension-exclusion-chip';
-
-      const label = document.createElement('span');
-      label.textContent = domain;
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.dataset.domain = domain;
-      remove.title = this.removeLabelValue;
-      remove.setAttribute('aria-label', `${this.removeLabelValue} ${domain}`);
-      remove.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke-linecap="round"/></svg>';
-      remove.addEventListener('click', (event) => this.removeExclusion(event));
-      item.append(label, remove);
-      this.exclusionsListTarget.appendChild(item);
-    });
-  }
-
-  normalizeDomain(value) {
-    const raw = String(value || '').trim().toLowerCase();
-    if (!raw) return '';
-    try {
-      const url = new URL(raw.includes('://') ? raw : `https://${raw}`);
-      return url.hostname.replace(/^www\./, '').replace(/\.$/, '');
-    } catch (error) {
-      return '';
-    }
-  }
-
-  setBusy(isBusy) {
-    this.modeTargets.forEach((input) => {
-      input.disabled = isBusy || !this.supportsDisplayModes;
-    });
-    this.sortTargets.forEach((input) => {
-      input.disabled = isBusy || !this.supportsSortModes;
-    });
-    this.exclusionInputTarget.disabled = isBusy || !this.supportsExcludedDomains;
-    this.exclusionSubmitTarget.disabled = isBusy || !this.supportsExcludedDomains;
-    this.configurationTarget.classList.toggle('is-busy', isBusy);
-  }
-
-  sendRequest(payload, timeoutDuration = 2200) {
-    return new Promise((resolve, reject) => {
-      const requestId = crypto.randomUUID
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-      const timeout = window.setTimeout(() => {
-        this.requests.delete(requestId);
-        reject(new Error('Extension response timed out'));
-      }, timeoutDuration);
-
-      this.requests.set(requestId, { resolve, reject, timeout });
-      window.postMessage({
-        source: 'MYKEYNEST_WEB',
-        type: 'MYKEYNEST_EXTENSION_REQUEST',
-        requestId,
-        payload,
-      }, window.location.origin);
-    });
   }
 }

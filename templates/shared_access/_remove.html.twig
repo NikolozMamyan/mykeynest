@@ -1,0 +1,9 @@
+{# Button that takes an access back, after a question. Params: share, label #}
+{% set names = {'%email%': share.guest.email, '%name%': share.credential.name} %}
+<form method="post" data-turbo="true" action="{{ path('shared_access_revoke', {id: share.id}) }}"
+      data-confirm="{{ 'share.remove.title'|trans(names) }}"
+      data-confirm-text="{{ (share.canRevealPassword ? 'share.remove.text_seen' : 'share.remove.text')|trans(names) }}"
+      data-confirm-action="{{ 'share.remove.action'|trans }}">
+  <input type="hidden" name="_token" value="{{ csrf_token('revoke' ~ share.id) }}">
+  <button type="submit" class="mk-btn mk-btn--danger-quiet mk-btn--s" aria-label="{{ 'share.remove.label'|trans(names) }}">{{ label|trans }}</button>
+</form>

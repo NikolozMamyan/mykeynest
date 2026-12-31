@@ -1,0 +1,6 @@
+{# The picture of a person. Params: user #}
+{% if user.avatar %}
+  <img class="mk-person" src="{{ asset('uploads/avatars/' ~ user.avatar) }}" alt="" width="38" height="38" loading="lazy">
+{% else %}
+  <span class="mk-person" aria-hidden="true">{{ user.email|first|upper }}</span>
+{% endif %}

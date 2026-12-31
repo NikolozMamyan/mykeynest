@@ -132,7 +132,7 @@ final class OrganizationSeatManager
         ?\DateTimeImmutable $expiresAt = null,
     ): OrganizationMember {
         if (!$organization->isActive()) {
-            throw new \LogicException('L’espace entreprise est suspendu.');
+            throw new \LogicException('team.error.suspended');
         }
         if (!in_array($role, [OrganizationRole::ADMIN, OrganizationRole::MEMBER], true)) {
             throw new \InvalidArgumentException('Seuls les rôles administrateur et membre peuvent utiliser une licence.');
@@ -163,7 +163,7 @@ final class OrganizationSeatManager
         $summary = $this->getSeatSummary($organization);
         $existingUsesSeat = $existing?->consumesSeat() ?? false;
         if (!$existingUsesSeat && $summary['used'] >= $summary['purchased']) {
-            throw new \DomainException('Toutes les licences sont attribuées. Ajoutez une licence avant cette invitation.');
+            throw new \DomainException('team.error.no_licence');
         }
 
         $membership = $existing ?? new OrganizationMember();
@@ -193,7 +193,7 @@ final class OrganizationSeatManager
         ?\DateTimeImmutable $expiresAt = null,
     ): OrganizationMember {
         if (!$organization->isActive()) {
-            throw new \LogicException('L’espace entreprise est suspendu.');
+            throw new \LogicException('team.error.suspended');
         }
 
         $existing = $this->getMembership($organization, $user);

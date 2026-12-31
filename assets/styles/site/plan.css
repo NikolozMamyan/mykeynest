@@ -1,0 +1,218 @@
+/* ===== A month to tick off ===== */
+.month {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 76px);
+}
+
+.month__panel {
+  position: sticky;
+  top: 104px;
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 34px;
+}
+
+/* One row a week, every other one moved by half a cell */
+.month__comb {
+  display: grid;
+  max-width: 420px;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.month__comb div { display: flex; }
+.month__comb div:nth-child(even) { margin-left: 6.65cqw; }
+.month__comb div + div { margin-top: -2.9cqw; }
+
+.month__comb i {
+  --tone: #1d4132;
+  --ink: #83a897;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 12.6cqw;
+  height: 14.55cqw;
+  margin-right: .7cqw;
+  color: var(--ink);
+  font-size: 4.1cqw;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  transition: color .3s ease;
+}
+
+.month__comb i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tone);
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  transition: background-color .3s ease, transform .55s var(--mk-spring);
+}
+
+.month__comb b { font-weight: 600; transition: opacity .2s ease; }
+.month__comb .mk-i { position: absolute; width: 6.6cqw; height: 6.6cqw; opacity: 0; transform: scale(.2) rotate(-50deg); transition: transform .5s var(--mk-spring), opacity .15s ease; }
+
+/* A day with something to do is an empty cell with a honey edge. */
+.month__comb :is([data-thing], .month__end) { --ink: #f7dca3; }
+.month__comb .month__end { --ink: #aef0d2; }
+
+.month__comb :is([data-thing], .month__end)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #f2b63d;
+  -webkit-mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+}
+
+.month__comb .month__end::after { background: #8ff0c4; }
+.month__comb .is-done:not(.is-awaited) { --tone: #f2b63d; --ink: #3a2600; }
+.month__comb .month__end.is-done { --tone: #8ff0c4; --ink: #06281b; }
+.month__comb .is-done:not(.is-awaited)::before { animation: month-fills .6s var(--mk-spring); }
+.month__comb .is-done:not(.is-awaited) b { opacity: 0; }
+.month__comb .is-done:not(.is-awaited) .mk-i { opacity: 1; transform: none; }
+
+@keyframes month-fills { from { transform: scale(.35); } }
+
+.month__drop {
+  position: fixed;
+  z-index: 850;
+  width: 26px;
+  height: 30px;
+  background: linear-gradient(150deg, #ffd984, #e9a41f);
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.month__count { display: flex; align-items: center; gap: 18px; margin-top: 30px; color: #bfd6ca; font-size: 17px; line-height: 1.45; }
+.month__count strong { color: #fff; font-size: 66px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.05em; line-height: 1; }
+.month__panel .site-actions { gap: 8px; margin-top: 24px; }
+.month__panel .mk-btn--plain { color: #bfd6ca; }
+.month__panel .mk-btn--plain:hover { background: rgba(143, 240, 196, .1); color: #fff; }
+.month__panel button:focus-visible { outline-color: #8ff0c4; }
+
+/* ----- The things to do ----- */
+.month__weeks { display: grid; gap: clamp(36px, 4.6vw, 60px); }
+.month__weeks section > p { color: var(--mk-ink-3); font-size: 15.5px; font-weight: 600; }
+.month__weeks h2 { margin-top: 2px; font-size: clamp(23px, 2.4vw, 30px); letter-spacing: -.03em; }
+.month__weeks ul { margin-top: 12px; list-style: none; }
+.month__weeks li { position: relative; padding: 17px 0; }
+.month__weeks li + li { border-top: 1px solid var(--mk-edge); }
+.month__weeks input { position: absolute; top: 20px; left: 4px; width: 30px; height: 32px; margin: 0; opacity: 0; }
+
+.month__weeks label { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 16px; cursor: pointer; }
+.month__weeks strong { width: fit-content; color: var(--mk-ink); font-size: 18.5px; font-weight: 700; letter-spacing: -.015em; line-height: 1.35; background: linear-gradient(currentColor 0 0) 0 58% / 0 1.5px no-repeat; transition: background-size .4s var(--mk-ease), color .3s ease; }
+.month__weeks small { color: var(--mk-ink-3); font-size: 15px; white-space: nowrap; }
+.month__weeks li > p { max-width: 58ch; margin: 5px 0 0 54px; color: var(--mk-ink-2); font-size: 16px; line-height: 1.55; }
+.month__weeks li > p a { color: var(--mk-green); font-weight: 650; text-underline-offset: 3px; }
+
+.month__box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 43.9px;
+  color: #3a2600;
+}
+
+.month__box::before,
+.month__box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mk-line-strong);
+  -webkit-mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-edge) center / 100% 100% no-repeat;
+  transition: background-color .2s ease, transform .5s var(--mk-spring);
+}
+
+.month__box::after { background: var(--mk-honey); -webkit-mask-image: var(--mk-hexagon); mask-image: var(--mk-hexagon); transform: scale(0); }
+.month__box .mk-i { z-index: 1; width: 21px; height: 21px; opacity: 0; transform: scale(.2) rotate(-50deg); transition: transform .45s var(--mk-spring) .06s, opacity .1s ease; }
+.month__weeks li:hover .month__box::before { background: var(--mk-honey); }
+:checked + label .month__box::after { transform: none; }
+:checked + label .month__box .mk-i { opacity: 1; transform: none; }
+.month__weeks :checked + label strong { color: var(--mk-ink-3); background-size: 100% 1.5px; }
+.month__weeks :focus-visible + label { outline: 3px solid var(--mk-green); outline-offset: 5px; border-radius: 12px; }
+
+/* ===== The sheet for the bad day ===== */
+.sheet {
+  --paper: #fdfcf8;
+  max-width: 560px;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: 0 50px 80px -40px rgba(0, 0, 0, .8), 0 2px 0 rgba(255, 255, 255, .5) inset;
+  color: #1d2b25;
+  transform: rotate(-7deg) translateY(30px);
+  transform-origin: 50% 0;
+}
+
+/* It swings once when it is hung up. */
+.sheet.is-seen { animation: sheet-hangs 1.3s var(--mk-ease) forwards; }
+@keyframes sheet-hangs { 35% { transform: rotate(3.4deg); } 65% { transform: rotate(-.6deg); } 100% { transform: rotate(1.4deg); } }
+
+.sheet h3 { display: flex; align-items: center; gap: 13px; padding: 20px clamp(20px, 3vw, 34px); background: #d9482b; color: #fff; font-size: clamp(22px, 2.6vw, 31px); font-weight: 750; letter-spacing: -.03em; }
+.sheet h3 .mk-i { width: 34px; height: 34px; }
+.sheet ol { display: grid; gap: 14px; padding: 24px clamp(20px, 3vw, 34px) 8px; counter-reset: step; list-style: none; }
+.sheet ol li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; font-size: 16.5px; line-height: 1.5; counter-increment: step; }
+.sheet ol li::before { content: counter(step); color: #d9482b; font-size: 27px; font-weight: 750; line-height: 1; }
+.sheet__lines { display: grid; gap: 4px; padding: 10px clamp(20px, 3vw, 34px) 30px; }
+.sheet__lines label { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: end; gap: 12px; font-size: 16px; font-weight: 700; }
+.sheet__lines input { min-width: 0; height: 44px; padding: 14px 4px 0; border: 0; border-bottom: 2px dotted #93a39b; border-radius: 0; background: none; color: #1d2b25; font: 600 17px/1.2 var(--mk-font); outline: none; }
+.sheet__lines input:focus { border-bottom: 2px solid #087f5b; background: rgba(8, 127, 91, .07); }
+
+@media (max-width: 920px) {
+  .month { grid-template-columns: minmax(0, 1fr); }
+  .month__panel { position: relative; top: auto; }
+  .month__comb { max-width: 380px; }
+}
+
+@media (max-width: 560px) {
+  .month__panel { padding: 22px 18px; border-radius: 28px; }
+  .month__weeks label { grid-template-columns: 34px minmax(0, 1fr); gap: 2px 14px; }
+  .month__weeks small { grid-column: 2; grid-row: 2; padding: 0; }
+  .month__box { grid-row: span 2; width: 34px; height: 39.3px; }
+  .month__weeks li > p { margin-left: 48px; }
+  .sheet.is-seen { animation-name: sheet-lands; }
+  @keyframes sheet-lands { to { transform: none; } }
+}
+
+/* ===== On paper: the list, or the sheet ===== */
+@media print {
+  @page { margin: 14mm; }
+  html[data-print] { background: #fff !important; }
+  html[data-print] body { min-height: 0; padding: 0; background: #fff !important; }
+  html[data-print] :is(.ambient, .landing-nav, .public-footer, .support-chat, .faq, .final, .next, #faq, .crumbs, .skip, .month__side, .site-actions, .mk-cookie, .pwa-install-banner) { display: none !important; }
+  html[data-print="list"] #emergency, html[data-print="sheet"] .opener { display: none !important; }
+  html[data-print="sheet"] .sheet-duo > :first-child { display: none; }
+
+  html[data-print] :is(.band, .night) { padding: 0; background: none; }
+  html[data-print] .night::before, html[data-print] .night::after { content: none; }
+  html[data-print] .wrap { width: 100%; }
+
+  .site-head { justify-items: start; max-width: none; margin: 0 0 8mm !important; text-align: left; }
+  .site-head h1 { font-size: 26pt; }
+  .site-head .site-lead, .month__drop { display: none; }
+  .month { display: block; }
+  .month__weeks { gap: 6mm; zoom: .78; }
+  .month__weeks section, .month__weeks li { break-inside: avoid; }
+  .month__weeks li { padding: 2.4mm 0; }
+  .month__weeks strong { font-size: 12.5pt; }
+  .month__weeks li > p { font-size: 10.5pt; }
+  .month__weeks li > p a { display: none; }
+  .month__box { width: 24px; height: 27.7px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+
+  html[data-print="sheet"] .sheet-duo { display: block; }
+  .sheet { max-width: none; box-shadow: none; transform: none !important; animation: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .sheet h3 { padding: 9mm; font-size: 32pt; }
+  .sheet ol { gap: 8mm; padding: 11mm 9mm 5mm; }
+  .sheet ol li { grid-template-columns: 14mm minmax(0, 1fr); font-size: 17pt; }
+  .sheet ol li::before { font-size: 27pt; }
+  .sheet__lines { gap: 5mm; padding: 6mm 9mm; }
+  .sheet__lines label { grid-template-columns: 48mm minmax(0, 1fr); font-size: 15pt; }
+  .sheet__lines input, .sheet__lines input:focus { height: 15mm; border-bottom: 2px dotted #93a39b; background: none; font-size: 16pt; }
+}

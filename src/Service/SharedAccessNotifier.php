@@ -57,7 +57,7 @@ final class SharedAccessNotifier
             $guest,
             $title,
             $message,
-            $this->urlGenerator->generate('shared_access_index'),
+            $this->urlGenerator->generate('shared_access_index', ['view' => 'received']),
             $firstCredential
         );
     }
@@ -77,7 +77,7 @@ final class SharedAccessNotifier
             $guest,
             $this->trans($guest, 'app_notifications.shared_access.revoked_title'),
             $message,
-            $this->urlGenerator->generate('shared_access_index'),
+            $this->urlGenerator->generate('shared_access_index', ['view' => 'received']),
             $credential
         );
     }

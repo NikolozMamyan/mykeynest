@@ -1,0 +1,9 @@
+{# A description long enough for a results page: a first sentence, then what the page goes through. Params: text, more #}
+{%- set said = text -%}
+{%- set full = false -%}
+{%- for line in more -%}
+  {%- set longer = said ~ ' ' ~ line ~ (line|last in ['?', '.'] ? '' : '.') -%}
+  {%- if longer|length > 158 -%}{%- set full = true -%}{%- endif -%}
+  {%- if not full -%}{%- set said = longer -%}{%- endif -%}
+{%- endfor -%}
+{{- said -}}

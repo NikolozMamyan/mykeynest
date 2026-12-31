@@ -57,7 +57,7 @@ final class OrganizationInvitationManager
             && !$existing->isInvitationExpired()
             && $existing->getRole() !== OrganizationRole::GUEST
         ) {
-            throw new \DomainException('Cet utilisateur appartient déjà à l’entreprise.');
+            throw new \DomainException('team.error.already_in_company');
         }
 
         $expiresAt = null;

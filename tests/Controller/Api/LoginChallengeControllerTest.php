@@ -74,7 +74,7 @@ final class LoginChallengeControllerTest extends WebTestCase
         $sessions->expects($this->never())->method('createSession');
         $crawler = $client->request('GET', '/api/login-challenge/'.str_repeat('c', 64).'/approve?lang=fr');
         self::assertResponseIsSuccessful();
-        $crawler = $client->submit($crawler->selectButton('Oui, approuver la connexion')->form());
+        $crawler = $client->submit($crawler->selectButton('Oui, c’est moi')->form());
         self::assertResponseIsSuccessful();
         self::assertSame('approved', $crawler->filter('[data-controller="pending-login"]')->attr('data-state'));
         self::assertSame($originalBrowser ? 'true' : 'false', $crawler->filter('[data-controller="pending-login"]')->attr('data-pending-login-poll-value'));

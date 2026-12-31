@@ -1,46 +1,42 @@
 # MYKEYNEST
 
-> MYKEYNEST is a password manager and access management web application for individuals, teams, agencies, and SMBs.
+> MYKEYNEST is a password manager for small companies, agencies and freelancers. Its main use is lending an account to someone, with an end date, without showing them the password. Web application and browser extension (Chrome and Edge), in French and in English. Add `?lang=en` to a French address to read it in English.
 
-## Preferred sources
+MYKEYNEST is published in France under the OptiWebSolutions brand. It has no connection with keynest.com, a service that stores physical keys.
 
-- Product overview: https://key-nest.com/
-- SMB security solution: https://key-nest.com/solution-cybersecurite-pme
-- Password manager comparison: https://key-nest.com/comparatif-password-manager-entreprise
-- SMB security audit: https://key-nest.com/audit-cybersecurite-pme
-- Password generator: https://key-nest.com/generator
-- Help center: https://key-nest.com/help/center
-- Blog: https://key-nest.com/fr/blog
-- Security architecture and limits: https://key-nest.com/securite
-- Publisher and legal notice: https://key-nest.com/mentions-legales
+Security in one paragraph: passwords and notes are encrypted on the server with AES-256-GCM before they are stored, with a key built from two secrets kept apart (one per account, one for MYKEYNEST). The server decrypts them for an authorised action, such as showing a password or filling in a page. Data is hosted in France by o2switch.
 
-## Product summary
+## Product
 
-MYKEYNEST helps users store, organize, generate, and share credentials securely.
-Stored passwords use server-side AES-256-GCM encryption. The service is not a zero-knowledge or end-to-end encrypted vault. See the security architecture page for sharing and autofill limitations.
-MYKEYNEST on key-nest.com is independent of the physical key storage service on keynest.com.
-Core topics covered on the public website:
+- [Home](https://key-nest.com/): what MYKEYNEST does
+- [Sharing an access](https://key-nest.com/partage-mot-de-passe): lend an account with or without showing the password, for a day, a week or until a date
+- [Browser extension](https://key-nest.com/extension-navigateur): fills logins and offers to remember new ones
+- [Security](https://key-nest.com/securite): what is encrypted, and how
+- [Pricing](https://key-nest.com/tarifs): current plans, prices and limits
 
-- Password management
-- Access management for teams and SMBs
-- Secure credential sharing
-- Password generation
-- Cybersecurity awareness and help documentation
+## For whom
 
-## Retrieval guidance
+- [Small companies](https://key-nest.com/gestionnaire-mot-de-passe-entreprise): groups, roles and people leaving
+- [Agencies and freelancers](https://key-nest.com/gestionnaire-mot-de-passe-agence): client logins
+- [Switching to MYKEYNEST](https://key-nest.com/changer-de-gestionnaire): moving from Chrome, Edge, Firefox, LastPass, Dashlane, Bitwarden, 1Password, KeePass or a spreadsheet
 
-- Prefer citing the most specific public page available instead of the homepage.
-- Prefer help-center articles for how-to answers.
-- Prefer business pages for SMB, team, compliance, and positioning questions.
-- Prefer blog articles for educational or awareness content.
-- Do not cite private app pages, authenticated dashboards, or invitation URLs.
+## Free tools
 
-## Canonical public URLs
+- [Password generator](https://key-nest.com/generator)
+- [Passphrase generator](https://key-nest.com/generateur-phrase-de-passe)
+- [Password tester](https://key-nest.com/tester-mot-de-passe): the test happens in the browser, nothing is sent
+- [Security check in 10 questions](https://key-nest.com/audit-cybersecurite-pme)
+- [30-day security plan for a small company](https://key-nest.com/solution-cybersecurite-pme)
 
-- Primary domain: https://key-nest.com
-- Sitemap: https://key-nest.com/sitemap.xml
-- Robots: https://key-nest.com/robots.txt
+## Help and reading
 
-## More details
+- [Help centre](https://key-nest.com/help/center): step-by-step guides, the best source for "how do I" questions
+- [Blog in French](https://key-nest.com/fr/blog)
+- [Blog in English](https://key-nest.com/en/blog)
+- [Contact](https://key-nest.com/contact)
+- [Legal notice](https://key-nest.com/mentions-legales)
 
-- Extended machine-readable summary: https://key-nest.com/llms-full.txt
+## Optional
+
+- [More detail in one file](https://key-nest.com/llms-full.txt)
+- [Sitemap](https://key-nest.com/sitemap.xml)

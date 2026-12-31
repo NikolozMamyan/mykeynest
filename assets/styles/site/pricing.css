@@ -1,0 +1,128 @@
+/* ===== How many are you? ===== */
+.count {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  border: 1px solid var(--mk-edge);
+  border-radius: 36px;
+  background: var(--mk-card);
+  box-shadow: inset 0 1px 0 var(--mk-lit), var(--mk-lift);
+}
+
+.count__people {
+  display: grid;
+  align-content: center;
+  gap: clamp(30px, 4.4vw, 58px);
+  padding: clamp(20px, 3.4vw, 44px);
+}
+
+/* The team: fifty places in the comb, the ones that are taken light up. */
+.count__comb {
+  --hex: clamp(26px, 4.7vw, 58px);
+  display: grid;
+  justify-items: center;
+}
+
+.count__comb > div {
+  display: flex;
+  gap: calc(var(--hex) * .08);
+  transform: translateX(calc(var(--hex) * -.27));
+}
+
+.count__comb > div:nth-child(even) { transform: translateX(calc(var(--hex) * .27)); }
+.count__comb > div + div { margin-top: calc(var(--hex) * -.18); }
+
+.count__comb i {
+  position: relative;
+  width: var(--hex);
+  height: calc(var(--hex) * 1.1547);
+}
+
+.count__comb i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mk-line-strong);
+  opacity: .5;
+  -webkit-mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon-line) center / 100% 100% no-repeat;
+}
+
+.count__comb .hex {
+  --hex: inherit;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: scale(.2) rotate(-50deg);
+  transition: transform .25s ease, opacity .15s ease;
+}
+
+.count__comb use { fill: rgba(255, 255, 255, .78); }
+
+.count__comb .is-here .hex {
+  opacity: 1;
+  transform: none;
+  transition: transform .55s var(--mk-spring) calc(var(--late, 0) * 14ms), opacity .12s ease calc(var(--late, 0) * 14ms);
+}
+
+.count__comb .is-here::before { opacity: 0; }
+
+.count__set {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.count__set label { display: grid; flex: 1; gap: 8px; }
+
+.count__set output {
+  color: var(--mk-ink);
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  text-align: center;
+}
+
+.count__set .mk-btn {
+  width: 48px;
+  min-height: 48px;
+  margin-bottom: -4px;
+  padding: 0;
+  border-radius: 15px;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+/* The price */
+.count__price {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  margin: 10px;
+  padding: clamp(24px, 3.2vw, 42px);
+  border-radius: 28px;
+  color: #bfd6ca;
+  font-size: 16px;
+}
+
+.count__price p > strong { display: block; color: #fff; }
+.count__price > p:first-child strong { margin-top: 2px; color: #8ff0c4; font-size: 27px; font-weight: 750; letter-spacing: -.03em; line-height: 1.2; }
+
+.count__total strong {
+  font-size: clamp(42px, 5vw, 66px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.count__price .mk-btn { margin-top: 2px; }
+.count__price .mk-btn--mint { margin-top: 12px; }
+.count__note { min-height: 6.2em; color: #a9c3b6; font-size: 15px; line-height: 1.55; }
+
+@media (max-width: 920px) {
+  .count { grid-template-columns: minmax(0, 1fr); }
+  .count__comb { --hex: min(56px, 7.6vw); }
+  .count__note { min-height: 0; }
+}

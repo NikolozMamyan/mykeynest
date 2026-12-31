@@ -1,0 +1,81 @@
+/* A password, then the comb of characters it becomes. */
+.cipher {
+  --c: clamp(min(24px, 6.8vw), 3.05vw, 40px);
+  display: grid;
+  justify-items: center;
+  gap: 26px;
+}
+
+.cipher__field {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 420px);
+  color: #bfd6ca;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cipher__field input {
+  width: 100%;
+  height: 62px;
+  padding: 0 20px;
+  border: 1px solid rgba(190, 245, 219, .28);
+  border-radius: 18px;
+  background: rgba(214, 255, 235, .09);
+  box-shadow: inset 0 1px 0 rgba(214, 255, 235, .18);
+  color: #fff;
+  font-family: var(--mk-mono);
+  font-size: 22px;
+  text-align: center;
+  outline: none;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+
+.cipher__field input:focus {
+  border-color: #8ff0c4;
+  background: rgba(214, 255, 235, .14);
+  box-shadow: 0 0 0 4px rgba(143, 240, 196, .2);
+}
+
+.cipher__comb {
+  display: grid;
+  justify-items: center;
+  filter: drop-shadow(0 0 34px rgba(70, 199, 146, .28));
+}
+
+.cipher__comb > div {
+  display: flex;
+  gap: calc(var(--c) * .07);
+}
+
+.cipher__comb > div + div {
+  margin-top: calc(var(--c) * -.2);
+}
+
+.cipher__comb i {
+  display: grid;
+  place-items: center;
+  width: var(--c);
+  height: calc(var(--c) * 1.1547);
+  background: rgba(214, 255, 235, .1);
+  color: #d6ffeb;
+  font: 600 calc(var(--c) * .42)/1 var(--mk-mono);
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+.cipher__comb .is-full { background: #17604a; }
+.cipher__comb .is-full:nth-child(3n + 1) { background: #1d7759; }
+.cipher__comb .is-full:nth-child(5n + 2) { background: #0f4a38; }
+.cipher__comb > :nth-child(even) .is-full:nth-child(4n) { background: #2b936d; }
+
+.cipher__note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9fbbad;
+  font-size: 14.5px;
+}
+
+.cipher__note .mk-i { width: 20px; height: 20px; color: #8ff0c4; }

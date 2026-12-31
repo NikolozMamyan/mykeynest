@@ -38,7 +38,7 @@
           <ul class="admin-plan-features">
             {% set featureLabels = {
               password_generator: 'Générateur de mots de passe',
-              secure_notes: 'Notes sécurisées',
+              secure_notes: 'Notes',
               security_checker: 'Audit de sécurité',
               credential_import: 'Import CSV'
             } %}
@@ -122,7 +122,7 @@
         <div class="admin-feature-grid">
           {% set features = [
             { field: form.passwordGenerator, icon: 'fa-wand-magic-sparkles', title: 'Générateur', text: 'Créer et enregistrer des brouillons de mots de passe.' },
-            { field: form.secureNotes, icon: 'fa-note-sticky', title: 'Notes sécurisées', text: 'Accéder aux notes personnelles et collaboratives.' },
+            { field: form.secureNotes, icon: 'fa-note-sticky', title: 'Notes', text: 'Accéder aux notes personnelles et collaboratives.' },
             { field: form.securityChecker, icon: 'fa-shield-heart', title: 'Audit de sécurité', text: 'Analyser la robustesse et la réutilisation des mots de passe.' },
             { field: form.credentialImport, icon: 'fa-file-import', title: 'Import CSV', text: 'Importer plusieurs identifiants depuis un fichier.' }
           ] %}

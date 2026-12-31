@@ -1,0 +1,82 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'security.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'security.meta.description'|trans }}{% endblock %}
+{% block body_class %}site--night{% endblock %}
+{% block theme_color %}#0b1f17{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/cipher.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/security.css') }}">
+{% endblock %}
+
+{% block body %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% import _self as draw %}
+<main id="main-content">
+  <section class="trip night" aria-labelledby="page-title">
+    <div class="wrap">
+      <header class="site-head">
+        {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.security.title'|trans}]} only %}
+        <h1 class="site-h1" id="page-title">{{ 'security.title'|trans }}</h1>
+        <p class="site-lead">{{ 'security.lead'|trans }}</p>
+      </header>
+      <div class="trip__path" data-controller="cipher trip" data-action="trip:arrived->cipher#crypt">
+        <section class="trip__stop">
+          <div class="trip__scene"><input type="text" value="{{ 'cipher.sample'|trans }}" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-label="{{ 'security.trip.input'|trans }}" data-cipher-target="input" data-action="input->trip#go"></div>
+          <h2 class="site-h3">{{ 'security.trip.1.t'|trans }}</h2><p>{{ 'security.trip.1.d'|trans }}</p>
+        </section>
+        <div class="trip__way" aria-hidden="true"><b></b></div>
+        <section class="trip__stop trip__stop--key">
+          <div class="trip__scene" aria-hidden="true">
+            <div class="trip__key"><i></i><i></i>{{ draw.icon('lock') }}</div>
+            <span>{{ 'security.trip.ours'|trans }}</span><span>{{ 'security.trip.yours'|trans }}</span>
+          </div>
+          <h2 class="site-h3">{{ 'security.trip.2.t'|trans }}</h2><p>{{ 'security.trip.2.d'|trans }}</p>
+        </section>
+        <div class="trip__way trip__way--late" aria-hidden="true"><b></b></div>
+        <section class="trip__stop">
+          <div class="trip__scene">
+            <div class="cipher__comb" role="img" aria-label="{{ 'cipher.result'|trans }}">
+              {% for row in 0..6 %}<div>{% for i in 0..(row is odd ? 7 : 8) %}<i data-cipher-target="cell"></i>{% endfor %}</div>{% endfor %}
+            </div>
+          </div>
+          <h2 class="site-h3">{{ 'security.trip.3.t'|trans }}</h2><p>{{ 'security.trip.3.d'|trans }}</p>
+        </section>
+      </div>
+      <p class="site-small trip__note">{{ draw.icon('lock') }}{{ 'security.trip.note'|trans }}</p>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="who-title">
+    <header class="site-head"><h2 class="site-h2" id="who-title">{{ 'security.who.title'|trans }}</h2></header>
+    <ul class="readers">
+      {% for icon in ['list', 'globe', 'share', 'person'] %}
+        <li><i class="mk-chip">{{ draw.icon(icon) }}</i><div><strong>{{ ('security.who.' ~ loop.index ~ '.t')|trans }}</strong><p>{{ ('security.who.' ~ loop.index ~ '.d')|trans }}</p></div><b class="{{ ['is-no', 'is-no', 'is-maybe', 'is-yes'][loop.index0] }}">{{ draw.icon(['close', 'close', 'sliders', 'check'][loop.index0]) }}{{ ('security.who.' ~ loop.index ~ '.a')|trans }}</b></li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="strong night band" aria-labelledby="strong-title">
+    <div class="wrap">
+      <header class="site-head"><h2 class="site-h2" id="strong-title">{{ 'security.strong.title'|trans }}</h2></header>
+      <ul class="facts facts--row">
+        {% for icon in ['key', 'note', 'shield'] %}<li><i class="mk-chip">{{ draw.icon(icon) }}</i><strong>{{ ('security.strong.' ~ loop.index ~ '.t')|trans }}</strong><p>{{ ('security.strong.' ~ loop.index ~ '.d')|trans }}</p></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="account-title">
+    <header class="site-head"><h2 class="site-h2" id="account-title">{{ 'security.account.title'|trans }}</h2></header>
+    <ul class="facts facts--row">
+      {% for icon in ['mailcheck', 'device', 'key'] %}<li><i class="mk-chip">{{ draw.icon(icon) }}</i><strong>{{ ('security.account.' ~ loop.index ~ '.t')|trans }}</strong><p>{{ ('security.account.' ~ loop.index ~ '.d')|trans }}</p></li>{% endfor %}
+    </ul>
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'security.faq', count: 5} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['share', 'extension', 'check']} only %}
+  {% include 'components/site/_final.html.twig' only %}
+</main>
+{% endblock %}

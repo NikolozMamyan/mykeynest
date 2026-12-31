@@ -1,0 +1,24 @@
+{# Getting started. Params: firstSteps, isNew #}
+{% set routes = {password: 'credential_new', extension: 'app_extention', share: 'shared_access_new'} %}
+{% set next = firstSteps.steps|filter(done => not done)|keys|first %}
+<section class="mk-panel steps" aria-labelledby="steps-title" data-controller="dismiss" data-dismiss-key-value="first-steps:{{ app.user.id }}">
+  <div class="mk-section-head">
+    <h2 class="mk-h2" id="steps-title">{{ 'home.steps.title'|trans }} <span class="steps__count">{{ 'home.steps.progress'|trans({'%done%': firstSteps.done, '%total%': firstSteps.steps|length}) }}</span></h2>
+    <button type="button" class="mk-btn mk-btn--plain mk-btn--s" data-action="dismiss#hide">{{ 'home.steps.hide'|trans }}</button>
+  </div>
+  <ol class="steps__list">
+    {% for key, done in firstSteps.steps %}
+      <li class="steps__item{{ done ? ' is-done' }}{{ key == next ? ' is-next' }}">
+        <span class="steps__cell" aria-hidden="true">{% if done %}<i class="fas fa-check"></i>{% endif %}</span>
+        <div>
+          <strong>{{ ('home.steps.' ~ key ~ '.title')|trans }}</strong>{% if done %}<span class="mk-sr"> ({{ 'home.steps.done'|trans }})</span>{% endif %}
+          {% if not done %}<p>{{ ('home.steps.' ~ key ~ '.text')|trans }}</p>{% endif %}
+        </div>
+        {% if not done %}
+          <a class="mk-btn mk-btn--s{{ key == next ? '' : ' mk-btn--quiet' }}" href="{{ path(routes[key]) }}">{{ ('home.steps.' ~ key ~ '.action')|trans }}</a>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+  {% if not isNew %}<p class="steps__guide"><a class="mk-link" href="{{ path('app_tour') }}">{{ 'home.steps.guide'|trans }}</a></p>{% endif %}
+</section>

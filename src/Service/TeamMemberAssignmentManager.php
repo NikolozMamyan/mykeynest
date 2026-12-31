@@ -42,7 +42,7 @@ final class TeamMemberAssignmentManager
 
         $organization = $team->getOrganization();
         if ($organization !== null && !$organization->isActive()) {
-            throw new \LogicException('L’espace entreprise est suspendu.');
+            throw new \LogicException('team.error.suspended');
         }
         $memberUser = $this->users->findOneBy(['email' => $email]);
         $invitationExpiresAt = null;
@@ -52,14 +52,14 @@ final class TeamMemberAssignmentManager
                 $team->getOwner()?->getId() !== null
                 && $team->getOwner()?->getId() === $memberUser->getId()
             )) {
-                throw new \DomainException('Le propriétaire est déjà membre de cette équipe.');
+                throw new \DomainException('team.error.already_in_group');
             }
 
             if ($memberUser->getId() !== null && $this->teamMembers->findOneBy([
                 'team' => $team,
                 'user' => $memberUser,
             ]) instanceof TeamMember) {
-                throw new \DomainException('Cet utilisateur est déjà membre de cette équipe.');
+                throw new \DomainException('team.error.already_in_group');
             }
         }
 

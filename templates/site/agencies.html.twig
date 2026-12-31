@@ -1,0 +1,90 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'agencies.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'agencies.meta.description'|trans }}{% endblock %}
+{% block body_class %}site--night{% endblock %}
+{% block theme_color %}#0b1f17{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/range.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/agencies.css') }}">
+{% endblock %}
+
+{% block body %}
+{% set brands = ['wordpress', 'ovh', 'shopify', 'instagram', 'mailchimp', 'ads', 'facebook'] %}
+{% include 'components/site/_brands.html.twig' with {names: brands} only %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% macro logo(name) %}<i class="hex" data-brand="{{ name }}"><svg aria-hidden="true"><use href="#b-{{ name }}"/></svg></i>{% endmacro %}
+{% import _self as draw %}
+{# Days counted from March 1st #}
+{% set length = 183 %}
+{% set jobs = [
+  {who: 'karim', logos: ['wordpress', 'ovh'], from: 9, to: 58},
+  {who: 'ines', logos: ['shopify', 'instagram', 'mailchimp'], from: 31, to: 111},
+  {who: 'paul', logos: ['ads', 'facebook'], from: 75, to: 162}
+] %}
+<main id="main-content">
+  <section class="year night" aria-labelledby="page-title">
+    <div class="wrap">
+      <header class="site-head">
+        {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'link.agencies.title'|trans}]} only %}
+        <h1 class="site-h1" id="page-title">{{ 'agencies.title'|trans }}</h1>
+        <p class="site-lead">{{ 'agencies.lead'|trans }}</p>
+      </header>
+
+      <div class="agenda" data-controller="agenda" data-agenda-locale-value="{{ app.request.locale }}"
+           data-agenda-texts-value="{{ {open: 'agencies.agenda.open'|trans, one: 'agencies.agenda.one'|trans, soon: 'agencies.agenda.soon'|trans, until: 'agencies.agenda.until'|trans, over: 'agencies.agenda.over'|trans}|json_encode }}">
+        <p class="agenda__today"><strong data-agenda-target="date">1<sup>er</sup> mars</strong><span data-agenda-target="count" role="status"></span></p>
+        <ol class="agenda__jobs">
+          {% for job in jobs %}
+            <li data-agenda-target="job" data-from="{{ job.from }}" data-to="{{ job.to }}" data-count="{{ job.logos|length }}" style="--from:{{ (job.from / length)|round(4) }};--to:{{ (job.to / length)|round(4) }}">
+              <p><strong>{{ ('agencies.agenda.' ~ loop.index ~ '.t')|trans }}</strong>{{ ('agencies.agenda.' ~ loop.index ~ '.d')|trans }}</p>
+              <div class="agenda__line"><span class="agenda__bar"><b></b><em>{% for logo in job.logos %}{{ draw.logo(logo) }}{% endfor %}</em><i class="hex agenda__face">{% include 'components/site/_face.html.twig' with {who: job.who} only %}</i></span></div>
+              <small data-agenda-target="state"></small>
+            </li>
+          {% endfor %}
+        </ol>
+        <div class="agenda__months" aria-hidden="true">{% for month in 1..6 %}<span>{{ ('agencies.agenda.months.' ~ month)|trans }}</span>{% endfor %}</div>
+        <label class="agenda__time"><input class="range" type="range" min="0" max="{{ length }}" value="0" data-agenda-target="range" data-action="input->agenda#lead pointerdown->agenda#hold"><span>{{ 'agencies.agenda.slide'|trans }}</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap band" aria-labelledby="back-title">
+    <header class="site-head">
+      <h2 class="site-h2" id="back-title">{{ 'agencies.back.title'|trans }}</h2>
+      <p class="site-lead">{{ 'agencies.back.lead'|trans }}</p>
+    </header>
+    <div class="ways">
+      <div class="ways__one">
+        <h3>{{ 'agencies.back.before'|trans }}</h3>
+        <blockquote>{{ 'agencies.back.mail'|trans }}</blockquote>
+        <p>{{ 'agencies.back.mail_end'|trans }}</p>
+      </div>
+      <div class="ways__one ways__one--good mk-forest">
+        <h3>{{ 'agencies.back.after'|trans }}</h3>
+        <div class="ways__loan" data-seen>
+          <span>{{ draw.logo('shopify') }}<small>{{ 'agencies.back.client'|trans }}</small></span>
+          <i aria-hidden="true"></i>
+          <span><i class="hex">{{ draw.icon('case') }}</i><small>{{ 'agencies.back.you'|trans }}</small></span>
+          <b>{{ draw.icon('clock') }}{{ 'agencies.back.loan'|trans }}</b>
+        </div>
+        <p>{{ 'agencies.back.loan_end'|trans }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="night band" aria-labelledby="start-title">
+    <div class="wrap">
+      <header class="site-head"><h2 class="site-h2" id="start-title">{{ 'agencies.start.title'|trans }}</h2></header>
+      {% include 'components/site/_path.html.twig' with {prefix: 'agencies.start', count: 4, icons: ['plus', 'key', 'team', 'clock']} only %}
+    </div>
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'agencies.faq', count: 5, parameters: {'%shares%': subscription_plan('free').limits.shares, '%pro%': plan_price('pro')}} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['share', 'extension', 'switch']} only %}
+  {% include 'components/site/_final.html.twig' with {printed: brands, title: 'agencies.final.title'|trans} only %}
+</main>
+{% endblock %}

@@ -1,0 +1,213 @@
+/* ===== A text to read: an article, a policy ===== */
+.read .site-head { max-width: 860px; }
+
+.read__title {
+  color: var(--mk-ink);
+  font-size: clamp(31px, 4.4vw, 52px);
+  font-weight: 760;
+  letter-spacing: -.04em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.read__title + .site-lead { margin-top: 18px; }
+.read__about { margin-top: 18px; color: var(--mk-ink-2); font-size: 16px; line-height: 1.6; }
+
+.read__cover {
+  overflow: hidden;
+  max-width: 1040px;
+  margin: clamp(30px, 4.4vw, 48px) auto 0;
+  aspect-ratio: 16 / 8.4;
+  border-radius: 36px;
+  background: #10291f;
+}
+
+.read__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask: var(--cells) 50% 50% / 86.6px 150px, linear-gradient(rgb(0 0 0 / var(--gap)) 0 0);
+  mask: var(--cells) 50% 50% / 86.6px 150px, linear-gradient(rgb(0 0 0 / var(--gap)) 0 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .read__cover img { animation: cover-joins 1.5s ease .25s backwards; }
+}
+
+@keyframes cover-joins { from { --gap: 0; } }
+
+.read__page { position: relative; max-width: 700px; margin: clamp(34px, 5vw, 58px) auto 0; }
+
+/* ----- What it says: the thread fills up while one reads ----- */
+.read__parts { margin-bottom: 34px; border-radius: 22px; background: var(--mk-surface-2); }
+
+.read__parts summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 22px;
+  color: var(--mk-ink);
+  font-size: 16px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.read__parts summary::-webkit-details-marker { display: none; }
+.read__parts summary:focus-visible { outline: 3px solid var(--mk-green); outline-offset: 2px; }
+.read__parts summary .mk-i { width: 20px; height: 20px; transition: rotate .3s var(--mk-ease); }
+.read__parts[open] summary .mk-i { rotate: 180deg; }
+
+.read__parts ol { --cell: 13px; position: relative; padding: 0 20px 14px; list-style: none; }
+
+.read__parts ol::before,
+.read__parts ol::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: calc(20px + var(--cell) / 2 - 1px);
+  width: 2px;
+  height: var(--thread, 0);
+  background: var(--mk-line-strong);
+  opacity: .5;
+}
+
+.read__parts ol::after { height: var(--read, 0); background: var(--mk-leaf); opacity: 1; transition: height .2s ease-out; }
+
+.read__parts a {
+  position: relative;
+  display: block;
+  padding: 8px 0 8px 28px;
+  color: var(--mk-ink-2);
+  font-size: 15px;
+  line-height: 1.42;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.read__parts a::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 0;
+  z-index: 1;
+  width: var(--cell);
+  height: calc(var(--cell) * 1.1547);
+  background: color-mix(in srgb, var(--mk-line-strong) 55%, var(--mk-page));
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  transition: background-color .25s ease, scale .4s var(--mk-spring);
+}
+
+.read__parts a:hover { color: var(--mk-green); }
+.read__parts a:is(.is-read, [aria-current])::before { background: var(--mk-leaf); }
+.read__parts a[aria-current] { color: var(--mk-ink); font-weight: 650; }
+.read__parts a[aria-current]::before { background: var(--mk-green); scale: 1.4; }
+
+@media (min-width: 1160px) {
+  .read__parts {
+    position: absolute;
+    top: 0;
+    right: calc(100% + 46px);
+    bottom: 0;
+    width: min(236px, (100vw - 700px) / 2 - 76px);
+    margin: 0;
+    background: none;
+  }
+
+  .read__parts::details-content { height: 100%; }
+  .read__parts summary { position: absolute; padding: 0; opacity: 0; pointer-events: none; }
+  .read__parts nav { position: sticky; top: 118px; }
+  .read__parts ol { padding: 0; }
+  .read__parts ol::before,
+  .read__parts ol::after { left: calc(var(--cell) / 2 - 1px); }
+}
+
+/* ----- The text, as the editor of the blog writes it ----- */
+.read__text { color: var(--mk-ink-2); font-size: 18px; line-height: 1.74; overflow-wrap: break-word; }
+.read__text > :first-child { margin-top: 0; }
+.read__text > p:first-child { color: var(--mk-ink); font-size: 20.5px; line-height: 1.6; }
+.read__text p,
+.read__text ul,
+.read__text ol,
+.read__text blockquote,
+.read__text figure,
+.read__text table { margin-top: 20px; }
+
+.read__text :is(h2, h3) { color: var(--mk-ink); font-weight: 740; letter-spacing: -.028em; line-height: 1.2; text-wrap: balance; scroll-margin-top: 110px; }
+.read__text h2 { margin-top: 54px; font-size: clamp(25px, 3vw, 31px); }
+.read__text h3 { margin-top: 34px; font-size: 21.5px; }
+.read__text :is(h2, h3) + * { margin-top: 12px; }
+.read__text strong { color: var(--mk-ink); font-weight: 680; }
+.read__text a { color: var(--mk-green); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.read__text a:hover { text-decoration-thickness: 2px; }
+
+.read__text :is(ul, ol) { display: grid; gap: 10px; padding: 0; list-style: none; }
+.read__text li { position: relative; padding-left: 34px; }
+.read__text li :is(p, ul, ol) { margin-top: 8px; }
+
+.read__text ul > li::before {
+  content: '';
+  position: absolute;
+  top: .56em;
+  left: 4px;
+  width: 12px;
+  height: 14px;
+  background: var(--mk-leaf);
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+.read__text ol { counter-reset: step; }
+
+.read__text ol > li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  top: .12em;
+  left: -4px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 30px;
+  background: var(--mk-green-soft);
+  color: var(--mk-green-soft-ink);
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1;
+  -webkit-mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+  mask: var(--mk-hexagon) center / 100% 100% no-repeat;
+}
+
+.read__text blockquote { padding: 4px 0 4px 24px; border-left: 3px solid var(--mk-leaf); color: var(--mk-ink); font-size: 19.5px; }
+.read__text figure { margin-inline: 0; }
+.read__text figure.image { margin-block: 34px; }
+.read__text img { display: block; width: 100%; height: auto; border-radius: 24px; }
+.read__text figcaption,
+.read__text caption { padding: 10px 6px 0; color: var(--mk-ink-3); font-size: 14.5px; line-height: 1.5; text-align: left; }
+.read__text caption { padding: 0 6px 10px; }
+.read__text code { white-space: nowrap; padding: 2px 7px; border-radius: 7px; background: var(--mk-surface-2); color: var(--mk-ink); font-size: .92em; }
+
+.read__text :is(figure.table, table) { overflow-x: auto; }
+.read__text > table { display: block; }
+.read__text table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+.read__text figure.table table { margin-top: 0; }
+.read__text :is(th, td) { min-width: 130px; padding: 13px 16px; border-bottom: 1px solid var(--mk-line); text-align: left; vertical-align: top; }
+.read__text th { color: var(--mk-ink); font-weight: 680; }
+.read__text thead th { background: var(--mk-surface-2); }
+.read__text thead th:first-child { border-radius: 14px 0 0 14px; }
+.read__text thead th:last-child { border-radius: 0 14px 14px 0; }
+.read__text tr:last-child > * { border-bottom: 0; }
+
+@media (max-width: 760px) {
+  .read__cover { border-radius: 26px; aspect-ratio: 16 / 10; }
+  .read__text { font-size: 17.5px; line-height: 1.7; }
+  .read__text > p:first-child { font-size: 19px; }
+  .read__text h2 { margin-top: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .read__parts :is(a, a::before, ol::after) { transition: none !important; }
+}

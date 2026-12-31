@@ -1,0 +1,11 @@
+{# A password set aside. Params: id, name. The script replaces %name% in the template row. #}
+<li class="mk-row generator-row" data-draft="{{ id }}">
+  <span class="mk-row__main mk-row__title" data-draft-name>{{ name }}</span>
+  <div class="mk-row__actions">
+    <button type="button" class="mk-btn mk-btn--plain mk-btn--icon" data-action="generator#copyDraft" data-label="{{ 'generator.recent.copy_aria'|trans }}" aria-label="{{ 'generator.recent.copy_aria'|trans }}" title="{{ 'vault.copy'|trans }}"><i class="far fa-copy" aria-hidden="true"></i></button>
+    <button type="button" class="mk-btn mk-btn--plain mk-btn--icon" data-action="generator#addDraft" data-label="{{ 'generator.drafts.add_aria'|trans({'%name%': name}) }}" aria-label="{{ 'generator.drafts.add_aria'|trans({'%name%': name}) }}" title="{{ 'generator.drafts.add'|trans }}"><i class="fas fa-plus" aria-hidden="true"></i></button>
+    <form data-action="submit->generator#deleteDraft" data-confirm="{{ 'generator.drafts.delete_title'|trans({'%name%': name}) }}" data-confirm-text="{{ 'generator.drafts.delete_text'|trans }}" data-confirm-action="{{ 'generator.drafts.delete'|trans }}">
+      <button type="submit" class="mk-btn mk-btn--plain mk-btn--icon" data-label="{{ 'generator.drafts.delete_aria'|trans({'%name%': name}) }}" aria-label="{{ 'generator.drafts.delete_aria'|trans({'%name%': name}) }}" title="{{ 'generator.drafts.delete'|trans }}"><i class="far fa-trash-can" aria-hidden="true"></i></button>
+    </form>
+  </div>
+</li>

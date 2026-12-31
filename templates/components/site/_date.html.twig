@@ -1,0 +1,4 @@
+{# A date in full letters: 31 décembre 2026, December 31, 2026. Params: date -#}
+{% trans_default_domain 'site' %}
+{%- set day = date|date('j') -%}{%- set month = ('date.month.' ~ date|date('n'))|trans -%}
+<time datetime="{{ date|date('Y-m-d') }}">{% if app.request.locale == 'en' %}{{ month }} {{ day }}, {% else %}{{ day == 1 ? '1er' : day }} {{ month }} {% endif %}{{ date|date('Y') }}</time>{#- nothing after it, a comma may follow -#}

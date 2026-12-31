@@ -5,7 +5,9 @@ namespace App\EventSubscriber;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\AcceptHeader;
 use Symfony\Component\HttpFoundation\Cookie;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -13,6 +15,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 final class LocaleSubscriber implements EventSubscriberInterface
 {
     public const COOKIE_NAME = 'MYKEYNEST_LOCALE';
+    private const OTHER_PUBLIC_ROUTES = ['show_login', 'show_register'];
 
     public function __construct(
         private readonly RequestStack $requestStack,
@@ -24,17 +27,28 @@ final class LocaleSubscriber implements EventSubscriberInterface
     {
         return [
             KernelEvents::REQUEST => ['onKernelRequest', 20],
+            KernelEvents::EXCEPTION => ['onKernelException', 20],
             KernelEvents::RESPONSE => ['onKernelResponse', -1000],
         ];
     }
 
     public function onKernelRequest(RequestEvent $event): void
     {
-        if (!$event->isMainRequest()) {
-            return;
+        if ($event->isMainRequest()) {
+            $this->chooseLocale($event->getRequest());
         }
+    }
 
-        $request = $event->getRequest();
+    /** An address that leads nowhere stops before its language is chosen: its error page needs one too. */
+    public function onKernelException(ExceptionEvent $event): void
+    {
+        if ($event->isMainRequest() && !$event->getRequest()->attributes->has('_route')) {
+            $this->chooseLocale($event->getRequest());
+        }
+    }
+
+    private function chooseLocale(Request $request): void
+    {
         $isPublicPage = in_array($request->attributes->get('_route'), PublicPageSubscriber::ROUTES, true);
         if (in_array($request->attributes->get('_route'), ['legal_cgu', 'legal_cgv'], true)) {
             $request->setLocale('fr');
@@ -85,7 +99,11 @@ final class LocaleSubscriber implements EventSubscriberInterface
             }
         }
 
-        $request->setLocale($this->defaultLocale);
+        // Search engines name no language. They must find French at the address without ?lang,
+        // the one that the canonical and hreflang tags announce as French.
+        $asked = trim((string) $request->headers->get('Accept-Language'));
+        $opensInFrench = $isPublicPage || in_array($request->attributes->get('_route'), self::OTHER_PUBLIC_ROUTES, true);
+        $request->setLocale($opensInFrench && in_array($asked, ['', '*'], true) ? 'fr' : $this->defaultLocale);
     }
 
     public function onKernelResponse(ResponseEvent $event): void

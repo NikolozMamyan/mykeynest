@@ -20,6 +20,9 @@ final class BlogMediaExtension extends AbstractExtension
 
     public function getFilters(): array
     {
-        return [new TwigFilter('blog_media', [$this->media, 'content'])];
+        return [
+            new TwigFilter('french_spaces', [$this->media, 'spaces']),
+            new TwigFilter('outline', [$this->media, 'article']),
+        ];
     }
 }

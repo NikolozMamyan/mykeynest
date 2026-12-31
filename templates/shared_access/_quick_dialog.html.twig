@@ -1,0 +1,30 @@
+<dialog class="mk-dialog quick-share-modal" data-share-dialog-target="dialog" data-action="click->share-dialog#backdrop" aria-labelledby="quick-share-title">
+  <form method="post" data-turbo="true" action="{{ path('shared_access_quick') }}" class="mk-dialog__body">
+    <input type="hidden" name="_token" value="{{ csrf_token('quick_share') }}">
+    <input type="hidden" name="credential_id" value="" data-share-dialog-target="credential">
+    {% if backToCredential|default(false) %}<input type="hidden" name="back_to_credential" value="1">{% endif %}
+
+    <div class="mk-dialog__head">
+      <div class="share-subject">
+        <span data-share-dialog-target="cell"></span>
+        <h2 id="quick-share-title">{{ 'share.dialog.title'|trans }} <span data-share-dialog-target="name"></span></h2>
+      </div>
+      <button type="button" class="mk-btn mk-btn--plain mk-btn--icon" data-action="share-dialog#close" aria-label="{{ 'common.close'|trans }}">
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="mk-field">
+      <label for="quick-share-email">{{ 'share.email.label'|trans }}</label>
+      <input class="mk-input" id="quick-share-email" name="email" type="email" required autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="{{ 'share.email.placeholder'|trans }}" data-share-dialog-target="email" aria-describedby="quick-share-email-help">
+      <p class="mk-help" id="quick-share-email-help">{{ 'share.email.help'|trans }}</p>
+    </div>
+
+    {% include 'shared_access/_share_options.html.twig' with {idPrefix: 'quick-share'} only %}
+
+    <div class="mk-dialog__foot">
+      <button type="button" class="mk-btn mk-btn--quiet" data-action="share-dialog#close">{{ 'common.cancel'|trans }}</button>
+      <button type="submit" class="mk-btn">{{ 'share.submit'|trans }}</button>
+    </div>
+  </form>
+</dialog>

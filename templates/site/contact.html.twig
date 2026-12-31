@@ -1,0 +1,71 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'contact.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'contact.meta.description'|trans }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/site/contact.css') }}">
+{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% import _self as draw %}
+{% set reasons = ['demo', 'quote', 'support', 'billing', 'bug', 'partnership', 'other'] %}
+{% set asked = app.request.query.get('reason') %}
+{% set chosen = asked in reasons ? asked : (app.user ? 'support' : 'demo') %}
+<main id="main-content">
+  <section class="wrap band opener" aria-labelledby="page-title">
+    <header class="site-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'contact.crumb'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'contact.title'|trans }}</h1>
+      <p class="site-lead">{{ 'contact.lead'|trans }}</p>
+    </header>
+
+    <div class="post" data-controller="letter">
+      <div class="post__place" data-letter-target="place">
+        <form class="letter" action="{{ path('contact_send', l) }}" method="post" data-letter-target="form" data-action="letter#send">
+          <div class="letter__stamp" aria-hidden="true">{% include 'components/parts/_dot_mark.html.twig' with {extraClass: ''} only %}</div>
+          <fieldset class="letter__reasons">
+            <legend>{{ 'contact.reason'|trans }}</legend>
+            {% for reason in reasons %}<label><input type="radio" name="reason" value="{{ reason }}"{{ reason == chosen ? ' checked' }}>{{ ('contact.reasons.' ~ reason)|trans }}</label>{% endfor %}
+          </fieldset>
+          <div class="letter__who">
+            <div class="mk-field"><label for="contact-name">{{ 'contact.name'|trans }}</label><input class="mk-input" id="contact-name" name="name" maxlength="120" autocomplete="name" required></div>
+            <div class="mk-field"><label for="contact-email">{{ 'contact.email'|trans }}</label><input class="mk-input" id="contact-email" name="email" type="email" maxlength="180" autocomplete="email" required value="{{ app.user ? app.user.email : '' }}"></div>
+          </div>
+          <div class="mk-field"><label for="contact-message">{{ 'contact.message'|trans }}</label><textarea class="mk-input letter__lines" id="contact-message" name="message" rows="7" maxlength="5000" placeholder="{{ 'contact.placeholder'|trans }}" aria-describedby="contact-never" required></textarea></div>
+          <p class="letter__never" id="contact-never">{{ draw.icon('shield') }}{{ 'contact.never'|trans }}</p>
+          <p class="letter__error" role="alert" data-letter-target="error" hidden></p>
+          <button class="mk-btn mk-btn--l" type="submit" data-letter-target="submit" data-sending="{{ 'contact.sending'|trans }}">{{ draw.icon('send') }}<span>{{ 'contact.send'|trans }}</span></button>
+        </form>
+
+        {# The letter goes in, the envelope closes and leaves. #}
+        <svg class="envelope" viewBox="0 0 360 250" data-letter-target="envelope" aria-hidden="true" hidden>
+          <rect class="envelope__back" y="10" width="360" height="240" rx="20"/>
+          <path class="envelope__open" d="M10 16 168 134a20 20 0 0 0 24 0L350 16z"/>
+          <g class="envelope__letter"><rect x="26" y="24" width="308" height="210" rx="10"/><path d="M52 62h120M52 92h256M52 118h256M52 144h180"/></g>
+          <path class="envelope__front" d="M0 26v204a20 20 0 0 0 20 20h320a20 20 0 0 0 20-20V26L196 146a27 27 0 0 1-32 0z"/>
+          <path class="envelope__shut" d="M0 30c0-11 9-20 20-20h320c11 0 20 9 20 20L195 154a26 26 0 0 1-30 0z"/>
+          <g class="envelope__seal"><path d="M174 100.500a12 12 0 0 1 12 0l27 15.600a12 12 0 0 1 6 10.400v31.200a12 12 0 0 1-6 10.400l-27 15.600a12 12 0 0 1-12 0l-27-15.600a12 12 0 0 1-6-10.400v-31.200a12 12 0 0 1 6-10.400z"/><path class="envelope__tick" d="m165 143 11 11 20-23"/></g>
+        </svg>
+
+        <div class="post__sent" data-letter-target="sent" tabindex="-1" hidden>
+          <i aria-hidden="true">{{ draw.icon('mailcheck') }}</i>
+          <h2 class="site-h2">{{ 'contact.sent.title'|trans }}</h2>
+          <p class="site-lead">{{ 'contact.sent.text'|trans }}</p>
+          <button class="mk-btn mk-btn--quiet" type="button" data-action="letter#again">{{ 'contact.sent.again'|trans }}</button>
+        </div>
+      </div>
+
+      <aside class="post__other" aria-labelledby="other-title">
+        <h2 class="site-h3" id="other-title">{{ 'contact.other.title'|trans }}</h2>
+        <a href="{{ path('app_help_center', l) }}">{{ draw.icon('help') }}<span><strong>{{ 'contact.other.help'|trans }}</strong>{{ 'contact.other.help_text'|trans }}</span></a>
+        <button type="button" data-action="letter#chat">{{ draw.icon('words') }}<span><strong>{{ 'contact.other.chat'|trans }}</strong>{{ 'contact.other.chat_text'|trans }}</span></button>
+        <a href="mailto:contact@key-nest.com">{{ draw.icon('mail') }}<span><strong>{{ 'contact.other.mail'|trans }}</strong>{{ 'contact.other.mail_text'|trans }}</span></a>
+      </aside>
+    </div>
+  </section>
+</main>
+{% endblock %}

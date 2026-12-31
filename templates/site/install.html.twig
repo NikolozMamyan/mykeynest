@@ -1,0 +1,63 @@
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+
+{% block title %}{{ 'install.meta.title'|trans }}{% endblock %}
+{% block description %}{{ 'install.meta.description'|trans }}{% endblock %}
+
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset('styles/components/brands.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/components/segments.css') }}">
+  <link rel="stylesheet" href="{{ asset('styles/site/install.css') }}">
+{% endblock %}
+
+{% block body %}
+{% set l = app.request.locale == 'en' ? {lang: 'en'} : {} %}
+{% set kinds = ['ios', 'android', 'pc'] %}
+{# On a computer one mostly comes here for the phone: its gestures are shown first. #}
+{% set kind = install_platform == 'android' ? 'android' : 'ios' %}
+{% macro icon(name) %}{% include 'components/mk/_icon.html.twig' with {name: name} only %}{% endmacro %}
+{% import _self as draw %}
+<main id="main-content">
+  <section class="wrap band opener" aria-labelledby="page-title">
+    <header class="site-head">
+      {% include 'components/site/_crumbs.html.twig' with {items: [{label: 'install.crumb'|trans}]} only %}
+      <h1 class="site-h1" id="page-title">{{ 'install.title'|trans }}</h1>
+      <p class="site-lead">{{ 'install.lead'|trans }}</p>
+      {# Only shown when the browser says it can install the site by itself #}
+      <div class="site-actions"><button type="button" class="mk-btn mk-btn--l" data-pwa-install-target="pageInstallButton" data-action="pwa-install#install" hidden>{{ draw.icon('import') }}{{ 'install.now'|trans }}</button></div>
+      <p class="site-small" role="status" hidden data-pwa-install-target="installHint" data-pending-text="{{ 'install.state.pending'|trans }}" data-accepted-text="{{ 'install.state.accepted'|trans }}" data-dismissed-text="{{ 'install.state.dismissed'|trans }}" data-error-text="{{ 'install.state.error'|trans }}"></p>
+    </header>
+
+    <div class="install" data-controller="install">
+      <fieldset class="segments install__kinds">
+        <legend class="mk-sr">{{ 'install.where'|trans }}</legend>
+        {% for name in kinds %}<label><input type="radio" name="kind" value="{{ name }}"{{ name == kind ? ' checked' }} data-action="install#choose"><span>{{ ('install.kind.' ~ name)|trans }}</span></label>{% endfor %}
+      </fieldset>
+      {% include 'components/site/_device.html.twig' with {kind: kind} only %}
+      <div class="install__words">
+        {% for name in kinds %}
+          <section data-install-target="guide" data-kind="{{ name }}"{{ name == kind ? '' : ' hidden' }}>
+            <h2 class="site-h3">{{ ('install.' ~ name ~ '.title')|trans }}</h2>
+            <ol>{% for i in 1..3 %}<li data-install-target="step">{{ ('install.' ~ name ~ '.' ~ i)|trans|raw }}</li>{% endfor %}</ol>
+          </section>
+        {% endfor %}
+        <div class="install__scan">
+          <svg viewBox="-2 -2 33 33" role="img" aria-label="{{ 'install.scan_label'|trans }}" shape-rendering="crispEdges"><path d="{{ include('components/site/_install_code.svg.twig') }}"/><g fill="none" stroke="currentColor" shape-rendering="auto"><rect x=".5" y=".5" width="6" height="6" rx="1.7"/><rect x="22.5" y=".5" width="6" height="6" rx="1.7"/><rect x=".5" y="22.5" width="6" height="6" rx="1.7"/></g><g shape-rendering="auto"><rect x="2" y="2" width="3" height="3" rx=".9"/><rect x="24" y="2" width="3" height="3" rx=".9"/><rect x="2" y="24" width="3" height="3" rx=".9"/></g></svg>
+          <p>{{ 'install.scan'|trans }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap band--tight" aria-labelledby="why-title">
+    <header class="site-head"><h2 class="site-h2" id="why-title">{{ 'install.why.title'|trans }}</h2></header>
+    <ul class="facts facts--row">
+      {% for icon in ['phone', 'copy', 'lock'] %}<li><i class="mk-chip">{{ draw.icon(icon) }}</i><strong>{{ ('install.why.' ~ loop.index ~ '.t')|trans }}</strong><p>{{ ('install.why.' ~ loop.index ~ '.d')|trans }}</p></li>{% endfor %}
+    </ul>
+  </section>
+
+  {% include 'components/site/_faq.html.twig' with {prefix: 'install.faq', count: 5} only %}
+  {% include 'components/site/_next.html.twig' with {pages: ['extension', 'share', 'security']} only %}
+  {% include 'components/site/_final.html.twig' with {title: 'install.final.title'|trans} only %}
+</main>
+{% endblock %}

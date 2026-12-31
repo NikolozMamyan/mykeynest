@@ -1,41 +1,86 @@
-{% extends 'guest/layout.html.twig' %}
-{% block title %}{{ 'guest_access.preview_title'|trans }} · MYKEYNEST{% endblock %}
-{% block body_class %}guest-preview-page{% endblock %}
-{% block content %}
-<main class="ga-preview" data-controller="guest-access" data-guest-access-translations-value="{{ {show: 'guest_access.show'|trans, hide: 'guest_access.hide'|trans, copied: 'guest_access.copied'|trans, copyError: 'guest_access.copy_error'|trans}|json_encode|e('html_attr') }}">
-    <section class="ga-preview-hero"><div><p class="ga-eyebrow">{{ 'guest_access.share_eyebrow'|trans }}</p><h1>{{ 'guest_access.preview_title'|trans }}</h1><p>{{ 'guest_access.preview_description'|trans }}</p></div><a href="{{ path('app_guest_register', {token: token, email: user.email}) }}" class="ga-button ga-button-primary">{{ 'guest_access.activate'|trans }}<span aria-hidden="true">→</span></a></section>
-    {% set firstItem = sharedCredentials|first %}
-    <div class="ga-preview-account"><span class="ga-avatar">{{ user.email|slice(0, 1)|upper }}</span><div><span>{{ 'guest_register.hero.guest_card_label'|trans }}</span><strong>{{ user.email }}</strong></div><div class="ga-invitation-actions"><span class="ga-preview-expiry" data-guest-access-target="expiry">{{ 'guest_access.personal_link'|trans }}</span><a class="ga-request-extension" data-guest-access-target="extension" href="{{ firstItem.extensionUrl|default('#') }}" {{ firstItem.extensionUrl|default(null) ? '' : 'hidden' }}>{{ 'share_validity.request_button'|trans }}</a></div></div>
-    {% if sharedCredentials is empty %}
-        <section class="ga-no-access"><span class="ga-emblem" aria-hidden="true"><img src="{{ asset('images/mykeynest-dot-mark.svg') }}" alt="" width="30" height="40"></span><h2>{{ 'guest_access.empty_title'|trans }}</h2><p>{{ 'guest_access.empty_description'|trans }}</p></section>
-    {% else %}
-        <div class="ga-preview-workspace">
-            <aside class="ga-vault-list"><header><h2>{{ 'guest_access.credentials'|trans }}</h2><span>{{ sharedCredentials|length }}</span></header>
-                <div class="ga-vault-search"><label for="guest-search" class="ga-sr-only">{{ 'guest_access.search'|trans }}</label><input type="search" id="guest-search" placeholder="{{ 'guest_access.search'|trans }}" data-action="input->guest-access#filterCredentials"></div>
-                <div class="ga-vault-options" role="tablist" aria-orientation="vertical" aria-label="{{ 'guest_access.credentials'|trans }}">
-                    {% for item in sharedCredentials %}<button id="guest-tab-{{ loop.index }}" type="button" role="tab" class="ga-vault-option" aria-controls="guest-credential-{{ loop.index }}" data-index="{{ loop.index }}" data-search="{{ (item.credential.name ~ ' ' ~ item.credential.domain ~ ' ' ~ item.owner.email)|lower }}" data-guest-access-target="choice" data-action="guest-access#selectCredential keydown->guest-access#choiceKeydown"><span class="ga-site-mark">{{ item.credential.name|slice(0, 1)|upper }}</span><span><strong>{{ item.credential.name }}</strong><small>{{ item.credential.domain }}</small></span><span class="ga-choice-arrow" aria-hidden="true">›</span></button>{% endfor %}
-                    <p class="ga-search-empty" data-guest-access-target="empty" hidden>{{ 'guest_access.no_results'|trans }}</p>
-                </div>
-            </aside>
-            <div class="ga-mobile-choice"><label for="guest-credential-select">{{ 'guest_access.username'|trans }}</label><select id="guest-credential-select" data-guest-access-target="select" data-action="change->guest-access#selectCredential">{% for item in sharedCredentials %}<option value="{{ loop.index }}">{{ item.credential.name }} · {{ item.credential.domain }}</option>{% endfor %}</select></div>
-            <section class="ga-credential-details">
-                {% for item in sharedCredentials %}
-                    {% set expired = item.expired|default(item.sharedAccess.expired) %}
-                    <article id="guest-credential-{{ loop.index }}" role="tabpanel" aria-labelledby="guest-tab-{{ loop.index }}" tabindex="0" data-index="{{ loop.index }}" data-guest-access-target="credential" data-extension-url="{{ item.extensionUrl|default('') }}" data-validity-label="{{ item.sharedAccess.expiresAt ? (expired ? 'share_validity.expired' : 'share_validity.until')|trans ~ ' ' ~ item.sharedAccess.expiresAt|date('d/m/Y H:i', 'Europe/Paris') : 'guest_access.personal_link'|trans }}">
-                        <header class="ga-detail-heading"><span class="ga-site-mark">{{ item.credential.name|slice(0, 1)|upper }}</span><div><h2>{{ item.credential.name }}</h2><p>{{ item.credential.domain }}</p></div><span class="ga-access-badge">{{ (item.canRevealPassword ? 'guest_access.reveal_allowed' : 'guest_access.extension_only')|trans }}</span></header>
-                        <p class="ga-shared-by">{{ 'guest_access.shared_by'|trans }} <strong>{{ item.owner.company ?: item.owner.email }}</strong>{% if item.owner.company %}<span>{{ item.owner.email }}</span>{% endif %}</p>
-                        {% if expired %}<div class="ga-expired-access" role="status"><strong>{{ 'share_validity.expired'|trans }}</strong><p>{{ 'share_validity.expired_help'|trans }}</p></div>{% else %}
-                        <dl class="ga-secret-fields">
-                            <div><dt>{{ 'guest_access.username'|trans }}</dt><dd><span>{{ item.credential.username ?: '—' }}</span>{% if item.credential.username %}<button type="button" class="ga-copy-button" data-copy="{{ item.credential.username }}" data-action="guest-access#copy">{{ 'guest_access.copy'|trans }}</button>{% endif %}</dd></div>
-                            <div><dt>{{ 'guest_register.form.password_label'|trans }}</dt><dd>{% if item.canRevealPassword %}<span class="ga-secret" data-password-hidden>••••••••••••</span><span class="ga-secret" data-password-visible hidden>{{ item.decryptedPassword }}</span><div class="ga-secret-actions"><button type="button" class="ga-copy-button" aria-pressed="false" data-action="guest-access#toggleSecret">{{ 'guest_access.show'|trans }}</button><button type="button" class="ga-copy-button" data-copy="{{ item.decryptedPassword }}" data-action="guest-access#copy">{{ 'guest_access.copy'|trans }}</button></div>{% else %}<span class="ga-restricted">{{ 'credential_access.restricted_message'|trans }}</span><a href="{{ path('app_guest_register', {token: token, email: user.email}) }}" class="ga-extension-cta">{{ 'share_validity.activate_extension'|trans }} <span aria-hidden="true">→</span></a>{% endif %}</dd></div>
-                        </dl>
-                        {% endif %}
-                        <p class="ga-detail-note">{{ 'guest_access.shared_on'|trans({'%date%': item.sharedAccess.createdAt|date('d/m/Y H:i')}) }} · {{ 'guest_access.permission_note'|trans }}</p>
-                    </article>
-                {% endfor %}
-            </section>
-        </div>
+{% extends 'base_auth.html.twig' %}
+{% trans_default_domain 'site' %}
+{% set secret = true %}
+{% block title %}{{ 'door.lent.meta'|trans }}{% endblock %}
+{% block theme_color %}#0b1f17{% endblock %}
+{% block page_styles %}{% include 'components/site/_door_styles.html.twig' only %}<link rel="stylesheet" href="{{ asset('styles/site/lent.css') }}">{% endblock %}
+
+{# What was lent to someone who has no account yet. The dial shows the time left. #}
+{% block body %}
+{% set items = sharedCredentials %}
+{% set many = items|length > 1 %}
+{% set owners = [] %}
+{% set copyButton %}<button class="mk-btn mk-btn--s mk-btn--quiet lent__copy" type="button" data-action="lent#copy"><span>{% include 'components/mk/_icon.html.twig' with {name: 'copy'} only %}{{ 'door.lent.copy'|trans }}</span><b>{% include 'components/mk/_icon.html.twig' with {name: 'check'} only %}{{ 'door.lent.copied'|trans }}</b></button>{% endset %}
+{% for item in items %}{% set who = item.owner.company ?: item.owner.email %}{% if who not in owners %}{% set owners = owners|merge([who]) %}{% endif %}{% endfor %}
+{% embed 'components/site/_door.html.twig' with {dial: items ? 'none' : 'mark', wide: true, hold: items ? 'data-controller="lent"'} %}
+  {% trans_default_domain 'site' %}
+  {% block above %}
+    {% if items %}
+      <header class="door__above">
+        <h1 id="page-title">{{ (owners|length > 1 ? 'door.lent.all' : many ? 'door.lent.many' : 'door.lent.one')|trans({'%owner%': owners|first, '%count%': items|length}) }}</h1>
+        {% if items|filter(item => not item.expired|default(item.sharedAccess.expired)) %}<p>{{ (many ? 'door.lent.leads' : 'door.lent.lead')|trans }}</p>{% endif %}
+      </header>
     {% endif %}
-    <div class="ga-toast" role="status" aria-live="polite" aria-atomic="true" data-guest-access-target="toast" hidden></div>
-</main>
+  {% endblock %}
+  {% block wheel %}
+    {% if many %}
+      <div class="wheel" role="tablist" aria-label="{{ 'door.lent.list'|trans }}">
+        {% for item in items %}<button class="wheel__cell{{ item.expired|default(item.sharedAccess.expired) ? ' is-over' }}" type="button" role="tab" id="lent-{{ loop.index }}" style="--i:{{ loop.index0 }}" aria-controls="guest-credential-{{ loop.index }}" aria-selected="{{ loop.first ? 'true' : 'false' }}" aria-label="{{ item.credential.name }}" title="{{ item.credential.name }}" tabindex="{{ loop.first ? '0' : '-1' }}" data-at="{{ loop.index0 }}" data-lent-target="cell" data-action="lent#choose keydown->lent#walk">{% include 'components/mk/_cell.html.twig' with {name: item.credential.name, domain: item.credential.domain} only %}</button>{% endfor %}
+      </div>
+    {% elseif items %}
+      {% set item = items|first %}
+      <div class="wheel"><i class="wheel__cell{{ item.expired|default(item.sharedAccess.expired) ? ' is-over' }}" style="--i:0">{% include 'components/mk/_cell.html.twig' with {name: item.credential.name, domain: item.credential.domain} only %}</i></div>
+    {% endif %}
+  {% endblock %}
+  {% block card %}
+    {% for item in items %}
+      {% set share = item.sharedAccess %}
+      {% set over = item.expired|default(share.expired) %}
+      {% set lender = item.owner.company ?: item.owner.email %}
+      {% set lit = over ? 0 : 12 %}
+      {% if share.expiresAt and not over %}{% set lit = max(1, min(12, ((share.expiresAt|date('U') - 'now'|date('U')) / max(1, share.expiresAt|date('U') - share.createdAt|date('U')) * 12)|round(0, 'ceil'))) %}{% endif %}
+      <article class="lent{{ over ? ' is-over' }}" id="guest-credential-{{ loop.index }}" data-lit="{{ lit }}" data-lent-target="panel"{% if many %} role="tabpanel" aria-labelledby="lent-{{ loop.index }}" tabindex="0"{% endif %}{{ loop.first ? '' : ' hidden' }}>
+        <h2 class="door__title">{{ item.credential.name }}</h2>
+        <p class="door__lead">{{ item.credential.domain }}{% if owners|length > 1 %}<br>{{ 'door.lent.from'|trans({'%owner%': lender}) }}{% endif %}</p>
+        {% if over %}
+          <div class="lent__ended"><strong>{{ 'door.lent.ended'|trans }}</strong><p>{{ 'door.lent.ended_text'|trans({'%owner%': lender}) }}</p></div>
+        {% else %}
+          <dl class="lent__words">
+            {% if item.credential.username %}<div><dt>{{ 'door.lent.username'|trans }}</dt><dd><span class="lent__word">{{ item.credential.username }}</span>{{ copyButton }}</dd></div>{% endif %}
+            <div><dt>{{ 'door.password'|trans }}</dt><dd>
+              {%- if item.canRevealPassword -%}
+                <span class="lent__word lent__dots" data-password-hidden>••••••••••••</span><span class="lent__word lent__secret" data-password-visible hidden>{{ item.decryptedPassword }}</span>
+                <button class="mk-btn mk-btn--icon mk-btn--plain door__look" type="button" aria-label="{{ 'door.show'|trans }}" data-show="{{ 'door.show'|trans }}" data-hide="{{ 'door.hide'|trans }}" data-lent-target="look" data-action="lent#look">{% include 'components/mk/_icon.html.twig' with {name: 'eye'} only %}{% include 'components/mk/_icon.html.twig' with {name: 'eyeoff'} only %}</button>
+                {{- copyButton -}}
+              {%- else -%}
+                <p class="lent__kept">{% include 'components/mk/_icon.html.twig' with {name: 'puzzle'} only %}{{ 'door.lent.kept'|trans }}</p>
+              {%- endif -%}
+            </dd></div>
+          </dl>
+        {% endif %}
+        <p class="lent__end">
+          {%- if share.expiresAt and not over -%}<span>{{ (share.unlimitedOnActivation ? 'door.lent.first' : 'door.lent.until')|trans({'%date%': share.expiresAt|date(app.request.locale == 'en' ? 'm/d/Y H:i' : 'd/m/Y H:i', 'Europe/Paris')}) }}</span>{%- elseif not over -%}<span>{{ 'door.lent.open'|trans }}</span>{%- endif -%}
+          {% if item.extensionUrl|default(null) %} <a class="lent__more" href="{{ item.extensionUrl }}">{{ 'door.lent.more'|trans }}</a>{% endif -%}
+        </p>
+      </article>
+    {% else %}
+      <div class="lent__none">
+        <h1 class="door__title" id="page-title">{{ 'door.lent.none.title'|trans }}</h1>
+        <p class="door__lead">{{ 'door.lent.none.text'|trans }}</p>
+      </div>
+    {% endfor %}
+    {% if many %}
+      <nav class="lent__turn" aria-label="{{ 'door.lent.list'|trans }}">
+        <button class="mk-btn mk-btn--icon mk-btn--plain" type="button" aria-label="{{ 'door.lent.before'|trans }}" data-action="lent#turn" data-lent-by-param="-1">{% include 'components/mk/_icon.html.twig' with {name: 'chevron'} only %}</button>
+        <button class="mk-btn mk-btn--icon mk-btn--plain" type="button" aria-label="{{ 'door.lent.after'|trans }}" data-action="lent#turn" data-lent-by-param="1">{% include 'components/mk/_icon.html.twig' with {name: 'chevron'} only %}</button>
+      </nav>
+    {% endif %}
+    <div class="lent__activate"><a class="mk-btn mk-btn--l mk-btn--block" href="{{ path('app_guest_register', {token: token, email: user.email}) }}">{{ 'door.lent.activate'|trans }}</a></div>
+    {% if items|length > 5 %}
+      <div class="lent__pick"><label for="lent-pick">{{ 'door.lent.pick'|trans }}</label><select class="mk-input" id="lent-pick" data-lent-target="pick" data-action="lent#choose">{% for item in items %}<option value="{{ loop.index0 }}">{{ item.credential.name }}</option>{% endfor %}</select></div>
+    {% endif %}
+    {% if items %}<p class="mk-sr" role="status" data-lent-target="said"></p><noscript><style>.lent[hidden] { display: block !important; }</style></noscript>{% endif %}
+  {% endblock %}
+  {% block under %}<p class="door__under">{{ 'door.lent.private'|trans }}</p>{% endblock %}
+{% endembed %}
 {% endblock %}

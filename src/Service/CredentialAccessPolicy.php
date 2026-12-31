@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Credential;
+use App\Entity\Team;
 use App\Entity\User;
 use App\Enum\OrganizationRole;
 use App\Repository\OrganizationMemberRepository;
@@ -52,6 +53,39 @@ final class CredentialAccessPolicy
         }
 
         return false;
+    }
+
+    /**
+     * Same rule as canRevealPassword() for the credentials of these teams, without
+     * one query per credential.
+     *
+     * @param list<Team> $teams
+     * @return array<int, true> ids of the credentials whose password may be shown
+     */
+    public function findRevealableThroughTeams(User $user, array $teams): array
+    {
+        $hidden = $this->teamCredentialPermissionRepository->findHiddenPairs($teams);
+        $guestOf = [];
+        $revealable = [];
+
+        foreach ($teams as $team) {
+            $organization = $team->getOrganization();
+            if ($organization !== null) {
+                $guestOf[$organization->getId()] ??= $this->organizationMemberRepository
+                    ->findMembership($organization, $user)?->getRole() === OrganizationRole::GUEST;
+                if ($guestOf[$organization->getId()]) {
+                    continue;
+                }
+            }
+
+            foreach ($team->getCredentials() as $credential) {
+                if (!isset($hidden[$team->getId().':'.$credential->getId()])) {
+                    $revealable[$credential->getId()] = true;
+                }
+            }
+        }
+
+        return $revealable;
     }
 
     public function canEdit(User $user, Credential $credential): bool

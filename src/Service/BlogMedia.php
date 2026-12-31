@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 
 final class BlogMedia
 {
@@ -97,18 +98,76 @@ final class BlogMedia
         return ['src' => '/uploads/blog/optimized/'.$name, 'width' => $width, 'height' => $height];
     }
 
-    public function content(string $html): string
+    /**
+     * A long text, ready to print, and its parts for the table of contents.
+     *
+     * @return array{html: string, parts: list<array{id: string, title: string}>}
+     */
+    public function article(string $html): array
     {
-        if (!str_contains($html, '<img')) {
-            return $html;
+        $document = $this->load($html);
+        $this->prepareImages($document);
+
+        // Notes left in the text by its author are not for the readers.
+        foreach (iterator_to_array((new \DOMXPath($document))->query('//comment()')) as $note) {
+            $note->parentNode->removeChild($note);
         }
 
+        // A title pasted from Markdown is a paragraph in bold that starts with "##": it becomes a real title.
+        foreach (iterator_to_array($document->getElementsByTagName('p')) as $paragraph) {
+            $bold = $paragraph->firstElementChild;
+            $text = $this->plain($paragraph->textContent);
+            if ($bold?->tagName !== 'strong' || $this->plain($bold->textContent) !== $text || !preg_match('/^(#{2,3})\s*(\S.*)$/u', $text, $title)) {
+                continue;
+            }
+            $heading = $document->createElement('h'.strlen($title[1]));
+            $heading->appendChild($document->createTextNode($title[2]));
+            $paragraph->replaceWith($heading);
+        }
+
+        foreach ((new \DOMXPath($document))->query('//text()[not(ancestor::code or ancestor::pre)]') as $text) {
+            $text->nodeValue = $this->spaces($text->nodeValue);
+        }
+
+        $parts = [];
+        $slugger = new AsciiSlugger();
+        foreach ($document->getElementsByTagName('h2') as $heading) {
+            $title = $this->plain($heading->textContent);
+            $id = $slug = $heading->getAttribute('id') ?: $slugger->slug($title)->lower()->truncate(60)->trimEnd('-')->toString() ?: 'part';
+            for ($i = 2; in_array($id, array_column($parts, 'id'), true); ++$i) {
+                $id = $slug.'-'.$i;
+            }
+            $heading->setAttribute('id', $id);
+            $parts[] = ['id' => $id, 'title' => $title];
+        }
+
+        return ['html' => $this->print($document), 'parts' => $parts];
+    }
+
+    /** French punctuation never starts a line alone. */
+    public function spaces(string $text): string
+    {
+        return (string) preg_replace('/ (?=[?!:;»])|(?<=«) /u', "\u{A0}", $text);
+    }
+
+    private function plain(string $text): string
+    {
+        return trim((string) preg_replace('/[\s\x{A0}]+/u', ' ', $text));
+    }
+
+    private function load(string $html): \DOMDocument
+    {
         $document = new \DOMDocument('1.0', 'UTF-8');
         $previous = libxml_use_internal_errors(true);
         $document->loadHTML('<?xml encoding="UTF-8"><html><body>'.$html.'</body></html>', LIBXML_NONET);
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
+        return $document;
+    }
+
+    private function prepareImages(\DOMDocument $document): void
+    {
         foreach ($document->getElementsByTagName('img') as $image) {
             $media = $this->image($image->getAttribute('src'));
             $image->setAttribute('src', $media['src']);
@@ -122,7 +181,10 @@ final class BlogMedia
                 $image->setAttribute('alt', '');
             }
         }
+    }
 
+    private function print(\DOMDocument $document): string
+    {
         $result = '';
         foreach ($document->getElementsByTagName('body')->item(0)->childNodes as $node) {
             $result .= $document->saveHTML($node);

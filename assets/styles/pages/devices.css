@@ -1,0 +1,191 @@
+.devices .mk-ghost {
+  min-height: 162px;
+}
+
+.devices__only {
+  margin-top: 12px;
+}
+
+.devices__intro {
+  margin: 4px 0 14px;
+}
+
+/* ===== One device: a drawing, what it is, what can be done ===== */
+.devices__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
+  gap: 16px;
+  list-style: none;
+}
+
+.devices__cards[hidden] {
+  display: none;
+}
+
+.devices .device {
+  align-items: flex-start;
+}
+
+.devices__cards .device {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 22px;
+  padding: 18px 20px 18px 16px;
+  border: 1px solid var(--mk-edge);
+  border-radius: 24px;
+  background: var(--mk-card);
+  box-shadow: inset 0 1px 0 var(--mk-lit), var(--mk-lift);
+}
+
+.device__drawing {
+  --body: var(--mk-line-strong);
+  --screen: var(--mk-surface);
+  --mark: var(--mk-line-strong);
+  width: 56px;
+  height: auto;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.devices__cards .device__drawing {
+  grid-row: 1 / span 3;
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+  min-height: 124px;
+  padding: 16px 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--mk-green) 8%, var(--mk-surface-2));
+}
+
+.d-body { fill: color-mix(in srgb, var(--body) 26%, var(--mk-surface)); stroke: var(--body); stroke-width: 2.2; }
+.d-screen { fill: var(--screen); }
+.d-line { fill: none; stroke: var(--body); stroke-width: 2.6; stroke-linecap: round; }
+.d-mark { fill: var(--mark); }
+.d-tick { fill: none; stroke: var(--tick, none); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The one in the person's hands is awake. */
+.device.is-current .device__drawing,
+#extension-installations .device__drawing {
+  --mark: var(--mk-green);
+}
+
+.device.is-current .device__drawing {
+  --body: var(--mk-green);
+  --screen: var(--mk-forest);
+  --mark: var(--mk-leaf);
+  --tick: #0d2c20;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--mk-leaf) 42%, transparent), transparent 68%), color-mix(in srgb, var(--mk-green) 11%, var(--mk-surface-2));
+  animation: device-awake 3.4s ease-in-out infinite;
+}
+
+@keyframes device-awake {
+  50% { background-size: 118% 118%, auto; }
+}
+
+.device .mk-tag {
+  justify-self: start;
+}
+
+.devices__cards .mk-row__title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.014em;
+}
+
+.devices__cards :is(.mk-tag, .mk-row__actions) {
+  grid-column: 2;
+}
+
+.devices__cards .mk-row__actions {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.devices__cards .mk-row__actions:not(:has(form:not([hidden]))) {
+  display: none;
+}
+
+.device__more {
+  margin-top: 4px;
+  color: var(--mk-ink-3);
+  font-size: 13.5px;
+}
+
+.device__more summary {
+  width: max-content;
+  padding: 3px 0;
+  color: var(--mk-ink-2);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--mk-line-strong);
+  text-underline-offset: 3px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.device__more summary::-webkit-details-marker {
+  display: none;
+}
+
+.device__more summary:focus-visible {
+  border-radius: 4px;
+  outline: 3px solid var(--mk-green);
+  outline-offset: 2px;
+}
+
+.device__more dl {
+  display: grid;
+  gap: 4px;
+  padding: 6px 0 4px;
+}
+
+.device__more dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.device__more dd {
+  color: var(--mk-ink);
+  overflow-wrap: anywhere;
+}
+
+.devices .devices__folded {
+  border: 0;
+  border-top: 1px solid var(--mk-line);
+  border-radius: 0;
+}
+
+@media (max-width: 640px) {
+  .devices__cards .device {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 4px 16px;
+    padding: 14px;
+  }
+
+  .devices__cards .device__drawing {
+    min-height: 92px;
+    padding: 10px 8px;
+  }
+
+  .devices__folded .device {
+    flex-wrap: wrap;
+  }
+
+  .devices__folded .mk-row__main {
+    flex-basis: calc(100% - 72px);
+  }
+
+  .devices__folded .mk-row__actions {
+    width: 100%;
+    padding-left: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .device.is-current .device__drawing {
+    animation: none;
+  }
+}

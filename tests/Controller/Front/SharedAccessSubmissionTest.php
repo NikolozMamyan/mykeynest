@@ -11,7 +11,6 @@ use App\Repository\SharedAccessRepository;
 use App\Repository\UserRepository;
 use App\Service\MailerService;
 use App\Service\NotificationService;
-use App\Service\ProductGuide;
 use App\Service\SharedAccessNotifier;
 use App\Service\SharedAccessValidityManager;
 use App\Service\SubscriptionPlanService;
@@ -71,7 +70,7 @@ final class SharedAccessSubmissionTest extends KernelTestCase
         $urls = $container->get('router');
         $translator = $container->get('translator');
         $validity = new SharedAccessValidityManager($shares, $em, $notifications, $urls, $translator, 'test-secret');
-        $controller = new SharedAccessController(new RateLimiterFactory(['id' => 'test-share', 'policy' => 'fixed_window', 'limit' => 20, 'interval' => '1 hour'], new InMemoryStorage()), $plans, $translator, new ProductGuide(), $validity);
+        $controller = new SharedAccessController(new RateLimiterFactory(['id' => 'test-share', 'policy' => 'fixed_window', 'limit' => 20, 'interval' => '1 hour'], new InMemoryStorage()), $plans, $translator, $validity);
         $controller->setContainer($container);
         $notifier = new SharedAccessNotifier($notifications, $urls, $translator);
         $response = $quick ? $controller->quickShare($request, $em, $users, $mailer, new NullLogger(), $urls, $credentials, $notifier)

@@ -6,6 +6,7 @@ use App\Entity\Credential;
 use App\Service\CredentialManager;
 use App\Service\CredentialUrlPolicy;
 use App\Service\EncryptionService;
+use App\Service\NoteCipher;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
@@ -71,7 +72,7 @@ final class CredentialUrlPolicyTest extends TestCase
         $encryption = $this->createMock(EncryptionService::class);
         $encryption->expects(self::never())->method('encrypt');
         $encryption->expects(self::never())->method('decrypt');
-        $manager = new CredentialManager($encryption, $em, new CredentialUrlPolicy());
+        $manager = new CredentialManager($encryption, $em, new CredentialUrlPolicy(), new NoteCipher($encryption));
         $credential = (new Credential())->setPassword('encrypted-password');
         $manager->updateLoginUrl($credential, 'https://example.com/login');
         self::assertSame('https://example.com/login', $credential->getLoginUrl());

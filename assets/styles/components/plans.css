@@ -1,0 +1,244 @@
+/* The three plans and what each one includes (plan page, public home page). */
+.plans {
+  --columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+  overflow: clip;
+  border: 1px solid var(--mk-line);
+  border-radius: var(--mk-radius-l);
+  background: var(--mk-surface);
+}
+
+.plans__heads {
+  display: grid;
+  grid-template-columns: var(--columns);
+}
+
+.plans__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 24px 20px 22px;
+}
+
+.plans__corner {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 24px 20px 22px;
+}
+
+.plans__head:first-child {
+  grid-column: 2;
+}
+
+.plans__head :is(h2, h3) {
+  color: var(--mk-ink);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.014em;
+}
+
+.plans__who {
+  min-height: 3em;
+  color: var(--mk-ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.plans__price strong {
+  display: block;
+  color: var(--mk-ink);
+  font-size: 30px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.plans__price span,
+.plans__from {
+  color: var(--mk-ink-3);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.plans__head > :is(.mk-btn, .plans__current) {
+  margin-top: auto;
+}
+
+.plans__head > .mk-btn {
+  width: 100%;
+  padding-inline: 10px;
+  white-space: normal;
+}
+
+.plans__head > :is(.mk-btn, .plans__current):not(:first-child) {
+  transform: translateY(6px);
+}
+
+.plans__current {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--mk-green);
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.plans__head.is-current,
+.plans__table .is-current {
+  background: var(--mk-green-soft);
+}
+
+.plans__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.plans__table thead th {
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0;
+  line-height: 0;
+}
+
+.plans__table th:first-child {
+  width: calc(100% * 1.5 / 4.5);
+}
+
+.plans__table :is(tbody th, td) {
+  padding: 13px 20px;
+  border-top: 1px solid var(--mk-line);
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.plans__table tbody th {
+  color: var(--mk-ink-2);
+  font-weight: 500;
+}
+
+.plans__table td {
+  color: var(--mk-ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.plans__table td > .mk-i {
+  color: var(--mk-green);
+  stroke-width: 2.4;
+  vertical-align: -.3em;
+}
+
+.plans__no {
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--mk-line-strong);
+  vertical-align: middle;
+}
+
+@media (max-width: 1000px) {
+  .plans__heads {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .plans__head:first-child {
+    grid-column: 1;
+  }
+
+  .plans__corner {
+    padding: 18px 16px 16px;
+    border-bottom: 1px solid var(--mk-line);
+  }
+
+  .plans__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 16px;
+    padding: 18px 16px;
+  }
+
+  .plans__head + .plans__head {
+    border-top: 1px solid var(--mk-line);
+  }
+
+  .plans__who {
+    grid-column: 1;
+    min-height: 0;
+  }
+
+  .plans__price {
+    grid-area: 1 / 2 / span 2;
+    max-width: 164px;
+    text-align: right;
+  }
+
+  .plans__price strong {
+    font-size: 23px;
+  }
+
+  .plans__from,
+  .plans__head > :is(.mk-btn, .plans__current) {
+    grid-column: 1 / -1;
+    transform: none;
+  }
+
+  .plans__head > .mk-btn {
+    margin-top: 12px;
+  }
+
+  /* The label of each line sits above its three values */
+  .plans__table,
+  .plans__table :is(thead, tbody) {
+    display: block;
+  }
+
+  .plans__table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .plans__table tr > :first-child {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+
+  .plans__table thead {
+    position: sticky;
+    top: var(--mk-header, 0);
+    z-index: 1;
+    border-top: 1px solid var(--mk-line);
+    background: var(--mk-surface);
+  }
+
+  .plans__table thead th:not(:first-child) {
+    height: auto;
+    padding: 11px 16px;
+    color: var(--mk-ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  .plans__table tbody th {
+    padding: 12px 16px 2px;
+  }
+
+  .plans__table tbody td {
+    padding: 2px 16px 12px;
+    border-top: 0;
+  }
+
+  .plans__table tbody .is-current {
+    background: none;
+    color: var(--mk-green);
+  }
+}

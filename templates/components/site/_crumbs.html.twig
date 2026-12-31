@@ -1,0 +1,9 @@
+{# Where the page is: a line for people, a description for search engines.
+   Params: items ([{label, href}], the last one without href),
+   quiet (the last one is only told to search engines, when the title just below says it already) #}
+{% trans_default_domain 'site' %}
+{% set all = [{label: 'crumbs.home'|trans, href: path('app_landing', app.request.locale == 'en' ? {lang: 'en'} : {})}]|merge(items) %}
+<nav class="crumbs" aria-label="{{ 'crumbs.aria'|trans }}">
+  {%- for item in quiet|default(false) ? all|slice(0, all|length - 1) : all %}{% if not loop.first %}<span aria-hidden="true">/</span>{% endif %}{% if item.href|default('') %}<a href="{{ item.href }}">{{ item.label }}</a>{% else %}<span aria-current="page">{{ item.label }}</span>{% endif %}{% endfor -%}
+</nav>
+<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: all|map((item, index) => {'@type': 'ListItem', position: index + 1, name: item.label}|merge(item.href|default('') ? {item: absolute_url(item.href)} : {}))}|json_encode(15)|raw }}</script>

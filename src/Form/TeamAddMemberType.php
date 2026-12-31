@@ -15,15 +15,15 @@ class TeamAddMemberType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('email', EmailType::class, [
-            'label' => 'teams.show.members.add.email_label',
-            'constraints' => [new Assert\NotBlank(), new Assert\Email()],
+            'label' => 'team.invite_form.email',
+            'constraints' => [new Assert\NotBlank(message: 'team.form.email_missing'), new Assert\Email(message: 'team.form.email_wrong')],
         ]);
 
         $builder->add('role', ChoiceType::class, [
-            'label' => 'teams.show.members.add.role_label',
+            'label' => 'team.role.label',
             'choices' => [
-                'teams.show.members.add.role_member' => TeamRole::MEMBER,
-                'teams.show.members.add.role_admin' => TeamRole::ADMIN,
+                'teams.organization.role_member' => TeamRole::MEMBER,
+                'teams.organization.role_admin' => TeamRole::ADMIN,
             ],
             'choice_value' => static fn (?TeamRole $role): ?string => $role?->value,
             'expanded' => false,

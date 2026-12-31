@@ -30,16 +30,4 @@ final class ProductGuide
 
         return $state;
     }
-
-    public function advanceAfter(User $user, int $step): bool
-    {
-        $state = $user->getProductGuideState();
-        if ($state === null || !in_array($state['status'], ['pending', 'active'], true) || $state['step'] !== $step) {
-            return false;
-        }
-
-        $user->setProductGuideState(['status' => $step === 4 ? 'completed' : 'active', 'step' => min(4, $step + 1)]);
-
-        return true;
-    }
 }

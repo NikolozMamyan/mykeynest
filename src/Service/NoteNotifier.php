@@ -9,6 +9,7 @@ use App\Entity\Notification;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/** Notifications are stored as they are written: they never repeat what a note says. */
 class NoteNotifier
 {
     public function __construct(
@@ -125,7 +126,7 @@ class NoteNotifier
                     $recipient,
                     $this->trans($recipient, 'app_notifications.note.created_title'),
                     $this->trans($recipient, 'app_notifications.note.created_message', [
-                        '%title%' => (string) $note->getTitle(),
+                        '%team%' => (string) $note->getTeam()?->getName(),
                     ]),
                     $url,
                     $note
@@ -151,7 +152,7 @@ class NoteNotifier
             $assignee,
             $this->trans($assignee, 'app_notifications.note.assigned_title'),
             $this->trans($assignee, 'app_notifications.note.assigned_message', [
-                '%title%' => (string) $note->getTitle(),
+                '%team%' => (string) $note->getTeam()?->getName(),
             ]),
             $url,
             $note
@@ -171,12 +172,8 @@ class NoteNotifier
             $note,
             $actor,
             'app_notifications.note.status_changed_title',
-            'app_notifications.note.status_changed_message',
-            [
-                '%title%' => (string) $note->getTitle(),
-                '%old_status%' => $this->formatStatus($oldStatus),
-                '%new_status%' => $this->formatStatus($newStatus),
-            ],
+            'app_notifications.note.status_'.$newStatus.'_message',
+            ['%team%' => (string) $note->getTeam()?->getName()],
             $url
         );
     }
@@ -184,7 +181,7 @@ class NoteNotifier
     /**
      * Notify about note deletion
      */
-    public function notifyNoteDeleted(Team $team, User $actor, string $noteTitle): void
+    public function notifyNoteDeleted(Team $team, User $actor): void
     {
         $url = sprintf('/app/notes/%d', $team->getId());
 
@@ -193,7 +190,7 @@ class NoteNotifier
                 $recipient,
                 $this->trans($recipient, 'app_notifications.note.deleted_title'),
                 $this->trans($recipient, 'app_notifications.note.deleted_message', [
-                    '%title%' => $noteTitle,
+                    '%team%' => (string) $team->getName(),
                 ]),
                 $url,
                 null
@@ -216,7 +213,7 @@ class NoteNotifier
             $actor,
             $this->trans($assignee, 'app_notifications.note.unassigned_title'),
             $this->trans($assignee, 'app_notifications.note.unassigned_message', [
-                '%title%' => (string) $note->getTitle(),
+                '%team%' => (string) $note->getTeam()?->getName(),
             ]),
             $url,
             $note
@@ -225,30 +222,18 @@ class NoteNotifier
 
     public function notifyNoteUpdated(
         Note $note,
-        User $actor,
-        string $fieldLabel,
-        ?string $oldValue = null,
-        ?string $newValue = null
+        User $actor
     ): void {
         $url = $note->getTeam()
             ? sprintf('/app/notes/%d', $note->getTeam()->getId())
             : '/app/notes';
 
-        $messageKey = ($oldValue !== null || $newValue !== null)
-            ? 'app_notifications.note.updated_with_values_message'
-            : 'app_notifications.note.updated_message';
-
         $this->notifyNoteRecipients(
             $note,
             $actor,
             'app_notifications.note.updated_title',
-            $messageKey,
-            [
-                '%title%' => (string) $note->getTitle(),
-                '%field%' => $fieldLabel,
-                '%old%' => $oldValue ?: 'empty',
-                '%new%' => $newValue ?: 'empty',
-            ],
+            'app_notifications.note.updated_message',
+            ['%team%' => (string) $note->getTeam()?->getName()],
             $url
         );
     }
@@ -375,19 +360,6 @@ class NoteNotifier
             
             // Don't throw - we don't want notification failures to break the main flow
         }
-    }
-
-    /**
-     * Format status for display
-     */
-    private function formatStatus(string $status): string
-    {
-        return match($status) {
-            'todo' => 'To Do',
-            'in_progress' => 'In Progress',
-            'done' => 'Done',
-            default => ucfirst(str_replace('_', ' ', $status))
-        };
     }
 
     private function trans(User $user, string $key, array $parameters = []): string
